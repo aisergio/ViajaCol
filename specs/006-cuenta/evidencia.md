@@ -1,6 +1,6 @@
 # Evidencia: spec 006 (cuenta de usuario)
 
-La verificación con una cuenta real en la dirección pública (T040) se agrega después de publicar.
+La verificación con una cuenta real en la dirección pública (T040) está al final.
 
 ## Prueba técnica de Better Auth bajo `/ViajaCol` (research D-02)
 
@@ -60,7 +60,8 @@ Managed login registra sus pasos como `signup_POST`, `login_POST`, `forgotPasswo
 
 - No hay ni un evento de la casilla del código. Después de cada registro correcto, la pantalla no
   avanzó en el navegador del celular y el formulario se volvió a enviar.
-- Sigue sin saberse si la causa es el navegador o managed login. La página nueva cubre los dos casos.
+- En el PC, managed login sí mostró la casilla del código (T040, al final), así que la falla apunta al
+  navegador del celular y no a managed login. La página nueva cubre ese caso.
 
 ### Publicación y verificación (2026-11-28)
 
@@ -91,3 +92,45 @@ Managed login registra sus pasos como `signup_POST`, `login_POST`, `forgotPasswo
   - el campo admite entrada, y `/update-user` y `/sign-up/email` quedan cerradas;
   - `auth.test.ts` reproduce el fallo con el Better Auth real (el perfil salía como `{}`);
   - una sesión sin `cognitoSub` ahora deja un aviso en el registro.
+- Publicación (2026-11-29): PR #14 fusionado (`d28b25b`) como versión 10 de la Lambda (antes: 9), con
+  la prueba de humo superada. En la dirección pública:
+  - `/api/health` reporta `d28b25b`;
+  - `POST /api/auth/update-user` y `POST /api/auth/sign-up/email` responden 404;
+  - `/api/cuenta/yo` sin sesión responde 401.
+- Con una cuenta ya confirmada, el encabezado mostró el nombre después de un clic más en «Entrar»: la
+  cookie anterior se había creado sin el `cognitoSub`.
+
+## Recorrido en producción (T040, 2026-11-29)
+
+Con una cuenta de prueba nueva, en el navegador del PC. Las horas son de Colombia y salen de CloudTrail.
+Lo que CloudTrail no registra lo revisó el responsable en el navegador.
+
+| Paso | Resultado | Registro |
+|---|---|---|
+| Crear la cuenta | Managed login mostró la casilla del código | `signup_POST` (00:41:38) |
+| Código equivocado y luego el correcto | El primero se rechazó y el segundo confirmó la cuenta | `signup_confirm_POST`: 400 (00:42:11) y sin error (00:42:21) |
+| Regreso con sesión (SC-001) | Sitios con el nombre en el encabezado, 1 min 25 s después de pulsar «Entrar» | `OAuth2_Authorize_GET` (00:40:57) → `Token_POST` (00:42:22) |
+| Cookies (SC-004) | `viajacol.session_token` y `viajacol.session_data` con `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/ViajaCol` y 7 días | DevTools |
+| Cambiar el nombre | El encabezado mostró el nombre nuevo | Navegador |
+| Cerrar sesión y «atrás» (SC-006) | Ninguna página privada mostró datos | `Logout` (00:46:03, 00:46:52 y 00:47:09), cada uno seguido de un nuevo inicio de sesión |
+| Eliminar la cuenta | La cuenta se borró y después no se pudo entrar con ella | `AdminDeleteUser` desde el rol `viajacol-web-lambda` (00:48:30); `login_POST` 400 (00:48:44) |
+
+- En el PC apareció la casilla del código: la falla del 28 de noviembre apunta al navegador del celular.
+- «Confirma tu cuenta» no hizo falta esta vez; ya se había usado con la cuenta institucional (T031).
+  «Enviar un código nuevo» no se probó en producción: lo cubren las pruebas del adaptador y de la acción.
+
+### Lighthouse móvil (SC-003)
+
+Versión 10 frente a la versión 5 (PR #9, la última antes de la cuenta). Lighthouse 13.6 con limitación
+aplicada (`throttlingMethod: devtools`) y Chrome local, como en la spec 004. Se descartaron dos corridas
+en las que Lighthouse no pudo grabar la traza (`NO_NAVSTART`).
+
+| Página | Versión 5 | Versión 10: corridas | Versión 10: mediana |
+|---|---|---|---|
+| Ficha Valle de Cocora | 97 · LCP 1,8 s · TBT 160 ms | 93 · 96 · 96 | 96 · LCP 1,78 s · TBT 189 ms |
+| Lista `/sitios` | 92 · LCP 2,3 s · TBT 210 ms | 89 · 91 · 91 · 94 | 91 · LCP 2,1 s · TBT 272 ms |
+
+- Las dos páginas quedan en 90 o más, con un LCP igual o mejor que en la versión 5.
+- Siguen saliendo de la caché: `x-cache: Hit from cloudfront`, con `s-maxage=31536000`.
+- El TBT subió: de 160 a 189 ms en la ficha y de 210 a 272 ms en la lista. Desde la versión 5 se
+  agregaron el menú de la cuenta y «Mi viaje». No cambia el resultado, pero conviene vigilarlo.

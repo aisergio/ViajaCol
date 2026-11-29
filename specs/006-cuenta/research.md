@@ -144,8 +144,8 @@
   a ella ni cómo pedir otro código: es una limitación conocida.
 
   CloudTrail muestra que cada registro correcto respondió 204 y que, entre 17 y 45 s después, se volvió
-  a enviar el mismo formulario: la pantalla no avanzó en el navegador del celular. Sigue sin saberse si
-  la causa es el navegador o managed login (evidencia).
+  a enviar el mismo formulario: la pantalla no avanzó en el navegador del celular. En el PC sí avanzó
+  (T040, 2026-11-29), así que la falla apunta a ese navegador y no a managed login (evidencia).
 - **Decision:**
   - una página pública `/cuenta/confirmar` (y `/en/cuenta/confirmar`) con el correo, el código y «Enviar
     un código nuevo»;
