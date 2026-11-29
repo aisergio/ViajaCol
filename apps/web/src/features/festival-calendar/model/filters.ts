@@ -27,3 +27,8 @@ export function sanitizeCalendarFilters(raw: {
 export function hasCalendarFilters(filters: CalendarFilters): boolean {
   return filters.month !== null || filters.region !== null || filters.unesco;
 }
+
+/** Igualdad por valor: los controles avisan los filtros, y si no cambiaron no se vuelve a dibujar. */
+export function sameCalendarFilters(a: CalendarFilters, b: CalendarFilters): boolean {
+  return a.month === b.month && a.region === b.region && a.unesco === b.unesco;
+}

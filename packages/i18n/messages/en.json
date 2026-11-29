@@ -448,7 +448,7 @@
     "loading": "Loading festival dates…",
     "error": "We couldn't load the festival dates.",
     "retry": "Try again",
-    "noScript": "The calendar needs JavaScript to load the dates. The festival list works without it.",
+    "noScript": "Without JavaScript, the filters and the countdown don't work. The festival list works without it.",
     "noScriptLink": "See the festival list",
     "emptyMonth": "No festivals this month.",
     "notLoaded": "We haven't loaded the dates for this month yet.",

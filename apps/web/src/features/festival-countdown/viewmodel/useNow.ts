@@ -4,9 +4,9 @@ import { useSyncExternalStore } from 'react';
 
 /**
  * La hora actual como un almacén externo (estado local; research D-07): un solo intervalo de un
- * minuto para todas las islas que la usan. En el servidor y al hidratar es `null`: la página es
- * estática y no conoce «ahora», así que lo que depende de la fecha se dibuja después, sin diferencias
- * de hidratación.
+ * minuto para todas las islas que la usan. En el servidor y al hidratar es `null`: el HTML se genera
+ * sin conocer la hora de quien lo abre, así que lo que depende de «ahora» se dibuja después, sin
+ * diferencias de hidratación.
  */
 const TICK_MS = 60_000;
 const listeners = new Set<() => void>();

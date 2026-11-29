@@ -69,6 +69,22 @@ description: "Lista de tareas de la spec 005-calendario-fiestas"
 - [X] T022 Prueba de humo: `/api/fiestas` con ediciones y caché, `/calendario` y `/en/calendario`
 - [X] T023 ADR 0010 (estado remoto con TanStack Query y caché de CDN) y evidencia
 - [X] T024 Revisión de coherencia entre spec, plan, contratos y tareas
+
+## Phase 8: Rendimiento del calendario (SC-002, research D-11)
+
+Lighthouse en producción dio 64 en español y 82 en inglés (evidencia, T040).
+
+- [X] T025 Pruebas primero: `loadCalendarEditions` (tabla, semilla y aviso), ViewModel con datos
+  hidratados y refresco fallido, ViewModel de los filtros, igualdad de filtros y fechas sin espacios
+  finos
+- [X] T026 La página con ISR de una hora (`revalidate`, `expireTime`), la consulta sembrada en el
+  servidor con `HydrationBoundary` y la semilla de Terraform como respaldo
+- [X] T027 Los controles en su propio `<Suspense>` y el resto del calendario dibujado en el servidor;
+  la cuenta regresiva se escribe al montar
+- [X] T028 `lib/dates` con espacios normales: el ICU de Node usa espacios finos en los rangos en inglés
+  y React fallaba al hidratar (#418)
+- [X] T029 E2E (HTML del servidor con `s-maxage=3600`, sin JavaScript, API caída), prueba de humo,
+  research D-11, ADR 0010, plan y quickstart §4
 - [ ] T040 Tras publicar: verificación del quickstart §4 y SC-002 a SC-006
 
 ## Dependencies
@@ -77,3 +93,4 @@ description: "Lista de tareas de la spec 005-calendario-fiestas"
 - T004 antes de T005, T006, T011, T015, T017 y T019.
 - T006 → T007 → T008. T010 antes de T013 y T016.
 - US1 y US2 son el MVP; US3 y US4 requieren la consulta (T010); US5 requiere T006 y T007.
+- T025 antes de T026 a T028; T040 se repite después de publicar la Phase 8.

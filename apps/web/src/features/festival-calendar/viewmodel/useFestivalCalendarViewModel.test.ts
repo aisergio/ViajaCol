@@ -1,9 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { type UrlUpdateEvent, withNuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { type ReactNode, createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { EditionsResponse } from '@/domain/festival-edition';
 import type { CalendarFestival } from '../model/calendar';
+import { editionsQuery } from '../model/editionsQuery';
+import { type CalendarFilters, NO_FILTERS } from '../model/filters';
 import { useFestivalCalendarViewModel } from './useFestivalCalendarViewModel';
 
 const festivals: CalendarFestival[] = [
@@ -25,7 +27,7 @@ const festivals: CalendarFestival[] = [
   },
 ];
 
-const body = {
+const body: EditionsResponse = {
   coverageEnd: '2027-12-31',
   editions: [
     {
@@ -47,24 +49,41 @@ const body = {
   ],
 };
 
+const NOW = new Date('2026-11-29T15:00:00Z').getTime();
+const HOUR_MS = 60 * 60 * 1000;
+
 /** La consulta reintenta una vez tras un segundo (`editionsQuery`), así que el error tarda un poco. */
 const AFTER_RETRY = { timeout: 4000 };
 
-function setup(searchParams = '', respond: () => Response = () => Response.json(body)) {
+function setup({
+  filters = NO_FILTERS,
+  serverToday = '2026-11-29',
+  hydratedAt,
+  respond = () => Response.json(body),
+}: {
+  filters?: CalendarFilters;
+  serverToday?: string;
+  /** Si viene, las ediciones llegan hidratadas desde el servidor con esa fecha. */
+  hydratedAt?: number;
+  respond?: () => Response;
+} = {}) {
   const fetchMock = vi.fn().mockImplementation(() => Promise.resolve(respond()));
   vi.stubGlobal('fetch', fetchMock);
-  const onUrlUpdate = vi.fn<(event: UrlUpdateEvent) => void>();
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const Nuqs = withNuqsTestingAdapter({ searchParams, onUrlUpdate, hasMemory: true });
+  if (hydratedAt !== undefined) {
+    client.setQueryData(editionsQuery.queryKey, body, { updatedAt: hydratedAt });
+  }
   const wrapper = ({ children }: { children: ReactNode }) =>
-    createElement(QueryClientProvider, { client }, createElement(Nuqs, null, children));
-  const hook = renderHook(() => useFestivalCalendarViewModel(festivals), { wrapper });
-  return { ...hook, fetchMock, onUrlUpdate };
+    createElement(QueryClientProvider, { client }, children);
+  const hook = renderHook(() => useFestivalCalendarViewModel(festivals, { filters, serverToday }), {
+    wrapper,
+  });
+  return { ...hook, fetchMock };
 }
 
 describe('useFestivalCalendarViewModel', () => {
   beforeEach(() => {
-    vi.useFakeTimers({ shouldAdvanceTime: true, now: new Date('2026-11-29T15:00:00Z') });
+    vi.useFakeTimers({ shouldAdvanceTime: true, now: NOW });
   });
 
   afterEach(() => {
@@ -72,41 +91,55 @@ describe('useFestivalCalendarViewModel', () => {
     vi.unstubAllGlobals();
   });
 
-  it('carga las ediciones de la API con la base del sitio y arma el calendario', async () => {
+  it('con las ediciones del servidor dibuja de inmediato y no las pide mientras sean frescas', async () => {
+    const { result, fetchMock } = setup({ hydratedAt: NOW - 10 * 60 * 1000 });
+
+    expect(result.current.phase).toBe('ready');
+    expect(result.current.calendar?.next?.festival.slug).toBe('feria-de-cali');
+    await act(() => Promise.resolve());
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('si las del servidor tienen más de una hora las refresca, y si eso falla sigue mostrándolas', async () => {
+    const { result, fetchMock } = setup({
+      hydratedAt: NOW - 2 * HOUR_MS,
+      respond: () => new Response('{}', { status: 503 }),
+    });
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2), AFTER_RETRY);
+    expect(result.current.phase).toBe('ready');
+    expect(result.current.calendar?.count).toBe(2);
+  });
+
+  it('sin ediciones del servidor las pide a la API con la base del sitio', async () => {
     const { result, fetchMock } = setup();
     expect(result.current.phase).toBe('loading');
 
     await waitFor(() => expect(result.current.phase).toBe('ready'));
     expect(fetchMock).toHaveBeenCalledWith('/ViajaCol/api/fiestas', expect.anything());
     expect(result.current.calendar?.next?.festival.slug).toBe('feria-de-cali');
-    expect(result.current.monthOptions[0]).toEqual({ key: '2026-11', year: 2026, month: 11 });
   });
 
-  it('lee los filtros de la URL e ignora los inválidos', async () => {
-    const { result } = setup('?region=caribe&mes=99&unesco=true');
-    await waitFor(() => expect(result.current.phase).toBe('ready'));
+  it('aplica los filtros que avisan los controles', () => {
+    const { result } = setup({
+      hydratedAt: NOW,
+      filters: { month: null, region: 'caribe', unesco: true },
+    });
 
-    expect(result.current.filters).toEqual({ month: null, region: 'caribe', unesco: true });
+    expect(result.current.hasFilters).toBe(true);
     expect(result.current.calendar?.months.map((month) => month.key)).toEqual(['2027-02']);
   });
 
-  it('cada filtro agrega una entrada al historial; quitar los filtros limpia la URL', async () => {
-    const { result, onUrlUpdate } = setup();
-    await waitFor(() => expect(result.current.phase).toBe('ready'));
+  it('con la hora del navegador la ventana empieza en el mes de hoy, aunque el servidor dibujara otro día', async () => {
+    const { result } = setup({ hydratedAt: NOW, serverToday: '2026-10-31' });
 
-    act(() => result.current.setRegion('pacifica'));
-    await waitFor(() => expect(onUrlUpdate).toHaveBeenCalled());
-    const update = onUrlUpdate.mock.calls.at(-1)![0];
-    expect(update.queryString).toBe('?region=pacifica');
-    expect(update.options.history).toBe('push');
-
-    act(() => result.current.setUnesco(false));
-    act(() => result.current.clear());
-    await waitFor(() => expect(onUrlUpdate.mock.calls.at(-1)![0].queryString).toBe(''));
+    await waitFor(() => expect(result.current.now).not.toBeNull());
+    expect(result.current.monthOptions[0]).toEqual({ key: '2026-11', year: 2026, month: 11 });
+    expect(result.current.calendar?.months[0]?.key).toBe('2026-11');
   });
 
-  it('si la API falla muestra el error y reintenta a pedido', async () => {
-    const { result, fetchMock } = setup('', () => new Response('{}', { status: 503 }));
+  it('si la API falla sin ediciones muestra el error y reintenta a pedido', async () => {
+    const { result, fetchMock } = setup({ respond: () => new Response('{}', { status: 503 }) });
     await waitFor(() => expect(result.current.phase).toBe('error'), AFTER_RETRY);
     expect(fetchMock).toHaveBeenCalledTimes(2);
 
@@ -116,7 +149,7 @@ describe('useFestivalCalendarViewModel', () => {
   });
 
   it('una respuesta que no cumple el esquema cuenta como error', async () => {
-    const { result } = setup('', () => Response.json({ editions: [{ festival: 1 }] }));
+    const { result } = setup({ respond: () => Response.json({ editions: [{ festival: 1 }] }) });
     await waitFor(() => expect(result.current.phase).toBe('error'), AFTER_RETRY);
   });
 });

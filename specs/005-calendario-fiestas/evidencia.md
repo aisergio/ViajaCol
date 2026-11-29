@@ -1,6 +1,6 @@
 # Evidencia: spec 005 (calendario de fiestas)
 
-La verificación en la dirección pública (T040) se agrega después de publicar.
+La verificación en la dirección pública (T040) está al final.
 
 ## Fechas de las ediciones (2026-11-29)
 
@@ -38,3 +38,102 @@ La verificación en la dirección pública (T040) se agrega después de publicar
   destruir.
 - Se aplica antes de aprobar el despliegue: la prueba de humo nueva pide `/api/fiestas` con 24
   ediciones o más.
+
+## Verificación en producción (T040, 2026-11-29)
+
+### Publicación
+
+- `tf.ps1 live apply` antes de aprobar: 28 recursos agregados, 2 cambiados y 0 destruidos. La tabla
+  `viajacol-events` quedó con las 26 ediciones y la función con `EVENTS_TABLE`.
+- PR #17 fusionado (`abe46c3`) y publicado en el despliegue #30, aprobado a las 10:58 (hora de
+  Colombia), como versión 11 de la Lambda (antes: 10).
+- La prueba de humo pasó sus 10 pasos, incluido el nuevo «calendario: ediciones con caché y páginas»,
+  unos 70 s después de la aprobación.
+
+### Recorrido del quickstart §4
+
+En el navegador del PC y con `curl`, el 29 de noviembre hacia las 11:00 (hora de Colombia).
+
+| Paso | Resultado |
+|---|---|
+| 1. `/calendario` y `/en/calendario` | Doce meses, de noviembre de 2026 a octubre de 2027, con 22 fiestas. Las 17 estimadas lo dicen y cada tarjeta enlaza su fuente. Próxima fiesta: el Festival de Luces, con «Faltan 6 días» («6 days to go» en inglés) |
+| 2. Filtros, recarga, otra pestaña y «atrás» | Caribe + UNESCO lleva a `?region=caribe&unesco=true`, con solo el Carnaval de Barranquilla. Igual después de recargar y en una pestaña nueva con esa dirección. «Atrás» volvió a `?region=caribe` (5 fiestas) y luego a la vista completa |
+| 3. `/api/fiestas` dos veces (SC-004) | 200 con `Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=86400`: primero `x-cache: Miss from cloudfront` y después `Hit from cloudfront`. Cloudflare la deja pasar (`CF-Cache-Status: DYNAMIC`) |
+| 4. Cuenta regresiva en la ficha | Carnaval de Barranquilla: «Próxima edición: 6 a 9 de feb de 2027 · Faltan 69 días (Hora de Colombia)» |
+| 5. «Agregar a Mi viaje» con sesión | Pendiente: lo hace el responsable con su cuenta |
+| 6. Lighthouse móvil (SC-002) | Más abajo |
+
+- La API trae las 26 ediciones de las 24 fiestas (5 confirmadas y 21 estimadas), sin el campo `rule`
+  (contrato `api.md`), con `coverageEnd` 2027-12-31.
+- Noviembre sale con «No hay fiestas este mes»: al 29 ya no queda ninguna, y las ediciones de
+  noviembre de 2027 caen fuera de la ventana. El 1 de diciembre la ventana pasa a diciembre–noviembre.
+
+### Criterios de éxito
+
+| Criterio | Resultado |
+|---|---|
+| SC-002 | **No cumple** en el calendario: 64 en español y 82 en inglés (Lighthouse, más abajo) |
+| SC-003 | Las 24 fiestas tienen su próxima edición con fuente en la API. En el calendario, las 17 estimadas de la ventana llevan la marca |
+| SC-004 | La segunda petición sale de CloudFront (`Hit from cloudfront`) sin invocar la función |
+| SC-005 | axe sin violaciones en `/calendario`, `/en/calendario` y una ficha, en las pruebas E2E del CI del PR #17 |
+| SC-006 | Por diseño, sin cambiar datos publicados: la ruta lee la tabla en cada petición que le llega, sin caché en memoria, y CloudFront guarda la respuesta hasta una hora. Quien ya la había pedido puede ver la copia anterior hasta 5 minutos más (`max-age=300`) |
+
+### Lighthouse móvil (SC-002)
+
+Versión 11. Lighthouse 13.6 con limitación aplicada (`throttlingMethod: devtools`) y Chrome local, como
+en las specs 004 y 006, con 15 s entre corridas.
+
+| Página | Corridas | LCP | TBT | CLS |
+|---|---|---|---|---|
+| `/calendario` | 63 · 64 · 64 | 5,1–5,5 s | 533–658 ms | 0,001 |
+| `/en/calendario` | 82 · 82 · 83 | 2,0–2,3 s | 491–589 ms | 0,001 |
+| Lista `/fiestas` | 90 · 88 | 2,4–2,5 s | 238–328 ms | 0 |
+| Ficha `/fiestas/carnaval-de-barranquilla` | 95 · 93 | 1,8 s | 231–262 ms | 0 |
+
+- La ficha conserva su resultado con la cuenta regresiva (la de la Feria de Manizales sacó 90 en la
+  v7), y la lista queda cerca de `/sitios` en la v10 (mediana 91).
+- El calendario no llega a 90. El HTML estático solo trae el esqueleto: el calendario entero es un
+  componente de cliente, pide `/api/fiestas` después de hidratar (a los 4,5 s con la limitación) y
+  dibuja las 22 tarjetas de una vez.
+- En español, el LCP es el texto de «Próxima fiesta», con 4,15 s de retraso de render. En inglés ese
+  texto es más corto y el LCP es la introducción, pero el TBT (unos 550 ms) deja el puntaje en 82.
+- React (hidratar y dibujar el calendario) suma cerca de 1 s de script en el hilo principal. Las
+  listas no tienen este problema: su rejilla se dibuja en el servidor y se hidrata tal cual (spec 004,
+  D-06 y D-11).
+
+## Corrección: el calendario se dibuja en el servidor (Phase 8, research D-11)
+
+- La página usa ISR de una hora y sale con `s-maxage=3600`. El HTML ya trae los meses, las 22 tarjetas
+  y la próxima fiesta, y TanStack Query arranca con esos datos.
+- En el build (sin tabla) el servidor usa la semilla; con `next start` local, sin credenciales de AWS,
+  la regeneración cayó a la semilla y lo registró (`CredentialsProviderError`).
+- **Hidratación:** en inglés, React fallaba con el error #418. El ICU de Node 26 (78.3) escribe
+  «Dec 5 – 7» con espacios finos (U+2009) y Chrome 156 con espacios normales. Con `lib/dates`
+  normalizado, `/calendario`, `/en/calendario`, los filtros en la URL y las fichas cargan sin errores
+  (Playwright con Chrome, una página nueva por URL).
+
+### Pruebas
+
+| Prueba | Resultado |
+|---|---|
+| TypeScript, ESLint y Prettier | Sin errores |
+| Vitest en `apps/web` | 435 pruebas, cobertura total 95,7 % |
+| Playwright + axe (`e2e/calendario.spec.ts`) | 16 pruebas, con 3 nuevas: el HTML del servidor (tarjetas y `s-maxage=3600`), la página sin JavaScript y la API caída |
+| Playwright completo | 100 pruebas |
+| Build | `/es/calendario` y `/en/calendario` con `revalidate` y `expire` de 3600 s |
+
+### Lighthouse móvil en local
+
+Build de producción con `next start`, misma medición que en producción. En esta máquina la lista
+`/fiestas` sacó 84 y 74 (en producción, 90 y 88), así que los números locales salen por debajo de los
+públicos.
+
+| Página | Corridas | LCP | TBT |
+|---|---|---|---|
+| `/calendario` | 93 · 93 | 1,5 s | 301–305 ms |
+| `/en/calendario` | 88 · 95 | 1,5–1,7 s | 243–464 ms |
+
+- El LCP pasa a ser la próxima fiesta o la introducción, dibujadas en el HTML; ya no espera a
+  `/api/fiestas`, que no se pide mientras los datos tengan menos de una hora.
+- El TBT que queda es React hidratando las tarjetas, como en las listas.
+- La medición en producción va después de publicar.

@@ -13,9 +13,11 @@
 - **API:** `GET /api/fiestas` lee la tabla, valida cada edición con Zod y responde con
   `Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=86400`. CloudFront la
   guarda: la política `dynamic` respeta el encabezado y no usa cookies en la clave (D-03).
-- **Calendario:** `/calendario` y `/en/calendario`, páginas estáticas. El catálogo de fiestas (nombre,
-  región, municipio, UNESCO) llega en el HTML; las ediciones llegan en el cliente con TanStack Query.
-  Los filtros `mes`, `region` y `unesco` viven en la URL con nuqs (D-04, D-05).
+- **Calendario:** `/calendario` y `/en/calendario`. El catálogo de fiestas (nombre, región, municipio,
+  UNESCO) llega en el HTML. Los filtros `mes`, `region` y `unesco` viven en la URL con nuqs (D-04, D-05).
+  - Plan original: páginas estáticas, con las ediciones cargadas en el cliente con TanStack Query.
+  - Después de T040: ISR de una hora. El servidor dibuja el calendario con las ediciones y TanStack Query
+    arranca con esos datos (D-11).
 - **Cuenta regresiva:** una función pura en hora de Colombia, que la vista vuelve a calcular cada
   minuto. Aparece en el calendario y en la ficha, como isla de cliente que comparte la caché de
   TanStack Query (D-06, D-07).
@@ -44,7 +46,8 @@
   - validación de la semilla contra el catálogo (cada fiesta con su próxima edición y fuente);
   - día sugerido al agregar a un viaje y fiestas del viaje por fechas exactas.
 - Playwright + axe: el calendario con la API interceptada (los datos salen de la semilla), filtros en la
-  URL y «atrás», cuenta regresiva con el reloj fijo, error y reintento, en ES y EN.
+  URL y «atrás», cuenta regresiva con el reloj fijo, error y reintento, en ES y EN. Con D-11, también el
+  HTML del servidor (tarjetas y `s-maxage=3600`), la página sin JavaScript y la API caída.
 - Después de publicar (T040): Lighthouse del calendario, la API desde la caché de CloudFront y el botón
   con un viaje real.
 
@@ -53,8 +56,9 @@
 **Project Type**: aplicación web en monorepo (`apps/web` + `packages/*`).
 
 **Performance Goals**:
-- calendario: Lighthouse móvil ≥ 90, LCP ≤ 2,5 s y CLS ≤ 0,1. El LCP es el encabezado estático; las
-  tarjetas llegan después, en un espacio ya reservado;
+- calendario: Lighthouse móvil ≥ 90, LCP ≤ 2,5 s y CLS ≤ 0,1. El plan suponía que el LCP sería el
+  encabezado estático, pero en español fue el texto de «Próxima fiesta», que llegaba con los datos. Con
+  D-11 el HTML ya trae el calendario completo;
 - lista de fiestas y fichas sin cambios: la cuenta regresiva reserva su línea y no participa en el LCP.
 
 **Constraints**:
@@ -71,7 +75,7 @@
 
 | Principio | Cumplimiento |
 |---|---|
-| I. Server-first | El calendario es una página estática; el catálogo llega en el HTML. Solo son de cliente el calendario (filtros y datos remotos) y la cuenta regresiva de la ficha |
+| I. Server-first | El calendario se dibuja en el servidor con ISR de una hora y se hidrata tal cual (D-11). Solo se dibujan en el cliente los controles de los filtros y las cuentas regresivas |
 | II. MVVM con store compartido | `features/festival-calendar` y `features/festival-countdown` con `model/`, `viewmodel/` y `view/`. El caso de uso está en `src/server/application/festivals`. La tabla de estado está abajo |
 | III. Pruebas primero | Pruebas antes del código en el modelo, los ViewModels, el caso de uso, el adaptador, el Route Handler y la semilla; E2E con axe por historia |
 | IV. Accesible, bilingüe y rápido | Encabezado por mes, listas, filtros con etiqueta y cuenta regresiva sin anuncios repetidos. Textos en ES y EN. Altura reservada para no mover el diseño |
@@ -99,7 +103,7 @@
 specs/005-calendario-fiestas/
 ├── spec.md
 ├── plan.md              # este archivo
-├── research.md          # decisiones D-01 a D-10
+├── research.md          # decisiones D-01 a D-11
 ├── data-model.md        # edición de fiesta y reglas
 ├── quickstart.md        # variables, Terraform y verificación
 ├── contracts/

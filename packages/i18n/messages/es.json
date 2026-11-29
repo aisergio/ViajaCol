@@ -448,7 +448,7 @@
     "loading": "Cargando las fechas de las fiestas…",
     "error": "No pudimos cargar las fechas de las fiestas.",
     "retry": "Reintentar",
-    "noScript": "El calendario necesita JavaScript para cargar las fechas. La lista de fiestas sí funciona sin él.",
+    "noScript": "Sin JavaScript no funcionan los filtros ni la cuenta regresiva. La lista de fiestas sí funciona sin él.",
     "noScriptLink": "Ver la lista de fiestas",
     "emptyMonth": "No hay fiestas este mes.",
     "notLoaded": "Todavía no hemos cargado las fechas de este mes.",

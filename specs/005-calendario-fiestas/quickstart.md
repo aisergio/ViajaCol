@@ -40,3 +40,5 @@ No se cambian fechas en la consola: el siguiente `apply` las revertiría (resear
    ese viaje y el día; la fiesta aparece en ese día.
 6. Lighthouse móvil del calendario: 90 o más, LCP ≤ 2,5 s y CLS ≤ 0,1 (SC-002). La lista de fiestas y
    una ficha conservan sus resultados.
+7. `curl -sI …/calendario`: `cache-control: s-maxage=3600`, y el HTML ya trae las tarjetas («Fuente de
+   las fechas») sin JavaScript (research D-11).

@@ -1,13 +1,21 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { Suspense } from 'react';
+import {
+  type Dispatch,
+  type ReactNode,
+  type SetStateAction,
+  Suspense,
+  useLayoutEffect,
+  useState,
+} from 'react';
 import { countdown } from '@/features/festival-countdown/model/countdown';
 import { CountdownText } from '@/features/festival-countdown/view/CountdownText';
 import { Link } from '@/i18n/navigation';
 import { formatEditionRange } from '@/lib/dates';
 import type { CalendarFestival } from '../model/calendar';
-import { NO_FILTERS } from '../model/filters';
+import { type CalendarFilters, NO_FILTERS, sameCalendarFilters } from '../model/filters';
+import { useCalendarFiltersViewModel } from '../viewmodel/useCalendarFiltersViewModel';
 import {
   type FestivalCalendarViewModel,
   useFestivalCalendarViewModel,
@@ -15,7 +23,14 @@ import {
 import { CalendarFilterBar, type RegionOption } from './CalendarFilterBar';
 import { CalendarMonths, CalendarSkeleton } from './CalendarMonths';
 
-type Props = { festivals: readonly CalendarFestival[]; regions: readonly RegionOption[] };
+type Props = {
+  festivals: readonly CalendarFestival[];
+  regions: readonly RegionOption[];
+  /** El día (`AAAA-MM-DD`, Colombia) con el que el servidor dibujó la página. */
+  today: string;
+};
+
+type MonthOptions = FestivalCalendarViewModel['monthOptions'];
 
 const ACTION =
   'inline-flex min-h-11 items-center rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground hover:opacity-90';
@@ -28,7 +43,7 @@ function NextFestival({ vm }: { vm: FestivalCalendarViewModel }) {
 
   return (
     <div className="mt-4 min-h-28">
-      {next && vm.now !== null ? (
+      {next ? (
         <div className="rounded-xl border border-primary/40 bg-surface p-4">
           <p className="text-sm font-semibold tracking-wide text-link uppercase">{t('next')}</p>
           <p className="mt-1 font-display text-xl font-bold">
@@ -40,9 +55,14 @@ function NextFestival({ vm }: { vm: FestivalCalendarViewModel }) {
             </Link>{' '}
             · {formatEditionRange(next.edition.start, next.edition.end, locale)}
           </p>
-          <p className="mt-1 font-semibold">
-            <CountdownText value={countdown(vm.now, next.edition)} />{' '}
-            <span className="text-sm font-normal text-muted">({t('timeZone')})</span>
+          {/* La cuenta regresiva depende de «ahora»: se escribe al montar, en su línea reservada. */}
+          <p className="mt-1 min-h-6 font-semibold">
+            {vm.now !== null ? (
+              <>
+                <CountdownText value={countdown(vm.now, next.edition)} />{' '}
+                <span className="text-sm font-normal text-muted">({t('timeZone')})</span>
+              </>
+            ) : null}
           </p>
         </div>
       ) : null}
@@ -50,35 +70,90 @@ function NextFestival({ vm }: { vm: FestivalCalendarViewModel }) {
   );
 }
 
-function Calendar({ festivals, regions }: Props) {
-  const vm = useFestivalCalendarViewModel(festivals);
+/**
+ * Controles enlazados a la URL (US2). Al montar y en cada cambio avisan los filtros antes de pintar,
+ * como en las listas: la URL es un sistema externo y el calendario se sincroniza con ella.
+ */
+function UrlControls({
+  regions,
+  monthOptions,
+  onFiltersChange,
+}: {
+  regions: readonly RegionOption[];
+  monthOptions: MonthOptions;
+  onFiltersChange: Dispatch<SetStateAction<CalendarFilters>>;
+}) {
+  const vm = useCalendarFiltersViewModel();
+  const { month, region, unesco } = vm.filters;
+
+  useLayoutEffect(() => {
+    const next = { month, region, unesco };
+    onFiltersChange((previous) => (sameCalendarFilters(previous, next) ? previous : next));
+  }, [month, region, unesco, onFiltersChange]);
+
+  return (
+    <CalendarFilterBar
+      regions={regions}
+      filters={vm.filters}
+      monthOptions={monthOptions}
+      onMonth={vm.setMonth}
+      onRegion={vm.setRegion}
+      onUnesco={vm.setUnesco}
+    />
+  );
+}
+
+/**
+ * «Quitar filtros». Solo aparece cuando hay filtros, y eso solo pasa en el cliente: nunca se dibuja
+ * en el servidor, así que puede leer la URL fuera del `<Suspense>` de los controles.
+ */
+function ClearFilters({ className, children }: { className: string; children: ReactNode }) {
+  const { clear } = useCalendarFiltersViewModel();
+  return (
+    <button type="button" onClick={clear} className={className}>
+      {children}
+    </button>
+  );
+}
+
+/**
+ * Calendario de fiestas (spec 005, US1–US4). El servidor lo dibuja con las ediciones y se hidrata tal
+ * cual (research D-11). Solo los controles leen la URL con nuqs, así que van en su propio
+ * `<Suspense>`: el HTML trae su respaldo deshabilitado, del mismo alto.
+ */
+export function FestivalCalendar({ festivals, regions, today }: Props) {
   const t = useTranslations('calendar');
   const tFilters = useTranslations('catalog.filters');
+  const [filters, setFilters] = useState<CalendarFilters>(NO_FILTERS);
+  const vm = useFestivalCalendarViewModel(festivals, { filters, serverToday: today });
 
   return (
     <>
-      <CalendarFilterBar
-        regions={regions}
-        filters={vm.filters}
-        monthOptions={vm.monthOptions}
-        disabled={vm.now === null}
-        onMonth={vm.setMonth}
-        onRegion={vm.setRegion}
-        onUnesco={vm.setUnesco}
-      />
+      <Suspense
+        fallback={
+          <CalendarFilterBar
+            regions={regions}
+            filters={NO_FILTERS}
+            monthOptions={vm.monthOptions}
+            disabled
+          />
+        }
+      >
+        <UrlControls
+          regions={regions}
+          monthOptions={vm.monthOptions}
+          onFiltersChange={setFilters}
+        />
+      </Suspense>
       <div className="mt-6 flex min-h-11 items-center justify-between gap-4">
         <p role="status" className="text-sm text-muted">
           {vm.phase === 'ready' && vm.calendar ? t('results', { count: vm.calendar.count }) : null}
           {vm.phase === 'loading' ? t('loading') : null}
         </p>
         {vm.hasFilters ? (
-          <button
-            type="button"
-            onClick={vm.clear}
-            className="min-h-11 rounded-md px-3 text-sm font-semibold text-link underline underline-offset-4"
-          >
+          <ClearFilters className="min-h-11 rounded-md px-3 text-sm font-semibold text-link underline underline-offset-4">
             {tFilters('clear')}
-          </button>
+          </ClearFilters>
         ) : null}
       </div>
       <NextFestival vm={vm} />
@@ -98,41 +173,10 @@ function Calendar({ festivals, regions }: Props) {
         ) : (
           <div className="mt-8 rounded-xl border border-dashed border-line p-10 text-center">
             <p className="text-lg font-semibold">{t('noResults')}</p>
-            <button type="button" onClick={vm.clear} className={`mt-4 ${ACTION}`}>
-              {tFilters('clear')}
-            </button>
+            <ClearFilters className={`mt-4 ${ACTION}`}>{tFilters('clear')}</ClearFilters>
           </div>
         )
       ) : null}
     </>
-  );
-}
-
-/** Lo que se ve antes de hidratar (la página es estática): filtros deshabilitados y espacio reservado. */
-function StaticCalendar({ regions }: Pick<Props, 'regions'>) {
-  return (
-    <>
-      <CalendarFilterBar
-        regions={regions}
-        filters={NO_FILTERS}
-        monthOptions={Array.from({ length: 12 }, (_, index) => ({ month: index + 1, year: null }))}
-        disabled
-      />
-      <div className="mt-6 min-h-11" />
-      <div className="mt-4 min-h-28" />
-      <CalendarSkeleton />
-    </>
-  );
-}
-
-/**
- * Calendario de fiestas (spec 005, US1–US4). nuqs lee la URL con `useSearchParams`, así que el
- * calendario va dentro de `<Suspense>`: el HTML estático trae el respaldo sin datos.
- */
-export function FestivalCalendar(props: Props) {
-  return (
-    <Suspense fallback={<StaticCalendar regions={props.regions} />}>
-      <Calendar {...props} />
-    </Suspense>
   );
 }
