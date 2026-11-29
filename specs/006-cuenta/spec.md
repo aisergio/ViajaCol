@@ -139,6 +139,8 @@ sesión con ella y que sus datos no existen.
   sitio funciona sin sesión.
 - **Dos pestañas abiertas:** al iniciar o cerrar sesión en una, la otra refleja el cambio al recargar.
 - **Cancelar a mitad del registro:** el visitante vuelve al sitio sin sesión y sin errores.
+- **Sin la casilla del código** (se perdió o la pantalla del proveedor no la mostró): el visitante abre
+  «Confirma tu cuenta» desde el correo o desde el sitio, escribe el código o pide uno nuevo, y entra.
 - **Navegador sin JavaScript:** «Entrar» y las páginas privadas funcionan con enlaces y formularios
   normales.
 
@@ -179,6 +181,10 @@ sesión con ella y que sus datos no existen.
 - **FR-016**: El intercambio con el proveedor de identidad MUST usar las protecciones estándar contra la
   suplantación del flujo de inicio de sesión.
 - **FR-017**: «Mi cuenta» MUST incluir un aviso breve de qué datos se guardan y para qué.
+- **FR-018** *(ajuste del 2026-11-28)*: el sitio MUST ofrecer una página pública para confirmar la
+  cuenta con el código del correo y pedir uno nuevo, enlazada desde el correo del código, el pie de
+  página y las invitaciones a entrar. MUST NOT revelar qué correos tienen cuenta más allá de lo que ya
+  revela el registro del proveedor (research D-11).
 
 ### Key Entities
 

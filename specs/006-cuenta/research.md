@@ -122,3 +122,38 @@
 - **Decision:** la pantalla de Cognito recibe `lang` (es o en) desde el idioma de la página. Los correos
   de verificación y de recuperación llevan el texto en los dos idiomas, porque la plantilla es una sola
   por grupo.
+
+## D-11. Confirmar la cuenta en el sitio (ajuste del 2026-11-28)
+
+- **Hallazgo:** en la primera prueba real en producción (T040), la pantalla de Cognito nunca mostró dónde
+  escribir el código después de «Registrarse». Los códigos llegaban al correo, pero las cuentas quedaron
+  sin confirmar y sin salida:
+  - registrarse otra vez responde «User already exists»;
+  - entrar con la contraseña correcta responde «User is not confirmed»;
+  - «¿Ha olvidado su contraseña?» falla, porque el correo todavía no está verificado.
+
+  Managed login solo llega a la casilla del código (`/confirm`) desde `/signup`, y no ofrece cómo volver
+  a ella ni cómo pedir otro código: es una limitación conocida. Por qué la casilla no apareció ni una vez
+  queda por investigar en CloudTrail.
+- **Decision:**
+  - una página pública `/cuenta/confirmar` (y `/en/cuenta/confirmar`) con el correo, el código y «Enviar
+    un código nuevo»;
+  - una Server Action llama a `ConfirmSignUp` o `ResendConfirmationCode` con el SECRET_HASH
+    (HMAC-SHA256 de correo + cliente con el secreto del cliente, que ya vive en SSM, D-07). Son API
+    públicas de Cognito: no necesitan permisos de IAM;
+  - la enlazan el correo del código, el pie de página, el borrador de «Mi viaje» y el error de entrada.
+    Al terminar, «Entrar» sigue en la pantalla de Cognito.
+- **Seguridad:**
+  - el sitio no ve contraseñas, solo el correo y el código;
+  - Cognito limita los intentos y los reenvíos, y el borde limita la tasa por IP;
+  - con `PreventUserExistenceErrors`, un correo sin cuenta recibe la misma respuesta que un código
+    equivocado o un envío simulado. La página sí dice si una cuenta ya estaba confirmada, igual que el
+    registro de Cognito ya dice «User already exists»;
+  - el registro de errores guarda el nombre del error, nunca el correo.
+- **Riesgo aceptado:** alguien podría pedir códigos para cuentas sin confirmar y gastar el cupo de 50
+  correos diarios de la cuenta de AWS.
+- **Alternatives considered:**
+  - confirmar solo con un disparador de prerregistro (Lambda): sin pasos extra, pero el correo deja de
+    verificarse y cualquiera podría registrar un correo ajeno;
+  - formularios propios de registro con la API de Cognito: el sitio vería las contraseñas (D-01);
+  - confirmar a mano desde la consola de AWS: no escala y depende del responsable.

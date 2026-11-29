@@ -21,3 +21,24 @@ export interface IdentityAdmin {
   /** Borra al usuario; si ya no existe, no falla. */
   deleteUser(sub: string): Promise<void>;
 }
+
+/** Fallos de la confirmación que el usuario puede resolver. Son también las claves de los textos. */
+export type ConfirmationFailure = 'codigo-incorrecto' | 'codigo-vencido' | 'demasiados-intentos';
+
+/** Resultado de confirmar el registro con el código del correo. */
+export type ConfirmOutcome = 'confirmed' | 'already-confirmed' | ConfirmationFailure;
+
+/** Resultado de pedir un código nuevo. `destination` llega enmascarado (`a***@e***`). */
+export type ResendOutcome =
+  | { status: 'sent'; destination: string | null }
+  | { status: 'already-confirmed' }
+  | { status: 'demasiados-intentos' };
+
+/**
+ * Puerto de la confirmación del registro (research D-11): el sitio confirma la cuenta cuando la
+ * pantalla de Cognito no muestra dónde escribir el código. Los fallos inesperados se lanzan.
+ */
+export interface SignUpConfirmation {
+  confirm(email: string, code: string): Promise<ConfirmOutcome>;
+  resendCode(email: string): Promise<ResendOutcome>;
+}

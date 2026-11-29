@@ -17,11 +17,22 @@ export default async function SignInErrorPage({ params }: Props) {
   const locale = resolveLocale((await params).locale);
   setRequestLocale(locale);
   const t = await getTranslations('account.signInError');
+  const tc = await getTranslations('account.confirm');
 
   return (
     <section className="mx-auto max-w-3xl px-4 py-20 text-center">
       <h1 className="font-display text-3xl font-bold">{t('title')}</h1>
       <p className="mt-3 text-muted">{t('text')}</p>
+      <p className="mt-3 text-muted">
+        {tc('help')}{' '}
+        <Link
+          href="/cuenta/confirmar"
+          prefetch={false}
+          className="font-semibold text-link underline underline-offset-4"
+        >
+          {tc('link')}
+        </Link>
+      </p>
       <div className="mt-8 flex justify-center gap-3">
         <a
           href={`${homeFor(locale)}/entrar`}

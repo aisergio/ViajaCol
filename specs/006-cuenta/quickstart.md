@@ -23,6 +23,9 @@ y debe cambiar:
 El cambio de la función se ve en producción después de la siguiente publicación, porque cada versión
 publicada congela su configuración. Por eso el apply va **antes** de aprobar el despliegue del PR.
 
+La excepción es la plantilla del correo con el enlace a «Confirma tu cuenta» (T030): Cognito la usa
+apenas se aplica, así que va **después** de publicar la página.
+
 ## 2. Desarrollo local
 
 Crear `apps/web/.env.local` (no se versiona) con los valores de `terraform output` y un secreto local:
@@ -56,7 +59,10 @@ npm run e2e --workspace @viajacol/web        # recorridos sin sesión
 ## 4. Verificación después de publicar (T040)
 
 1. Abrir `https://aisergio.dev/ViajaCol/sitios`, pulsar «Entrar» y crear una cuenta de prueba.
-2. Confirmar el código del correo y comprobar el regreso a Sitios con el nombre en el encabezado.
+2. Confirmar el código del correo y comprobar el regreso a Sitios con el nombre en el encabezado. Si la
+   pantalla de Cognito no muestra dónde escribir el código, abrir «Confirmar mi cuenta» (enlace del
+   correo o del pie de página), escribir el correo y el código, y luego «Entrar» (research D-11).
+   Probar también «Enviar un código nuevo» y un código equivocado.
 3. En DevTools → Application → Cookies: `viajacol.session_token` y `viajacol.session_data` con
    `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/ViajaCol` y vencimiento a 7 días (SC-004).
 4. Abrir «Mi cuenta», cambiar el nombre y comprobar el encabezado.

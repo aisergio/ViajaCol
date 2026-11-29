@@ -46,9 +46,27 @@ cookies llevan `Cache-Control: private, no-store`.
 
 Ninguna acción recibe el `sub`: lo toma de la sesión.
 
+## `GET /cuenta/confirmar` y `GET /en/cuenta/confirmar` (FR-018)
+
+- **200**, pública, estática y con `noindex`: «Confirma tu cuenta», con el correo, el código, «Confirmar»
+  y «Enviar un código nuevo».
+
+## Server Action de «Confirma tu cuenta»
+
+| Acción | Entrada | Resultado |
+|---|---|---|
+| `confirmarCuenta` | `correo`; `codigo` (6 dígitos, se aceptan espacios); `intencion` = `confirmar` (por defecto) o `reenviar`, que no exige el código | `{ status: 'confirmed', alreadyConfirmed }` · `{ status: 'code-sent', email, destination }` · `{ status: 'error', error, email, code }` |
+
+- `error`: `correo-invalido`, `codigo-invalido`, `codigo-incorrecto`, `codigo-vencido`,
+  `demasiados-intentos` o `no-disponible`.
+- No exige sesión: quien se registra todavía no la tiene. Llama a `ConfirmSignUp` o
+  `ResendConfirmationCode` con el SECRET_HASH (research D-11). `destination` es el correo enmascarado que
+  devuelve Cognito (`a***@e***`).
+
 ## Prueba de humo (después de cada publicación)
 
 - `GET /ViajaCol/entrar` → 302 hacia `*.amazoncognito.com`.
 - `GET /ViajaCol/cuenta` sin cookies → 307 hacia `/ViajaCol/entrar?volver=…`.
 - `GET /ViajaCol/api/cuenta/yo` sin cookies → 401.
 - `GET /ViajaCol/api/auth/ok` → 200.
+- `GET /ViajaCol/cuenta/confirmar` y `/ViajaCol/en/cuenta/confirmar` → 200.

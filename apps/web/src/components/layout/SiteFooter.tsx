@@ -1,9 +1,11 @@
 import { getTranslations } from 'next-intl/server';
+import { IntentLink } from '@/components/IntentLink';
 import { Link } from '@/i18n/navigation';
 import { TricolorStrip } from './TricolorStrip';
 
 export async function SiteFooter() {
   const t = await getTranslations('footer');
+  const tc = await getTranslations('account.confirm');
   const link = 'font-semibold text-link underline underline-offset-4';
 
   return (
@@ -26,6 +28,10 @@ export async function SiteFooter() {
           >
             {t('repo')}
           </a>
+          {/* Para quien no vio dónde escribir el código al registrarse (research D-11). */}
+          <IntentLink href="/cuenta/confirmar" className={link}>
+            {tc('link')}
+          </IntentLink>
           <span>{t('guides')}</span>
         </p>
       </div>
