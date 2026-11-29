@@ -1,0 +1,242 @@
+[
+  {
+    "festival": "festival-de-luces-de-villa-de-leyva",
+    "start": "2026-12-05",
+    "end": "2026-12-07",
+    "status": "confirmed",
+    "source": "https://www.radionacional.co/noticias-colombia/villa-de-leyva-festival-de-luces-2026",
+    "rule": null,
+    "note": null
+  },
+  {
+    "festival": "feria-de-cali",
+    "start": "2026-12-25",
+    "end": "2026-12-30",
+    "status": "confirmed",
+    "source": "https://www.cali.gov.co/publicaciones/190958/cali-se-proyecta-como-distrito-cultural-con-su-agenda-de-eventos-culturales-2026/",
+    "rule": null,
+    "note": null
+  },
+  {
+    "festival": "carnaval-de-negros-y-blancos",
+    "start": "2027-01-02",
+    "end": "2027-01-07",
+    "status": "confirmed",
+    "source": "https://carnavaldepasto.org/wp-content/uploads/2026/09/Convocatoria-Acreditaci%C3%B3n-Agrupaciones-para-escenarios-musicales-Carnaval-2027.pdf",
+    "rule": null,
+    "note": { "es": "Edición del centenario.", "en": "Centennial edition." }
+  },
+  {
+    "festival": "feria-de-manizales",
+    "start": "2027-01-02",
+    "end": "2027-01-10",
+    "status": "estimated",
+    "source": "https://www.clarosports.com/colombia/actualidad-co/feria-de-manizales-2026-fechas-conciertos-gratuitos-y-toda-la-cartelera-hasta-el-11-de-enero/",
+    "rule": "Del primer sábado de enero al domingo de la semana siguiente, como en 2026 (3 al 11 de enero).",
+    "note": null
+  },
+  {
+    "festival": "festival-de-la-bandola-llanera",
+    "start": "2027-01-08",
+    "end": "2027-01-10",
+    "status": "estimated",
+    "source": "https://calendarioferiasyfiestas.fontur.com.co/en/node/1467",
+    "rule": "Un fin de semana de enero: la fuente oficial solo indica el mes.",
+    "note": null
+  },
+  {
+    "festival": "carnaval-de-barranquilla",
+    "start": "2027-02-06",
+    "end": "2027-02-09",
+    "status": "confirmed",
+    "source": "https://www.eltiempo.com/colombia/barranquilla/seis-barranquilleras-entran-en-la-carrera-por-la-corona-del-carnaval-2027-comenzo-la-busqueda-de-la-proxima-soberana-3576123",
+    "rule": null,
+    "note": null
+  },
+  {
+    "festival": "carnaval-del-perdon",
+    "start": "2027-02-08",
+    "end": "2027-02-08",
+    "status": "estimated",
+    "source": "https://www.rtvcnoticias.com/colombia/este-12-de-febrero-es-el-dia-grande-en-putumayo-el-carnaval-del-perdon",
+    "rule": "Lunes antes del Miércoles de Ceniza (10 de febrero de 2027); en 2024 fue el 12 de febrero.",
+    "note": null
+  },
+  {
+    "festival": "festival-nacional-de-la-musica-colombiana",
+    "start": "2027-03-15",
+    "end": "2027-03-20",
+    "status": "estimated",
+    "source": "https://www.colombia.com/entretenimiento/musica/tolima-se-llena-de-musica-asi-sera-el-festival-nacional-de-la-musica-colombiana-511814",
+    "rule": "Tercera semana de marzo, antes de Semana Santa (en 2025, del 17 al 23 de marzo).",
+    "note": null
+  },
+  {
+    "festival": "semana-santa-de-popayan",
+    "start": "2027-03-23",
+    "end": "2027-03-27",
+    "status": "estimated",
+    "source": "https://ich.unesco.org/es/RL/la-semana-santa-de-popayan-00259",
+    "rule": "Procesiones del Martes al Sábado Santo; la Pascua de 2027 es el 28 de marzo.",
+    "note": null
+  },
+  {
+    "festival": "festival-de-la-leyenda-vallenata",
+    "start": "2027-04-28",
+    "end": "2027-05-01",
+    "status": "confirmed",
+    "source": "https://www.larepublica.co/ocio/el-festival-de-la-leyenda-vallenata-prepara-una-edicion-historica-para-2027-4479547",
+    "rule": null,
+    "note": { "es": "Edición número 60.", "en": "60th edition." }
+  },
+  {
+    "festival": "festival-de-la-cultura-wayuu",
+    "start": "2027-05-28",
+    "end": "2027-05-30",
+    "status": "estimated",
+    "source": "https://www.colombia.com/turismo/ferias-y-fiestas/festival-de-la-cultura-wayuu/",
+    "rule": "Último fin de semana de mayo, como en las ediciones anteriores.",
+    "note": null
+  },
+  {
+    "festival": "festival-del-bambuco",
+    "start": "2027-06-11",
+    "end": "2027-06-29",
+    "status": "estimated",
+    "source": "https://canaltrece.com.co/regiones/huila/festival-del-bambuco-2026-programacion-horarios-y-artistas/",
+    "rule": "Del segundo viernes de junio a San Pedro (29 de junio), como en 2026 (12 al 29 de junio).",
+    "note": null
+  },
+  {
+    "festival": "festival-folclorico-colombiano",
+    "start": "2027-06-21",
+    "end": "2027-06-29",
+    "status": "estimated",
+    "source": "https://www.elespectador.com/turismo/fiestas-en-ibague-en-junio-de-2026-programacion-conciertos-e-invitados/",
+    "rule": "Última semana de junio hasta San Pedro, como en 2026 (22 al 29 de junio).",
+    "note": null
+  },
+  {
+    "festival": "festival-nacional-del-porro",
+    "start": "2027-06-24",
+    "end": "2027-06-27",
+    "status": "estimated",
+    "source": "https://www.elheraldo.co/sociedad/dos-bandas-atlanticenses-triunfaron-en-el-festival-nacional-del-porro-2024-1106555",
+    "rule": "Último fin de semana de junio, de jueves a domingo, como en 2024 (27 al 30 de junio).",
+    "note": null
+  },
+  {
+    "festival": "festival-de-la-confraternidad-amazonica",
+    "start": "2027-07-15",
+    "end": "2027-07-20",
+    "status": "estimated",
+    "source": "https://www.bluradio.com/nacion/confraternidad-amazonica-2024-todo-lo-que-tiene-que-saber-de-la-edicion-37-so35",
+    "rule": "Del 15 al 20 de julio, como en 2024.",
+    "note": null
+  },
+  {
+    "festival": "fiestas-del-mar",
+    "start": "2027-07-23",
+    "end": "2027-07-29",
+    "status": "estimated",
+    "source": "https://canaltrece.com.co/regiones/fiesta-del-mar-2026-santa-marta/",
+    "rule": "Semana que termina el 29 de julio, aniversario de Santa Marta, como en 2026 (23 al 29 de julio).",
+    "note": null
+  },
+  {
+    "festival": "feria-de-las-flores",
+    "start": "2027-07-30",
+    "end": "2027-08-08",
+    "status": "estimated",
+    "source": "https://www.medellin.gov.co/feriadelasflores",
+    "rule": "Del último viernes de julio al segundo domingo de agosto, como en 2026 (31 de julio al 9 de agosto).",
+    "note": null
+  },
+  {
+    "festival": "festival-petronio-alvarez",
+    "start": "2027-08-11",
+    "end": "2027-08-16",
+    "status": "estimated",
+    "source": "https://www.elpais.com.co/cali/edicion-xxx-del-festival-petronio-alvarez-si-se-realizara-tras-cancelacion-por-el-terremoto-2718.html",
+    "rule": "Mediados de agosto, como la edición planeada para 2026 (9 al 17 de agosto).",
+    "note": {
+      "es": "La edición de 2026 se suspendió; la número 30 pasa a 2027.",
+      "en": "The 2026 edition was suspended; the 30th moves to 2027."
+    }
+  },
+  {
+    "festival": "feria-bonita",
+    "start": "2027-09-02",
+    "end": "2027-09-12",
+    "status": "estimated",
+    "source": "https://www.vanguardia.com/area-metropolitana/bucaramanga/2026/09/01/bucaramanga-estas-son-las-prohibiciones-de-la-feria-bonita/",
+    "rule": "Del primer jueves de septiembre al domingo de la semana siguiente, como en 2026 (3 al 13 de septiembre).",
+    "note": null
+  },
+  {
+    "festival": "fiestas-de-san-pacho",
+    "start": "2027-09-19",
+    "end": "2027-10-05",
+    "status": "estimated",
+    "source": "https://rove.me/es/to/colombia/fiestas-de-san-pacho",
+    "rule": "Del 19 de septiembre al 5 de octubre, como cada año.",
+    "note": null
+  },
+  {
+    "festival": "encuentro-mundial-de-coleo",
+    "start": "2027-10-15",
+    "end": "2027-10-18",
+    "status": "estimated",
+    "source": "https://www.calendariodecolombia.com/fiestas-nacionales/encuentro-mundial-del-coleo-en-villavicencio",
+    "rule": "Puente festivo de octubre (lunes 18 de octubre de 2027); las fuentes solo indican el mes.",
+    "note": null
+  },
+  {
+    "festival": "festival-del-currulao",
+    "start": "2027-10-27",
+    "end": "2027-10-30",
+    "status": "estimated",
+    "source": "https://radionacional.co/noticias-colombia/festival-internacional-del-currulao-en-tumaco",
+    "rule": "Última semana de octubre, como en 2026 (28 al 31 de octubre).",
+    "note": {
+      "es": "En 2026 se celebró en octubre y no a fin de año.",
+      "en": "In 2026 it took place in October, not at the end of the year."
+    }
+  },
+  {
+    "festival": "festival-el-garcero-del-llano",
+    "start": "2027-11-05",
+    "end": "2027-11-07",
+    "status": "estimated",
+    "source": "https://calendarioferiasyfiestas.fontur.com.co/en/node/1468",
+    "rule": "Un fin de semana de noviembre: las fuentes solo indican el mes.",
+    "note": null
+  },
+  {
+    "festival": "fiestas-de-la-independencia-de-cartagena",
+    "start": "2027-11-11",
+    "end": "2027-11-15",
+    "status": "estimated",
+    "source": "https://www.eluniversal.com.co/cartagena/2026/10/19/alcaldia-de-cartagena-decreta-3-dias-civicos-para-las-fiestas-de-independencia-estos-son/",
+    "rule": "Del 11 de noviembre al lunes festivo (15 de noviembre de 2027), como en 2026 (11 al 16 de noviembre).",
+    "note": null
+  },
+  {
+    "festival": "festival-de-luces-de-villa-de-leyva",
+    "start": "2027-12-04",
+    "end": "2027-12-07",
+    "status": "estimated",
+    "source": "https://www.radionacional.co/noticias-colombia/villa-de-leyva-festival-de-luces-2026",
+    "rule": "Del primer sábado de diciembre a la noche de velitas (7 de diciembre).",
+    "note": null
+  },
+  {
+    "festival": "feria-de-cali",
+    "start": "2027-12-25",
+    "end": "2027-12-30",
+    "status": "estimated",
+    "source": "https://www.cali.gov.co/publicaciones/190958/cali-se-proyecta-como-distrito-cultural-con-su-agenda-de-eventos-culturales-2026/",
+    "rule": "Del 25 al 30 de diciembre, como cada año.",
+    "note": null
+  }
+]
