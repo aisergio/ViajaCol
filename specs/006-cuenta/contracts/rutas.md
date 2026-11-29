@@ -20,6 +20,12 @@ cookies llevan `Cache-Control: private, no-store`.
 - **302** hacia `volver`, con `viajacol.session_token`, `viajacol.session_data` y `viajacol.con_sesion`.
 - Si el estado no coincide o Cognito devuelve error: **302** hacia `/cuenta?error=entrada`.
 
+## Rutas de Better Auth cerradas
+
+- `POST /api/auth/update-user` y `POST /api/auth/sign-up/email` → **404** (`disabledPaths`).
+- Son las únicas que aceptan campos del usuario desde el navegador. Con ellas, alguien podría cambiar
+  su `cognitoSub` (research D-03).
+
 ## `POST /salir` y `POST /en/salir`
 
 - Solo acepta peticiones del mismo origen (`Origin` o `Sec-Fetch-Site: same-origin`); si no, **403**.

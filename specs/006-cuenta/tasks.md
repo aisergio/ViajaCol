@@ -94,6 +94,10 @@ después de «Registrarse», y que no hay forma de volver a ella (research D-11,
   enviarse
 - [X] T031 Confirmar con la página una cuenta de prueba atascada (la institucional, 2026-11-28). T040
   sigue pendiente
+- [X] T032 [US2] La sesión guarda el `cognitoSub`:
+  - el campo admite entrada, y `disabledPaths` cierra `/update-user` y `/sign-up/email`;
+  - prueba de regresión `auth.test.ts` con el Better Auth real;
+  - aviso en el registro si una sesión llega sin identidad (research D-03)
 
 ## Dependencies
 

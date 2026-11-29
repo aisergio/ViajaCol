@@ -72,7 +72,22 @@ Managed login registra sus pasos como `signup_POST`, `login_POST`, `forgotPasswo
 - T031: la cuenta institucional se confirmó con la página a las 22:22 y quedó `CONFIRMED` con el correo
   verificado.
 - Las cuentas de Outlook y Gmail se confirmaron desde la consola (`AdminConfirmSignUp`). Esa vía no
-  verifica el correo:
+  verifica el correo hasta que se marca a mano; mientras tanto:
   - solo entran con la contraseña del registro;
   - no pueden recuperarla. Con Gmail, «¿Ha olvidado su contraseña?» respondió «Could not reset password
     for the account».
+- Con el correo marcado como verificado, la recuperación funcionó en Gmail y en la cuenta institucional.
+  En el navegador del PC sí apareció la casilla del código (`forgotPassword_POST` 204).
+
+### La sesión sin identidad (2026-11-28, noche)
+
+- Ya con las cuentas confirmadas, Cognito dejó entrar (`login_POST` 204) y el sitio canjeó el código
+  (`Token_POST` 200), pero el encabezado siguió mostrando «Entrar».
+- Cada clic en «Entrar» repitió el viaje completo sin errores: hubo cinco pares autorización → canje
+  entre las 22:32:19 y las 22:32:53.
+- Causa: Better Auth descarta del perfil de Cognito los campos con `input: false`. La sesión no traía
+  `cognitoSub`, `getSessionUser()` devolvía `null` y `/api/cuenta/yo` respondía 401 sin dejar registro.
+- Corrección (T032, research D-03):
+  - el campo admite entrada, y `/update-user` y `/sign-up/email` quedan cerradas;
+  - `auth.test.ts` reproduce el fallo con el Better Auth real (el perfil salía como `{}`);
+  - una sesión sin `cognitoSub` ahora deja un aviso en el registro.
