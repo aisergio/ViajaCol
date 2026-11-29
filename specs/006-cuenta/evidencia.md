@@ -45,5 +45,31 @@ La verificación con una cuenta real en la dirección pública (T040) se agrega 
   | Entrar con la contraseña correcta | «User is not confirmed» |
   | «¿Ha olvidado su contraseña?» | «Could not reset password for the account» |
 
-- Ajuste: página «Confirma tu cuenta» (research D-11, FR-018, tareas T025–T031). Las cuentas atascadas
-  se confirman con ella después de publicar.
+- Ajuste: página «Confirma tu cuenta» (research D-11, FR-018, tareas T025–T031).
+
+### Lo que muestra CloudTrail
+
+Managed login registra sus pasos como `signup_POST`, `login_POST`, `forgotPassword_POST` y
+`OAuth2_Authorize_GET`. Horas de Colombia:
+
+| Hora | Evento | Respuesta |
+|---|---|---|
+| 14:29:35 · 14:30:55 · 18:39:31 | `signup_POST` | 204: cuenta creada y código enviado |
+| 17 a 45 s después de cada uno | `signup_POST` | 400 («User already exists») |
+| 18:28–18:36 | `login_POST` (5) y `forgotPassword_POST` (6) | 400 |
+
+- No hay ni un evento de la casilla del código. Después de cada registro correcto, la pantalla no
+  avanzó en el navegador del celular y el formulario se volvió a enviar.
+- Sigue sin saberse si la causa es el navegador o managed login. La página nueva cubre los dos casos.
+
+### Publicación y verificación (2026-11-28)
+
+- PR #13 fusionado (`dbbec37`) y publicado:
+  - la prueba de humo pasó, con el paso nuevo de la confirmación;
+  - `/cuenta/confirmar` y `/en/cuenta/confirmar` responden 200, y el pie de página las enlaza.
+- T030: la plantilla del correo se aplicó después de publicar. El plan cambió solo la plantilla del
+  grupo, más la diferencia de `observability` del Worker, que no tiene efecto.
+- T031: la cuenta institucional se confirmó con la página a las 22:22 y quedó `CONFIRMED` con el correo
+  verificado.
+- Las cuentas de Outlook y Gmail se confirmaron desde la consola (`AdminConfirmSignUp`). Entran, pero su
+  correo sigue sin verificar, así que no pueden recuperar la contraseña.

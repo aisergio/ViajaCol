@@ -90,9 +90,10 @@ después de «Registrarse», y que no hay forma de volver a ella (research D-11,
   en ES y EN
 - [X] T028 [US1] Plantilla del correo con el enlace a la página (`infra/live/account.tf`)
 - [X] T029 E2E (enlaces, validación en el servidor, axe en ES y EN) y paso de la prueba de humo
-- [ ] T030 Aplicar la plantilla del correo **después** de publicar: el enlace debe existir antes de
+- [X] T030 Aplicar la plantilla del correo **después** de publicar: el enlace debe existir antes de
   enviarse
-- [ ] T031 Confirmar con la página las cuentas de prueba atascadas y repetir T040
+- [X] T031 Confirmar con la página una cuenta de prueba atascada (la institucional, 2026-11-28). T040
+  sigue pendiente
 
 ## Dependencies
 

@@ -133,8 +133,11 @@
   - «¿Ha olvidado su contraseña?» falla, porque el correo todavía no está verificado.
 
   Managed login solo llega a la casilla del código (`/confirm`) desde `/signup`, y no ofrece cómo volver
-  a ella ni cómo pedir otro código: es una limitación conocida. Por qué la casilla no apareció ni una vez
-  queda por investigar en CloudTrail.
+  a ella ni cómo pedir otro código: es una limitación conocida.
+
+  CloudTrail muestra que cada registro correcto respondió 204 y que, entre 17 y 45 s después, se volvió
+  a enviar el mismo formulario: la pantalla no avanzó en el navegador del celular. Sigue sin saberse si
+  la causa es el navegador o managed login (evidencia).
 - **Decision:**
   - una página pública `/cuenta/confirmar` (y `/en/cuenta/confirmar`) con el correo, el código y «Enviar
     un código nuevo»;
