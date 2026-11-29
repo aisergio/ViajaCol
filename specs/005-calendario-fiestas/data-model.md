@@ -8,14 +8,14 @@ Tabla `viajacol-events`. Clave: `festival` (partición) + `start` (orden).
 |---|---|---|
 | `festival` | texto | Slug de una fiesta del catálogo (`packages/content/data/fiestas.json`) |
 | `start` | fecha ISO | `AAAA-MM-DD`, fecha local de Colombia |
-| `end` | fecha ISO | Igual o posterior a `start`, a lo sumo 45 días después |
+| `end` | fecha ISO | Igual o posterior a `start`; la edición dura 45 días o menos |
 | `status` | `confirmed` \| `estimated` | Research D-10 |
 | `source` | URL | `https://`, máximo 500 caracteres |
 | `rule` | texto \| ausente | Obligatoria si `status` es `estimated`; ausente si es `confirmed`. Máximo 200 caracteres |
 | `note` | `{ es, en }` \| ausente | Textos de 3 a 120 caracteres en los dos idiomas |
 
 Validación: el esquema Zod `festivalEditionSchema` (`apps/web/src/domain/festival-edition.ts`) se usa
-en el adaptador, en la respuesta de la API, en el cliente y en la prueba de la semilla.
+en el caso de uso y en la prueba de la semilla; su versión pública (sin la regla) valida la respuesta de la API en el cliente.
 
 ## Reglas derivadas (sin estado guardado)
 

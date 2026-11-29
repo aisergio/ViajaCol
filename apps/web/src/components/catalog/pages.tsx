@@ -49,6 +49,7 @@ export async function ListPage({ category, params }: { category: Category } & Lo
   const locale = resolveLocale((await params).locale);
   setRequestLocale(locale);
   const t = await getTranslations('sections');
+  const tCalendar = await getTranslations('calendar');
   const cards = getCards(category, locale);
   const regions = REGION_SLUGS.map((slug) => ({ slug, name: getRegionName(slug, locale) }));
   const withMonth = category === 'fiestas';
@@ -56,6 +57,17 @@ export async function ListPage({ category, params }: { category: Category } & Lo
   return (
     <PageTransition>
       <SectionIntro title={t(`${category}.title`)} intro={t(`${category}.intro`)} />
+      {category === 'fiestas' ? (
+        // Las fechas exactas de cada edición están en el calendario (spec 005, FR-001).
+        <div className="mx-auto -mt-4 mb-4 max-w-6xl px-4">
+          <Link
+            href="/calendario"
+            className="inline-flex min-h-11 items-center font-semibold text-link underline underline-offset-4"
+          >
+            {tCalendar('link')}
+          </Link>
+        </div>
+      ) : null}
       {FILTERABLE.includes(category) ? (
         // nuqs solo hace falta en las listas filtrables: las demás páginas no cargan su adaptador.
         <NuqsAdapter>

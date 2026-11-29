@@ -618,27 +618,27 @@
     "department": "Nariño",
     "municipality": "Tumaco",
     "coords": [1.7986, -78.8156],
-    "months": [11, 12],
+    "months": [10, 11, 12],
     "photo": "File:Tumaco from Air.jpg",
     "es": {
       "name": "Festival del Currulao",
-      "summary": "Entre noviembre y diciembre, Tumaco celebra el currulao, la música y el baile de marimba del Pacífico Sur.",
+      "summary": "Entre octubre y diciembre, según el año, Tumaco celebra el currulao, la música y el baile de marimba del Pacífico Sur.",
       "body": [
-        "El Festival del Currulao se celebra en Tumaco, en la costa pacífica de Nariño, entre finales de noviembre y comienzos de diciembre. Rinde homenaje al currulao, el baile y la música de marimba de chonta, cununos, bombos y guasás.",
+        "El Festival del Currulao se celebra en Tumaco, en la costa pacífica de Nariño, entre finales de octubre y comienzos de diciembre, según el año. Rinde homenaje al currulao, el baile y la música de marimba de chonta, cununos, bombos y guasás.",
         "Grupos de Colombia y Ecuador comparten tarimas, talleres y desfiles. La música de marimba y los cantos tradicionales del Pacífico Sur son Patrimonio Cultural Inmaterial de la Humanidad."
       ],
       "alt": "Vista aérea de Tumaco, con sus casas junto al mar",
-      "when": "Finales de noviembre o comienzos de diciembre"
+      "when": "Finales de octubre o de noviembre, según el año"
     },
     "en": {
       "name": "Currulao Festival",
-      "summary": "Between November and December, Tumaco celebrates currulao, the marimba music and dance of the South Pacific.",
+      "summary": "Between October and December, depending on the year, Tumaco celebrates currulao, the marimba music and dance of the South Pacific.",
       "body": [
-        "The Currulao Festival is held in Tumaco, on the Pacific coast of Nariño, between late November and early December. It honors currulao, the dance and music of the chonta marimba, cununo drums, bombo drums and guasá rattles.",
+        "The Currulao Festival is held in Tumaco, on the Pacific coast of Nariño, between late October and early December, depending on the year. It honors currulao, the dance and music of the chonta marimba, cununo drums, bombo drums and guasá rattles.",
         "Groups from Colombia and Ecuador share stages, workshops and parades. The marimba music and traditional chants of the South Pacific are Intangible Cultural Heritage of Humanity."
       ],
       "alt": "Aerial view of Tumaco, with its houses by the sea",
-      "when": "Late November or early December"
+      "when": "Late October or late November, depending on the year"
     }
   },
   {

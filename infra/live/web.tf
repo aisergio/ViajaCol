@@ -38,6 +38,7 @@ module "web" {
     COGNITO_DOMAIN       = local.cognito_host
     USERS_TABLE          = aws_dynamodb_table.users.name
     TRIPS_TABLE          = aws_dynamodb_table.trips.name
+    EVENTS_TABLE         = aws_dynamodb_table.events.name
   }
 }
 

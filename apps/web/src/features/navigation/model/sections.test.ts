@@ -7,6 +7,7 @@ describe('findActiveSection', () => {
     ['/sitios/', 'sitios'],
     ['/sitios/parque-tayrona', 'sitios'],
     ['/fiestas', 'fiestas'],
+    ['/calendario', 'fiestas'],
     ['/platos', 'platos'],
     ['/experiencias/salsa-en-cali', 'experiencias'],
     ['/regiones/caribe', 'regiones'],

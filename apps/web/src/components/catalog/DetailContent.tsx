@@ -1,7 +1,9 @@
 import type { DetailItem } from '@viajacol/content';
 import { cn } from '@viajacol/ui';
 import { useTranslations } from 'next-intl';
+import { QueryProvider } from '@/components/providers/QueryProvider';
 import { AddToTripButton } from '@/features/add-to-trip/view/AddToTripButton';
+import { NextEditionCountdown } from '@/features/festival-countdown/view/NextEditionCountdown';
 import { CATEGORY_TO_KIND } from '@/server/trips/catalog';
 import { CatalogPhoto } from './CatalogPhoto';
 import { DemoBadge } from './DemoBadge';
@@ -68,6 +70,12 @@ export function DetailContent({ item, variant }: Props) {
             <DemoBadge />
             {t('demoNote')}
           </p>
+        ) : null}
+        {item.category === 'fiestas' ? (
+          // Próxima edición y cuenta regresiva (spec 005, US3): isla de cliente con espacio reservado.
+          <QueryProvider>
+            <NextEditionCountdown festival={item.slug} />
+          </QueryProvider>
         ) : null}
         {tripKind ? <AddToTripButton kind={tripKind} slug={item.slug} name={item.name} /> : null}
       </header>

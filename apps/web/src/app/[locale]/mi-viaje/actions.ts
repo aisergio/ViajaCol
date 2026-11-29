@@ -317,14 +317,21 @@ const slug = z
   .max(80)
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 
+/** `toDay` es opcional: el calendario de fiestas agrega en el día de la edición (spec 005, US4). */
 export async function agregarAlViaje(
   language: string,
   tripId: string,
   kind: string,
   itemSlug: string,
+  toDay: number | null = null,
 ) {
   const parsedKind = catalogKind.safeParse(kind);
-  if (!parsedKind.success || !slug.safeParse(itemSlug).success || !id.safeParse(tripId).success) {
+  if (
+    !parsedKind.success ||
+    !slug.safeParse(itemSlug).success ||
+    !id.safeParse(tripId).success ||
+    !day.safeParse(toDay).success
+  ) {
     return { ok: false, error: 'invalido' } satisfies TripActionResult;
   }
   const lang = locale.catch('es').parse(language);
@@ -338,6 +345,7 @@ export async function agregarAlViaje(
         itemSlug,
         (k, s) => catalogTitle(k, s, lang),
         deps,
+        toDay,
       ),
     ),
   );

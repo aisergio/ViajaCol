@@ -84,7 +84,18 @@ echo "✓ cuenta: entrar, página privada, sesión y confirmación"
   fail "la vista previa de un enlace inexistente no responde 404"
 echo "✓ mi viaje: borrador, viaje privado y enlace compartido"
 
-# 9. Acceso directo al origen: 403 (US4).
+# 9. Calendario de fiestas (spec 005): la API lee la tabla de ediciones, así que también comprueba la
+#    tabla, la semilla y el permiso de la función; la CDN la guarda una hora. Las páginas son estáticas.
+festivals_body=$(curl -fsS --max-time 20 "$PUBLIC_URL/api/fiestas") || fail "/api/fiestas no responde 200"
+editions=$(grep -o '"festival":' <<<"$festivals_body" | wc -l)
+((editions >= 24)) || fail "/api/fiestas trae $editions ediciones (se esperaban 24 o más)"
+festivals_cache=$(curl -sSI --max-time 20 "$PUBLIC_URL/api/fiestas" | tr -d '\r' | tr '[:upper:]' '[:lower:]')
+grep -q '^cache-control:.*s-maxage=3600' <<<"$festivals_cache" || fail "/api/fiestas no tiene caché de CDN"
+[[ $(status "$PUBLIC_URL/calendario") == 200 ]] || fail "el calendario no responde 200"
+[[ $(status "$PUBLIC_URL/en/calendario") == 200 ]] || fail "el calendario en inglés no responde 200"
+echo "✓ calendario: ediciones con caché y páginas"
+
+# 10. Acceso directo al origen: 403 (US4).
 if [ -n "${CF_DOMAIN:-}" ]; then
   [[ $(status "https://$CF_DOMAIN/ViajaCol") == 403 ]] || fail "CloudFront directo no responde 403"
 fi

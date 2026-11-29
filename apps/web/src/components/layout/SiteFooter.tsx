@@ -6,6 +6,7 @@ import { TricolorStrip } from './TricolorStrip';
 export async function SiteFooter() {
   const t = await getTranslations('footer');
   const tc = await getTranslations('account.confirm');
+  const tCalendar = await getTranslations('calendar');
   const link = 'font-semibold text-link underline underline-offset-4';
 
   return (
@@ -20,6 +21,10 @@ export async function SiteFooter() {
           <Link href="/creditos" className={link}>
             {t('creditsLink')}
           </Link>
+          {/* Calendario de fiestas (spec 005, FR-001). */}
+          <IntentLink href="/calendario" className={link}>
+            {tCalendar('title')}
+          </IntentLink>
           <a
             href="https://github.com/aisergio/ViajaCol"
             className={link}

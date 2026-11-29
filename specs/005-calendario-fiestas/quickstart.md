@@ -22,7 +22,7 @@ agregar `EVENTS_TABLE` a la función. La diferencia de `observability` del Worke
 
 1. Editar la edición en `infra/live/seeds/festival-editions.json`: fechas, `status`, `source` y, si es
    estimada, `rule`.
-2. `pnpm`/`npm test` en `apps/web` (la prueba de la semilla valida slugs, fechas y fuentes).
+2. `npx vitest run src/domain` en `apps/web`: la prueba de la semilla valida slugs, fechas y fuentes.
 3. `tf.ps1 live plan` debe mostrar solo esa fila; luego `apply`.
 4. El sitio la muestra en una hora o menos (caché de CloudFront), sin publicar.
 

@@ -137,6 +137,18 @@ describe('validación de la entrada', () => {
     ],
     ['un tipo de ficha desconocido', () => agregarAlViaje('es', 'viaje-ana', 'hotel', 'x')],
     [
+      'un día con decimales',
+      () => agregarAlViaje('es', 'viaje-ana', 'fiesta', 'feria-de-cali', 1.5),
+    ],
+    [
+      'un día fuera del rango',
+      () => agregarAlViaje('es', 'viaje-ana', 'fiesta', 'feria-de-cali', 40),
+    ],
+    [
+      'un día que el viaje no tiene',
+      () => agregarAlViaje('es', 'viaje-ana', 'fiesta', 'feria-de-cali', 5),
+    ],
+    [
       'una ficha que no existe en el catálogo',
       () => agregarAlViaje('es', 'viaje-ana', 'plato', 'no-existe'),
     ],
@@ -197,6 +209,11 @@ describe('crear, editar y eliminar (US1)', () => {
 });
 
 describe('elementos y concurrencia (US2, US3, US4)', () => {
+  it('agregar desde el calendario pone la fiesta en el día de la edición (spec 005)', async () => {
+    const result = await agregarAlViaje('es', 'viaje-ana', 'fiesta', 'feria-de-cali', 1);
+    expect(result.ok && result.trip.items.at(-1)).toMatchObject({ slug: 'feria-de-cali', day: 1 });
+  });
+
   it('agregar pone el nombre del catálogo, no el del navegador, y evita duplicados', async () => {
     const result = await agregarAlViaje('en', 'viaje-ana', 'fiesta', 'feria-de-manizales');
     expect(result.ok && result.trip.items.at(-1)).toMatchObject({

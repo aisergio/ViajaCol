@@ -264,17 +264,23 @@ export function applyDetails<T extends TripView>(trip: T, details: TripDetails, 
 }
 
 /** Agrega una ficha del catálogo a «Sin día». Una ficha aparece una sola vez por viaje. */
+/**
+ * Agrega una ficha del catálogo al final de un día, o de «Sin día» si no se indica. El calendario de
+ * fiestas la agrega en el día de la edición (spec 005, research D-08).
+ */
 export function addCatalogItem<T extends TripView>(
   trip: T,
-  entry: { id: string; kind: CatalogKind; slug: string; title: string },
+  entry: { id: string; kind: CatalogKind; slug: string; title: string; day?: number | null },
   now: Date,
 ): T {
   if (trip.items.some((item) => item.kind === entry.kind && item.slug === entry.slug)) {
     throw new TripError('duplicado');
   }
   if (trip.items.length >= TRIP_LIMITS.items) throw new TripError('limite');
-  const order = groupByDay(trip.items).get(null)?.length ?? 0;
-  const item: TripItem = { ...entry, text: null, day: null, order, cost: null };
+  const { day = null, ...rest } = entry;
+  assertDay(trip, day);
+  const order = groupByDay(trip.items).get(day)?.length ?? 0;
+  const item: TripItem = { ...rest, text: null, day, order, cost: null };
   return touch(trip, [...trip.items, item], now);
 }
 
