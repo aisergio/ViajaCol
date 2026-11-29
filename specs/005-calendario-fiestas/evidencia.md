@@ -72,7 +72,7 @@ En el navegador del PC y con `curl`, el 29 de noviembre hacia las 11:00 (hora de
 
 | Criterio | Resultado |
 |---|---|
-| SC-002 | **No cumple** en el calendario: 64 en español y 82 en inglés (Lighthouse, más abajo) |
+| SC-002 | **No cumplía** en la versión 11: 64 en español y 82 en inglés (Lighthouse, más abajo). En la versión 12 cumplen el LCP y el CLS, pero la mediana del puntaje queda en 89 y 86 (sección de la corrección) |
 | SC-003 | Las 24 fiestas tienen su próxima edición con fuente en la API. En el calendario, las 17 estimadas de la ventana llevan la marca |
 | SC-004 | La segunda petición sale de CloudFront (`Hit from cloudfront`) sin invocar la función |
 | SC-005 | axe sin violaciones en `/calendario`, `/en/calendario` y una ficha, en las pruebas E2E del CI del PR #17 |
@@ -137,3 +137,56 @@ públicos.
   `/api/fiestas`, que no se pide mientras los datos tengan menos de una hora.
 - El TBT que queda es React hidratando las tarjetas, como en las listas.
 - La medición en producción va después de publicar.
+
+## Verificación en producción de la corrección (T040, versión 12)
+
+### Publicación
+
+- PR #18 fusionado (`ac4eddb`) el 29 de noviembre a las 16:16 (hora de Colombia) y publicado en el
+  despliegue #32, aprobado a las 16:48, como versión 12 de la Lambda (antes: 11). Sin cambios de
+  Terraform.
+- La prueba de humo pasó sus 10 pasos, incluido «calendario: ediciones con caché y página dibujada en
+  el servidor», 71 s después de la aprobación.
+
+### Recorrido
+
+Playwright con Chrome, pantalla de 412 × 915 y hora de Bogotá, una página nueva por dirección, hacia
+las 17:00.
+
+| Dirección | Resultado |
+|---|---|
+| `/calendario` | 200 con `Cache-Control: s-maxage=3600`. 22 fiestas, la próxima fiesta en el HTML y los meses desde noviembre de 2026 |
+| `/en/calendario` | Lo mismo en inglés: 22 festivals, desde November 2026 |
+| `/calendario?region=caribe` y `/en/calendario?region=caribe` | 5 fiestas, de febrero a julio de 2027 |
+| Clic en «Caribe» desde `/calendario` | La dirección pasa a `?region=caribe` y quedan 5 fiestas |
+
+- Ningún error de hidratación en las cuatro páginas. El único error de consola es el script de
+  Cloudflare Web Analytics, que la CSP bloquea (decisión pendiente de la spec 003).
+- La lista y las fichas siguen con `s-maxage=31536000` y salen de CloudFront: `expireTime` solo cambia
+  las páginas con ISR, y la única es el calendario.
+
+### Lighthouse móvil (SC-002)
+
+Versión 12, con el mismo método que en la versión 11: Lighthouse 13.6, `throttlingMethod: devtools`,
+Chrome local y 15 s entre corridas. Son dos tandas, hacia las 17:10 y las 17:35. Dos corridas del
+calendario en español fallaron con `NO_NAVSTART` y no cuentan.
+
+| Página | Corridas | Mediana | LCP | TBT | CLS |
+|---|---|---|---|---|---|
+| `/calendario` | 80 · 89 · 89 · 90 | 89 | 1,7–2,5 s | 303–530 ms | 0 |
+| `/en/calendario` | 77 · 81 · 85 · 87 · 88 · 88 | 86 | 1,8–2,4 s | 366–764 ms | 0 |
+| Lista `/fiestas` | 91 · 92 | 91,5 | 2,4 s | 202–240 ms | 0 |
+| Ficha `/fiestas/carnaval-de-barranquilla` | 86 · 89 · 90 · 94 | 89,5 | 1,8–2,5 s | 243–366 ms | 0 |
+
+- Frente a la versión 11, la mediana del calendario sube de 64 a 89 en español y de 82 a 86 en inglés.
+  En español el LCP baja de 5,1–5,5 s a 1,7–2,5 s, porque la próxima fiesta ya viene en el HTML.
+- SC-002 se cumple en parte: el LCP y el CLS sí, pero el puntaje no llega a 90 de forma estable. Lo
+  frena el TBT, que es React hidratando las 22 tarjetas, los filtros y la cuenta regresiva.
+- La lista se mantiene (91 y 92; en la versión 11, 90 y 88).
+- La ficha da entre 86 y 94; en la versión 11 fueron 95 y 93, en solo dos corridas. Su caché no cambió
+  y el PR #18 solo le toca el formato de las fechas, así que la diferencia cae dentro de la variación
+  de la medición.
+- Si se retoma el TBT, hay dos caminos:
+  - dejar las tarjetas como componentes de servidor y volver islas de cliente solo el botón «Agregar a
+    Mi viaje» y la cuenta regresiva;
+  - hidratar las tarjetas que están fuera de la pantalla cuando el usuario se acerca a ellas.
