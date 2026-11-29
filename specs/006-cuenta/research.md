@@ -45,10 +45,18 @@
   tiene su propia memoria, así que `session.user.id` cambia en cada inicio de sesión.
 - **Decision:**
   - modo sin base de datos, con la caché de cookies en JWE (cifrada), `refreshCache` y 7 días;
-  - un campo adicional `cognitoSub` (`input: false`) que se llena con `mapProfileToUser` desde el `sub`
-    de Cognito. Esa es la identidad que usan los casos de uso;
+  - un campo adicional `cognitoSub` que se llena con `mapProfileToUser` desde el `sub` de Cognito. Esa
+    es la identidad que usan los casos de uso;
   - `account.storeAccountCookie: false`: el sitio no necesita los tokens de Cognito (eliminar y salir
     no los usan) y así las cookies no se acercan a los 4 KB.
+- **Ajuste del 2026-11-28:**
+  - el diseño original declaraba el campo con `input: false`. Better Auth 1.7 trata el perfil del
+    proveedor como entrada y descarta esos campos (`parseAdditionalUserInputFromProviderProfile`);
+  - por eso, en la primera prueba real, la sesión quedó sin `cognitoSub` y el sitio la trató como
+    anónima;
+  - ahora el campo admite entrada, y `disabledPaths` cierra `/update-user` y `/sign-up/email`: son las
+    únicas rutas de Better Auth que aceptan campos del usuario desde el navegador;
+  - `auth.test.ts` lo prueba con el Better Auth real.
 - **Alternatives considered:** una tabla DynamoDB como base de Better Auth (un adaptador más que
   mantener y una lectura por petición); guardar los tokens de Cognito (cookies grandes, sin uso).
 
@@ -133,8 +141,11 @@
   - «¿Ha olvidado su contraseña?» falla, porque el correo todavía no está verificado.
 
   Managed login solo llega a la casilla del código (`/confirm`) desde `/signup`, y no ofrece cómo volver
-  a ella ni cómo pedir otro código: es una limitación conocida. Por qué la casilla no apareció ni una vez
-  queda por investigar en CloudTrail.
+  a ella ni cómo pedir otro código: es una limitación conocida.
+
+  CloudTrail muestra que cada registro correcto respondió 204 y que, entre 17 y 45 s después, se volvió
+  a enviar el mismo formulario: la pantalla no avanzó en el navegador del celular. Sigue sin saberse si
+  la causa es el navegador o managed login (evidencia).
 - **Decision:**
   - una página pública `/cuenta/confirmar` (y `/en/cuenta/confirmar`) con el correo, el código y «Enviar
     un código nuevo»;

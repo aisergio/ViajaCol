@@ -22,6 +22,9 @@
 - **Identidad estable:** sin base de datos, Better Auth genera un `user.id` nuevo en cada inicio de
   sesión (adaptador en memoria por instancia). Por eso el `sub` de Cognito se guarda como campo
   adicional (`cognitoSub`) y es la única identidad que usan los casos de uso.
+  - *Revisión del 2026-11-28:* el campo admite entrada, para que el perfil de Cognito lo llene.
+  - Las rutas de Better Auth que aceptan campos del navegador (`/update-user` y `/sign-up/email`)
+    están cerradas (research D-03).
 - **`basePath`:** Next.js entrega a los Route Handlers la URL sin `/ViajaCol`. Better Auth se configura
   con `baseURL` de solo origen y `basePath: '/ViajaCol/api/auth'`, y un envoltorio le devuelve el
   prefijo a la URL. Se verificó en una prueba técnica (research D-02).

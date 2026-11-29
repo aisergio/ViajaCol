@@ -29,8 +29,14 @@ export function createAuth(config: AuthConfig) {
     },
     // Sin base de datos el estado del flujo va en una cookie; los tokens de Cognito no se guardan.
     account: { storeStateStrategy: 'cookie', storeAccountCookie: false },
-    // El id que genera Better Auth cambia en cada inicio de sesión: la identidad estable es el sub.
-    user: { additionalFields: { cognitoSub: { type: 'string', required: false, input: false } } },
+    // El id que genera Better Auth cambia en cada inicio de sesión: la identidad estable es el sub, que
+    // llega por `mapProfileToUser`. Better Auth descarta del perfil los campos con `input: false`, así
+    // que el campo admite entrada (research D-03)…
+    user: { additionalFields: { cognitoSub: { type: 'string', required: false, input: true } } },
+    // …y se cierran las dos rutas HTTP que aceptan campos del usuario desde el navegador. Sin ellas,
+    // alguien con sesión podría cambiar su `cognitoSub` por el de otra persona. El sitio no las usa:
+    // el registro lo hace Cognito y el nombre se cambia con la acción propia de «Mi cuenta».
+    disabledPaths: ['/update-user', '/sign-up/email'],
     socialProviders: {
       cognito: {
         clientId: config.cognito.clientId,

@@ -16,7 +16,13 @@ export interface SessionUser {
 export async function getSessionUser(requestHeaders?: Headers): Promise<SessionUser | null> {
   const auth = await getAuth();
   const session = await auth.api.getSession({ headers: requestHeaders ?? (await nextHeaders()) });
-  const sub = session?.user.cognitoSub;
-  if (!session || !sub) return null;
+  if (!session) return null;
+  const sub = session.user.cognitoSub;
+  if (!sub) {
+    // Sin identidad estable la sesión no sirve y se trata como anónima, pero queda en el registro:
+    // así se habría visto a tiempo la regresión del 2026-11-28 (research D-03).
+    console.warn('[cuenta] la sesión no trae cognitoSub; se trata como sin sesión');
+    return null;
+  }
   return { sub, email: session.user.email, name: session.user.name };
 }

@@ -18,6 +18,8 @@ export function mockPrefersDark(matches: boolean) {
 mockPrefersDark(false);
 
 afterEach(() => {
+  // Las pruebas del servidor que piden el entorno `node` no tienen DOM ni localStorage.
+  if (typeof document === 'undefined') return;
   localStorage.clear();
   document.documentElement.className = '';
   document.documentElement.removeAttribute('style');
