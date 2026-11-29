@@ -85,15 +85,18 @@ echo "✓ cuenta: entrar, página privada, sesión y confirmación"
 echo "✓ mi viaje: borrador, viaje privado y enlace compartido"
 
 # 9. Calendario de fiestas (spec 005): la API lee la tabla de ediciones, así que también comprueba la
-#    tabla, la semilla y el permiso de la función; la CDN la guarda una hora. Las páginas son estáticas.
+#    tabla, la semilla y el permiso de la función; la CDN la guarda una hora. La página se dibuja en
+#    el servidor y se regenera cada hora (ISR, research D-11): el HTML ya trae las tarjetas.
 festivals_body=$(curl -fsS --max-time 20 "$PUBLIC_URL/api/fiestas") || fail "/api/fiestas no responde 200"
 editions=$(grep -o '"festival":' <<<"$festivals_body" | wc -l)
 ((editions >= 24)) || fail "/api/fiestas trae $editions ediciones (se esperaban 24 o más)"
 festivals_cache=$(curl -sSI --max-time 20 "$PUBLIC_URL/api/fiestas" | tr -d '\r' | tr '[:upper:]' '[:lower:]')
 grep -q '^cache-control:.*s-maxage=3600' <<<"$festivals_cache" || fail "/api/fiestas no tiene caché de CDN"
-[[ $(status "$PUBLIC_URL/calendario") == 200 ]] || fail "el calendario no responde 200"
+calendar_page=$(curl -fsS -D - --max-time 20 "$PUBLIC_URL/calendario") || fail "el calendario no responde 200"
+grep -qi '^cache-control:.*s-maxage=3600' <<<"$calendar_page" || fail "el calendario no se regenera cada hora"
+grep -q 'Fuente de las fechas' <<<"$calendar_page" || fail "el HTML del calendario no trae las tarjetas"
 [[ $(status "$PUBLIC_URL/en/calendario") == 200 ]] || fail "el calendario en inglés no responde 200"
-echo "✓ calendario: ediciones con caché y páginas"
+echo "✓ calendario: ediciones con caché y página dibujada en el servidor"
 
 # 10. Acceso directo al origen: 403 (US4).
 if [ -n "${CF_DOMAIN:-}" ]; then

@@ -1,3 +1,4 @@
+import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query';
 import { getCards, getDetail, getRegionName, REGION_SLUGS } from '@viajacol/content';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
@@ -6,10 +7,20 @@ import { PageTransition } from '@/components/catalog/PageTransition';
 import type { LocaleProps } from '@/components/catalog/pages';
 import { SectionIntro } from '@/components/layout/SectionIntro';
 import { QueryProvider } from '@/components/providers/QueryProvider';
+import { editionsQuery } from '@/features/festival-calendar/model/editionsQuery';
 import { FestivalCalendar } from '@/features/festival-calendar/view/FestivalCalendar';
 import { resolveLocale } from '@/i18n/locale';
 import { buildAlternates } from '@/i18n/metadata';
 import { Link } from '@/i18n/navigation';
+import { todayInColombia } from '@/lib/dates';
+import { loadCalendarEditions } from '@/server/festival-services';
+
+/**
+ * La página se regenera como máximo cada hora (ISR, research D-11). Con `expireTime` de una hora
+ * (`next.config.ts`) sale con `s-maxage=3600`, así que CloudFront la guarda una hora, igual que
+ * `/api/fiestas`, y una copia más vieja se regenera antes de responder.
+ */
+export const revalidate = 3600;
 
 export async function generateMetadata({ params }: LocaleProps): Promise<Metadata> {
   const locale = resolveLocale((await params).locale);
@@ -22,8 +33,10 @@ export async function generateMetadata({ params }: LocaleProps): Promise<Metadat
 }
 
 /**
- * Calendario de fiestas (spec 005). La página es estática: el catálogo de fiestas viaja en el HTML y
- * las fechas de cada edición llegan en el cliente desde `/api/fiestas` (research D-04).
+ * Calendario de fiestas (spec 005). El servidor lo dibuja con las ediciones de la tabla (en el build,
+ * con la semilla) y el HTML ya trae los meses y las tarjetas (SC-002). TanStack Query arranca en el
+ * cliente con esos mismos datos (`HydrationBoundary`) y los refresca desde `/api/fiestas` cuando
+ * tienen más de una hora (research D-04 y D-11).
  */
 export default async function Page({ params }: LocaleProps) {
   const locale = resolveLocale((await params).locale);
@@ -39,6 +52,9 @@ export default async function Page({ params }: LocaleProps) {
   }));
   const regions = REGION_SLUGS.map((slug) => ({ slug, name: getRegionName(slug, locale) }));
 
+  const queryClient = new QueryClient();
+  queryClient.setQueryData(editionsQuery.queryKey, await loadCalendarEditions());
+
   return (
     <PageTransition>
       <SectionIntro title={t('title')} intro={t('intro')} />
@@ -53,7 +69,13 @@ export default async function Page({ params }: LocaleProps) {
         </noscript>
         <NuqsAdapter>
           <QueryProvider>
-            <FestivalCalendar festivals={festivals} regions={regions} />
+            <HydrationBoundary state={dehydrate(queryClient)}>
+              <FestivalCalendar
+                festivals={festivals}
+                regions={regions}
+                today={todayInColombia(new Date())}
+              />
+            </HydrationBoundary>
           </QueryProvider>
         </NuqsAdapter>
       </div>

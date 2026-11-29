@@ -3,6 +3,7 @@ import type { EditionsResponse } from '@/domain/festival-edition';
 import type { FestivalEditionsRepository } from '@/server/application/festivals/ports';
 import { listEditions } from '@/server/application/festivals/use-cases';
 import { createDynamoFestivalEditionsRepository } from '@/server/infrastructure/dynamodb/festival-editions-repository';
+import { seedFestivalEditionsRepository } from '@/server/infrastructure/seed/festival-editions-seed-repository';
 
 /**
  * Servicios de las fiestas (spec 005). `EVENTS_TABLE` se lee aquí y no en la configuración de la
@@ -37,6 +38,23 @@ export async function loadEditions(now = Date.now()): Promise<EditionsResponse |
   } catch (error) {
     console.warn('[fiestas] sin ediciones para el viaje', (error as Error | null)?.name);
     return null;
+  }
+}
+
+/**
+ * Ediciones para dibujar el calendario en el servidor (research D-11). Se lee la tabla en cada
+ * regeneración de la página, como máximo una vez por hora, sin la caché en memoria. Si la tabla no
+ * está (el build del CI) o no responde, se usa la semilla con la que se publicó el sitio.
+ */
+export async function loadCalendarEditions(): Promise<EditionsResponse> {
+  try {
+    return await listEditions(getFestivalEditionsRepository());
+  } catch (error) {
+    // Sin tabla configurada es lo esperado (build y CI); con tabla, es una falla que conviene ver.
+    if (process.env.EVENTS_TABLE) {
+      console.warn('[fiestas] el calendario usa la semilla', (error as Error | null)?.name);
+    }
+    return listEditions(seedFestivalEditionsRepository);
   }
 }
 

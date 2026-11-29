@@ -1,8 +1,6 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { REGION_SLUGS, type RegionSlug } from '@viajacol/content/constants';
-import { parseAsBoolean, parseAsInteger, parseAsStringLiteral, useQueryStates } from 'nuqs';
 import { useNow } from '@/features/festival-countdown/viewmodel/useNow';
 import { todayInColombia } from '@/lib/dates';
 import {
@@ -12,80 +10,55 @@ import {
   monthWindow,
 } from '../model/calendar';
 import { editionsQuery } from '../model/editionsQuery';
-import {
-  type CalendarFilters,
-  hasCalendarFilters,
-  sanitizeCalendarFilters,
-} from '../model/filters';
-
-/**
- * Filtros en la URL (estado global por URL; research D-05). Cada cambio agrega una entrada al
- * historial, así que «atrás» vuelve al filtro anterior. La navegación es superficial.
- */
-const parsers = {
-  mes: parseAsInteger,
-  region: parseAsStringLiteral(REGION_SLUGS),
-  unesco: parseAsBoolean,
-};
+import { type CalendarFilters, hasCalendarFilters } from '../model/filters';
 
 export type CalendarPhase = 'loading' | 'error' | 'ready';
 
 export type FestivalCalendarViewModel = {
   phase: CalendarPhase;
   calendar: Calendar | null;
-  /** Milisegundos actuales; `null` hasta montar (la página es estática). */
+  /** Milisegundos actuales; `null` en el servidor y al hidratar. */
   now: number | null;
-  filters: CalendarFilters;
   hasFilters: boolean;
-  /** Los meses del filtro, en el orden de la ventana cuando ya se conoce la fecha. */
-  monthOptions: { month: number; year: number | null }[];
-  setMonth: (month: number | null) => void;
-  setRegion: (region: RegionSlug | null) => void;
-  setUnesco: (unesco: boolean) => void;
-  clear: () => void;
+  /** Los doce meses de la ventana, para el filtro de mes. */
+  monthOptions: { key: string; year: number; month: number }[];
   retry: () => void;
 };
 
-const CALENDAR_MONTHS = Array.from({ length: 12 }, (_, index) => ({
-  month: index + 1,
-  year: null,
-}));
-
-/** ViewModel del calendario (US1, US2): une el estado remoto, la URL y la fecha de Colombia. */
+/**
+ * ViewModel del calendario (US1, US3). Une el estado remoto, los filtros que avisan los controles y
+ * la fecha de Colombia. No lee la URL, así que el servidor lo puede dibujar (research D-11):
+ * - Las ediciones llegan hidratadas desde el servidor; si no vinieron, se piden a `/api/fiestas`.
+ * - Hasta montar se usa el día con el que el servidor dibujó la página, y así la hidratación coincide.
+ * - Si falla un refresco, se siguen mostrando las ediciones que ya había.
+ */
 export function useFestivalCalendarViewModel(
   festivals: readonly CalendarFestival[],
+  { filters, serverToday }: { filters: CalendarFilters; serverToday: string },
 ): FestivalCalendarViewModel {
-  const [params, setParams] = useQueryStates(parsers, { history: 'push' });
-  const filters = sanitizeCalendarFilters(params);
   const query = useQuery(editionsQuery);
   const now = useNow();
-  const today = now === null ? null : todayInColombia(new Date(now));
+  const today = now === null ? serverToday : todayInColombia(new Date(now));
 
   // Estado derivado: el React Compiler lo memoriza; no hace falta useMemo.
-  const calendar =
-    today !== null && query.data
-      ? buildCalendar({
-          editions: query.data.editions,
-          coverageEnd: query.data.coverageEnd,
-          festivals,
-          today,
-          filters,
-        })
-      : null;
+  const calendar = query.data
+    ? buildCalendar({
+        editions: query.data.editions,
+        coverageEnd: query.data.coverageEnd,
+        festivals,
+        today,
+        filters,
+      })
+    : null;
 
-  const phase: CalendarPhase = query.isError ? 'error' : calendar ? 'ready' : 'loading';
+  const phase: CalendarPhase = calendar ? 'ready' : query.isError ? 'error' : 'loading';
 
   return {
     phase,
     calendar,
     now,
-    filters,
     hasFilters: hasCalendarFilters(filters),
-    monthOptions: today === null ? CALENDAR_MONTHS : monthWindow(today),
-    setMonth: (month) => void setParams({ mes: month }),
-    setRegion: (region) => void setParams({ region }),
-    setUnesco: (unesco) => void setParams({ unesco: unesco || null }),
-    clear: () => void setParams({ mes: null, region: null, unesco: null }),
+    monthOptions: monthWindow(today),
     retry: () => void query.refetch(),
   };
 }

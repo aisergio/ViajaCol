@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { PublicEdition } from '@/domain/festival-edition';
 import { type CalendarFestival, buildCalendar, monthWindow } from './calendar';
-import { NO_FILTERS, hasCalendarFilters, sanitizeCalendarFilters } from './filters';
+import {
+  NO_FILTERS,
+  hasCalendarFilters,
+  sameCalendarFilters,
+  sanitizeCalendarFilters,
+} from './filters';
 
 const festival = (
   slug: string,
@@ -146,5 +151,16 @@ describe('filtros del calendario', () => {
     expect(filters).toEqual({ month: 2, region: 'caribe', unesco: true });
     expect(hasCalendarFilters(filters)).toBe(true);
     expect(hasCalendarFilters(NO_FILTERS)).toBe(false);
+  });
+
+  it('compara los filtros por valor', () => {
+    expect(sameCalendarFilters(NO_FILTERS, { month: null, region: null, unesco: false })).toBe(
+      true,
+    );
+    expect(sameCalendarFilters(NO_FILTERS, { ...NO_FILTERS, unesco: true })).toBe(false);
+    expect(sameCalendarFilters({ ...NO_FILTERS, month: 2 }, { ...NO_FILTERS, month: 3 })).toBe(
+      false,
+    );
+    expect(sameCalendarFilters({ ...NO_FILTERS, region: 'caribe' }, NO_FILTERS)).toBe(false);
   });
 });

@@ -56,6 +56,8 @@
   mes actual a once meses después. Una edición se muestra si termina hoy o después.
 - **Rationale:** las fechas son locales de cada fiesta y Colombia no cambia de hora. La página estática
   no conoce «hoy» al compilar: el calendario se calcula en el cliente, que además ya espera los datos.
+  (Cambió con D-11: el servidor dibuja el calendario con el día de la regeneración y el cliente lo
+  recalcula al montar.)
 - **Meses sin datos:** sin filtros, cada mes vacío dice que no hay fiestas; los meses posteriores al
   último dato cargado dicen que sus fechas aún no se han cargado. Con filtros, solo se muestran los
   meses con resultados.
@@ -100,4 +102,46 @@
   - el Carnaval del Perdón no tiene fecha publicada; se usa la regla del lunes antes del Miércoles de
     Ceniza, que coincide con la fecha de 2024.
 - **Sin JavaScript:** el calendario muestra un aviso con un enlace a la lista de fiestas, que ya se
-  ordena por meses.
+  ordena por meses. Desde D-11 los meses y las tarjetas se ven sin JavaScript; el aviso dice que no
+  funcionan los filtros ni la cuenta regresiva.
+
+## D-11. El calendario se dibuja en el servidor y se regenera cada hora
+
+Decisión tomada después de publicar (T040), porque la medición contradijo el plan.
+
+- **Problema:** Lighthouse móvil en producción dio 64 en español y 82 en inglés (SC-002 pide 90).
+  - El HTML estático solo traía el esqueleto, y `/api/fiestas` se pedía después de hidratar, a los 4,5 s
+    con la limitación. Luego React dibujaba las 22 tarjetas de una vez.
+  - El plan suponía que el LCP sería el encabezado estático. En español fue el texto de «Próxima
+    fiesta», que llega con los datos (LCP de 5,1 a 5,5 s).
+- **Decision:**
+  - La página usa ISR (`revalidate = 3600`, y `expireTime` de una hora en `next.config.ts`). El
+    servidor lee la tabla, arma el calendario y el HTML ya trae los meses y las tarjetas.
+  - La respuesta sale con `s-maxage=3600`: CloudFront la guarda una hora, como la API. Una copia de más
+    de una hora se regenera antes de responder.
+  - En la Lambda el disco es de solo lectura: con `experimental.isrFlushToDisk: false`, la página
+    regenerada queda en la memoria de cada instancia, sin intentar escribirla.
+  - TanStack Query sigue siendo el estado remoto. La página siembra la consulta en el servidor y la
+    entrega con `HydrationBoundary`. El cliente arranca con esos datos y los refresca desde
+    `/api/fiestas` cuando tienen más de una hora. Si el refresco falla, sigue mostrando los que tiene.
+  - Solo los controles leen la URL con nuqs, en su propio `<Suspense>`, como en las listas (spec 004,
+    D-06 y D-11). Avisan los filtros antes de pintar, y el resto del calendario se hidrata tal cual.
+  - Hasta montar, el calendario usa el día con el que el servidor dibujó la página, así que la
+    hidratación coincide. La cuenta regresiva se escribe al montar, en su línea reservada.
+  - En el build no hay tabla, así que el servidor usa la semilla de Terraform (es la fuente de las
+    fechas: quickstart §3). También la usa si la tabla no responde, y entonces el calendario muestra
+    las fechas con las que se publicó.
+- **Hallazgo al hidratar:** en inglés, el ICU de Node escribe los rangos con espacios finos (U+2009)
+  alrededor del guion y Chrome con espacios normales, y React fallaba al hidratar (error #418).
+  `lib/dates` deja espacios normales en todas las fechas, lo que también corrige los rangos de «Mi viaje».
+- **Resultado en local** (build de producción, misma medición): el calendario sacó 93 y 93 en español y
+  88 y 95 en inglés, con LCP de 1,5 a 1,7 s. Con la misma carga de la máquina, la lista `/fiestas` sacó
+  84 y 74. La medición en producción está en la evidencia.
+- **Alternatives considered:**
+  - Ajustes solo en el cliente (precargar la API, repartir el render): en español el LCP seguiría
+    después de hidratar, cerca de 4,5 s.
+  - Página dinámica por petición: Next la marca `private, no-store`, así que cada visita invocaría la
+    función, con arranques en frío.
+  - Cache Components con PPR: cambiaría el modo de render de todo el sitio a días de la entrega.
+  - Página estática con la semilla del build: el día y la ventana quedarían fijos hasta la siguiente
+    publicación.

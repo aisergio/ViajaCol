@@ -12,6 +12,9 @@ const nextConfig: NextConfig = {
   env: { APP_VERSION: process.env.APP_VERSION ?? 'dev' },
   reactCompiler: true,
   poweredByHeader: false,
+  // Las páginas con ISR (solo el calendario, spec 005 D-11) salen con `s-maxage=3600`, sin
+  // `stale-while-revalidate`, y una copia de más de una hora se regenera antes de responder.
+  expireTime: 3600,
   transpilePackages: ['@viajacol/ui', '@viajacol/i18n', '@viajacol/content'],
   // Fotos pregeneradas en S3 (spec 004, D-02): el cargador elige el archivo de cada ancho y Lambda
   // nunca procesa imágenes. Cada ancho del srcset corresponde a una variante real.
@@ -29,6 +32,9 @@ const nextConfig: NextConfig = {
     // El CSS (unos 8 KB con gzip) va en el HTML: la página pinta sin esperar otra petición
     // (spec 004, D-11). La CSP ya admite estilos en línea (`style-src 'unsafe-inline'`).
     inlineCss: true,
+    // En Lambda el disco es de solo lectura: la página regenerada (solo el calendario, spec 005 D-11)
+    // queda en la memoria de cada instancia, sin intentar escribirla y registrar un error cada hora.
+    isrFlushToDisk: false,
   },
 };
 

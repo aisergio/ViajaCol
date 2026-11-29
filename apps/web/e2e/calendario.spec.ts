@@ -4,9 +4,10 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 /**
- * Calendario de fiestas (spec 005). En CI no hay tabla de ediciones: las pruebas interceptan
- * `/api/fiestas` y responden con la semilla de Terraform, sin la regla (contrato `api.md`). El reloj
- * se fija el 1 de diciembre de 2026 a las 10:00 de Colombia.
+ * Calendario de fiestas (spec 005). En CI no hay tabla de ediciones: el servidor dibuja el calendario
+ * con la semilla de Terraform (research D-11), y las pruebas interceptan `/api/fiestas`, que piden el
+ * refresco del cliente y la ficha, con esa misma semilla sin la regla (contrato `api.md`). El reloj
+ * del navegador se fija el 1 de diciembre de 2026 a las 10:00 de Colombia.
  */
 type SeedEdition = {
   festival: string;
@@ -156,6 +157,20 @@ test.describe('US3 · Cuenta regresiva en la ficha', () => {
   });
 });
 
+test.describe('Sin JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  // Chromium sigue tratando `<noscript>` como texto cuando Playwright apaga JavaScript, así que el
+  // aviso no se puede ver aquí; los filtros deshabilitados sí.
+  test('se ven los meses y las tarjetas, con los filtros deshabilitados', async ({ page }) => {
+    await page.goto('calendario');
+
+    await expect(monthHeadings(page)).toHaveCount(12);
+    await expect(page.getByRole('heading', { level: 3 }).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Caribe', exact: true })).toBeDisabled();
+  });
+});
+
 test.describe('US4 · Agregar a «Mi viaje» desde el calendario', () => {
   test('sin sesión, la fiesta va al borrador local', async ({ page }) => {
     await withEditions(page);
@@ -167,22 +182,30 @@ test.describe('US4 · Agregar a «Mi viaje» desde el calendario', () => {
   });
 });
 
-test.describe('Errores, enlaces y accesibilidad', () => {
-  test('si la API falla se ve el error, y «Reintentar» carga el calendario', async ({ page }) => {
-    let calls = 0;
-    await withEditions(page, async (route) => {
-      calls += 1;
-      if (calls <= 2) await route.fulfill({ status: 503, json: { error: 'unavailable' } });
-      else await route.fulfill({ json: body });
-    });
+test.describe('Servidor, errores, enlaces y accesibilidad', () => {
+  test('el HTML ya trae las tarjetas y CloudFront lo puede guardar una hora (SC-002)', async ({
+    request,
+  }) => {
+    const response = await request.get('calendario');
+    expect(response.status()).toBe(200);
+    expect(response.headers()['cache-control']).toBe('s-maxage=3600');
+    const html = await response.text();
+    expect(html).toContain('Próxima fiesta');
+    expect(html).toContain('Fuente de las fechas');
+  });
+
+  test('si la API falla, el calendario sigue con las fechas del servidor', async ({ page }) => {
+    await withEditions(page, (route) =>
+      route.fulfill({ status: 503, json: { error: 'unavailable' } }),
+    );
     await page.goto('calendario');
 
+    await expect(monthHeadings(page)).toHaveCount(12);
+    await expect(page.getByText('Faltan 4 días')).toBeVisible();
     // Next.js también tiene un `role="alert"` (el anunciador de rutas): se busca el del calendario.
     await expect(
       page.getByRole('alert').filter({ hasText: 'No pudimos cargar las fechas de las fiestas.' }),
-    ).toBeVisible();
-    await page.getByRole('button', { name: 'Reintentar' }).click();
-    await expect(monthHeadings(page)).toHaveCount(12);
+    ).toHaveCount(0);
   });
 
   test('sin la tabla, la API responde 503 sin caché (contrato)', async ({ request }) => {
