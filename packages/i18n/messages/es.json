@@ -284,7 +284,9 @@
       "adding": "Agregando…",
       "duplicateDraft": "Ya está en tu borrador.",
       "limitDraft": "Tu borrador llegó al límite de 100 elementos.",
-      "sessionEnded": "Tu sesión terminó, así que lo guardamos en tu borrador."
+      "sessionEnded": "Tu sesión terminó, así que lo guardamos en tu borrador.",
+      "suggested": "Coincide con tus fechas",
+      "toDay": "Agregar al día {day}: {date}"
     },
     "list": {
       "title": "Mi viaje",
@@ -435,5 +437,34 @@
       "day": "Día {n}",
       "empty": "Sin elementos."
     }
+  },
+  "calendar": {
+    "title": "Calendario de fiestas",
+    "intro": "Las fiestas de los próximos doce meses, con sus fechas.",
+    "link": "Ver el calendario de fiestas",
+    "filtersLabel": "Filtros del calendario",
+    "unesco": "Solo Patrimonio de la UNESCO",
+    "results": "{count, plural, =0 {Ninguna fiesta} one {# fiesta} other {# fiestas}}",
+    "loading": "Cargando las fechas de las fiestas…",
+    "error": "No pudimos cargar las fechas de las fiestas.",
+    "retry": "Reintentar",
+    "noScript": "El calendario necesita JavaScript para cargar las fechas. La lista de fiestas sí funciona sin él.",
+    "noScriptLink": "Ver la lista de fiestas",
+    "emptyMonth": "No hay fiestas este mes.",
+    "notLoaded": "Todavía no hemos cargado las fechas de este mes.",
+    "noResults": "No hay fiestas con estos filtros.",
+    "estimated": "Fechas estimadas",
+    "estimatedHelp": "«Fechas estimadas»: el organizador aún no las publica, así que las calculamos con su calendario habitual.",
+    "unescoBadge": "Patrimonio de la UNESCO",
+    "source": "Fuente de las fechas",
+    "next": "Próxima fiesta",
+    "timeZone": "Hora de Colombia",
+    "ongoing": "En curso"
+  },
+  "countdown": {
+    "days": "{count, plural, one {Falta # día} other {Faltan # días}}",
+    "hours": "{count, plural, one {Falta # hora} other {Faltan # horas}}",
+    "ongoing": "En curso hasta el {end}",
+    "nextEdition": "Próxima edición: {dates}"
   }
 }

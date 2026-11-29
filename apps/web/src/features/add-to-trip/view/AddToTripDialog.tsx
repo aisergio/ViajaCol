@@ -6,9 +6,20 @@ import { useEffect, useRef } from 'react';
 import { agregarAlViaje, listarMisViajes } from '@/app/[locale]/mi-viaje/actions';
 import type { DraftAddResult, DraftKind } from '@/features/trip-draft/model/draftStore';
 import { Link } from '@/i18n/navigation';
-import { useAddToTripDialogViewModel } from '../viewmodel/useAddToTripDialogViewModel';
+import { formatTripDay } from '@/lib/dates';
+import {
+  type EditionWindow,
+  useAddToTripDialogViewModel,
+} from '../viewmodel/useAddToTripDialogViewModel';
 
-type Props = { kind: DraftKind; slug: string; name: string; onClose: () => void };
+type Props = {
+  kind: DraftKind;
+  slug: string;
+  name: string;
+  /** Fechas de la edición, si se agrega desde el calendario de fiestas (spec 005). */
+  window?: EditionWindow | null;
+  onClose: () => void;
+};
 
 const ACTIONS = { list: listarMisViajes, add: agregarAlViaje };
 
@@ -26,11 +37,14 @@ function draftMessageKey(result: DraftAddResult) {
  * y el navegador devuelve el foco al botón que lo abrió. Se carga con `next/dynamic` solo cuando se
  * usa (research D-06).
  */
-export default function AddToTripDialog({ kind, slug, name, onClose }: Props) {
+export default function AddToTripDialog({ kind, slug, name, window = null, onClose }: Props) {
   const t = useTranslations('trip');
   const locale = useLocale();
   const ref = useRef<HTMLDialogElement>(null);
-  const { status, trips, add } = useAddToTripDialogViewModel({ locale, kind, slug, name }, ACTIONS);
+  const { status, trips, options, add } = useAddToTripDialogViewModel(
+    { locale, kind, slug, name, window },
+    ACTIONS,
+  );
 
   useEffect(() => {
     const dialog = ref.current;
@@ -62,7 +76,7 @@ export default function AddToTripDialog({ kind, slug, name, onClose }: Props) {
         {status.phase === 'ready' && trips.length === 0 ? <p>{t('add.noTrips')}</p> : null}
         {trips.length > 0 && status.phase !== 'draft' ? (
           <ul className="space-y-2">
-            {trips.map((trip) => (
+            {options.map(({ trip, day, date }) => (
               <li key={trip.tripId}>
                 <button
                   type="button"
@@ -70,7 +84,15 @@ export default function AddToTripDialog({ kind, slug, name, onClose }: Props) {
                   onClick={() => void add(trip)}
                   className="flex min-h-11 w-full items-center justify-between gap-3 rounded-md border border-line px-4 py-2 text-left hover:bg-surface disabled:opacity-60"
                 >
-                  <span className="font-semibold">{trip.name}</span>
+                  <span className="flex flex-col">
+                    <span className="font-semibold">{trip.name}</span>
+                    {day !== null && date ? (
+                      <span className="text-sm font-semibold text-link">
+                        {t('add.suggested')} ·{' '}
+                        {t('add.toDay', { day: day + 1, date: formatTripDay(date, locale) })}
+                      </span>
+                    ) : null}
+                  </span>
                   <span className="text-sm text-muted">
                     {status.phase === 'adding' && status.tripId === trip.tripId
                       ? t('add.adding')

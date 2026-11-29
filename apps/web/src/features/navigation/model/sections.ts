@@ -6,12 +6,14 @@ export type Section = {
   /** Ruta sin idioma; el prefijo `/en` lo agrega la navegación de next-intl. */
   href: `/${string}`;
   status: 'active' | 'soon';
+  /** Otras rutas que pertenecen a la sección (el calendario es parte de Fiestas, spec 005). */
+  aliases?: readonly `/${string}`[];
 };
 
 /** Secciones de la navegación principal. La portada se abre con el logo; Guías llega en la E3. */
 export const SECTIONS: readonly Section[] = [
   { id: 'sitios', href: '/sitios', status: 'active' },
-  { id: 'fiestas', href: '/fiestas', status: 'active' },
+  { id: 'fiestas', href: '/fiestas', status: 'active', aliases: ['/calendario'] },
   { id: 'platos', href: '/platos', status: 'active' },
   { id: 'experiencias', href: '/experiencias', status: 'active' },
   { id: 'regiones', href: '/regiones', status: 'active' },
@@ -25,7 +27,9 @@ export function findActiveSection(pathname: string): SectionId | null {
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
   for (const section of SECTIONS) {
     if (section.status !== 'active') continue;
-    if (path === section.href || path.startsWith(`${section.href}/`)) return section.id;
+    for (const href of [section.href, ...(section.aliases ?? [])]) {
+      if (path === href || path.startsWith(`${href}/`)) return section.id;
+    }
   }
   return null;
 }

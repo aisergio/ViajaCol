@@ -14,6 +14,7 @@ import { getAuthConfig } from '@/server/auth/auth';
 import { homeFor } from '@/server/auth/return-path';
 import { getSessionUser } from '@/server/auth/session';
 import { catalogRefs } from '@/server/trips/catalog';
+import { loadEditions } from '@/server/festival-services';
 import { festivalsForTrip } from '@/server/trips/context';
 import { weatherForTrip } from '@/server/trips/weather';
 import {
@@ -73,7 +74,11 @@ export default async function TripPage({ params }: Props) {
   const t = await getTranslations('trip');
   const view = toTripView(trip);
   const refs = catalogRefs(view.items, locale);
-  const [config, weather] = await Promise.all([getAuthConfig(), weatherForTrip(view, refs)]);
+  const [config, weather, editions] = await Promise.all([
+    getAuthConfig(),
+    weatherForTrip(view, refs),
+    loadEditions(),
+  ]);
   const shareBase = `${config.origin}${homeFor(locale)}/viaje/`;
   const actions = {
     move: moverElemento,
@@ -100,7 +105,7 @@ export default async function TripPage({ params }: Props) {
         initial={view}
         actions={actions}
         refs={refs}
-        festivals={festivalsForTrip(view, locale)}
+        festivals={festivalsForTrip(view, locale, editions)}
         shareBase={shareBase}
         icsHref={`${homeFor(locale)}/mi-viaje/${trip.tripId}/calendario`}
         weather={weather ? <WeatherSection weather={weather} locale={locale} /> : null}

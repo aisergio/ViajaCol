@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import type { TripActionError, TripSummary } from '@/app/[locale]/mi-viaje/actions';
+import { suggestedTripDay } from '@/domain/festival-edition';
+import { dayDate } from '@/domain/trip';
 import { clearSessionHint } from '@/features/account/model/session';
 import {
   type DraftAddResult,
@@ -25,10 +27,35 @@ export interface AddToTripDialogActions {
     tripId: string,
     kind: DraftKind,
     slug: string,
+    day?: number | null,
   ) => Promise<{ ok: true } | { ok: false; error: TripActionError }>;
 }
 
-type Entry = { locale: string; kind: DraftKind; slug: string; name: string };
+/** Fechas de la edición de una fiesta, cuando se agrega desde el calendario (spec 005, US4). */
+export type EditionWindow = { start: string; end: string };
+
+type Entry = {
+  locale: string;
+  kind: DraftKind;
+  slug: string;
+  name: string;
+  window?: EditionWindow | null;
+};
+
+/** Un viaje del diálogo y, si se cruza con la edición, el día sugerido (desde 0) y su fecha. */
+export type TripOption = { trip: TripSummary; day: number | null; date: string | null };
+
+/** Estado derivado: los viajes que se cruzan con la edición van primero (research D-08). */
+function tripOptions(trips: readonly TripSummary[], window: EditionWindow | null): TripOption[] {
+  const options = trips.map((trip) => {
+    const day = window ? suggestedTripDay(window, trip) : null;
+    return { trip, day, date: day === null ? null : dayDate(trip.startDate, day) };
+  });
+  return [
+    ...options.filter((option) => option.day !== null),
+    ...options.filter((option) => option.day === null),
+  ];
+}
 
 /** Sin sesión válida, el indicador sobra: se borra y el elemento va al borrador. */
 function saveToDraft({ kind, slug, name }: Entry, trips: TripSummary[]): DialogStatus {
@@ -60,10 +87,15 @@ export function useAddToTripDialogViewModel(entry: Entry, actions: AddToTripDial
   }, [actions, locale, kind, slug, name]);
 
   const trips = 'trips' in status ? status.trips : [];
+  const options = tripOptions(trips, entry.window ?? null);
 
   const add = async (trip: TripSummary) => {
     setStatus({ phase: 'adding', trips, tripId: trip.tripId });
-    const result = await actions.add(locale, trip.tripId, kind, slug);
+    const day = options.find((option) => option.trip.tripId === trip.tripId)?.day ?? null;
+    const result =
+      day === null
+        ? await actions.add(locale, trip.tripId, kind, slug)
+        : await actions.add(locale, trip.tripId, kind, slug, day);
     if (result.ok) {
       const updated = trips.map((item) =>
         item.tripId === trip.tripId ? { ...item, count: item.count + 1 } : item,
@@ -76,5 +108,5 @@ export function useAddToTripDialogViewModel(entry: Entry, actions: AddToTripDial
     }
   };
 
-  return { status, trips, add };
+  return { status, trips, options, add };
 }

@@ -284,7 +284,9 @@
       "adding": "Adding…",
       "duplicateDraft": "It is already in your draft.",
       "limitDraft": "Your draft reached the limit of 100 items.",
-      "sessionEnded": "Your session ended, so we saved it to your draft."
+      "sessionEnded": "Your session ended, so we saved it to your draft.",
+      "suggested": "Matches your dates",
+      "toDay": "Add to day {day}: {date}"
     },
     "list": {
       "title": "My trip",
@@ -435,5 +437,34 @@
       "day": "Day {n}",
       "empty": "No items."
     }
+  },
+  "calendar": {
+    "title": "Festival calendar",
+    "intro": "Festivals over the next twelve months, with their dates.",
+    "link": "See the festival calendar",
+    "filtersLabel": "Calendar filters",
+    "unesco": "UNESCO heritage only",
+    "results": "{count, plural, =0 {No festivals} one {# festival} other {# festivals}}",
+    "loading": "Loading festival dates…",
+    "error": "We couldn't load the festival dates.",
+    "retry": "Try again",
+    "noScript": "The calendar needs JavaScript to load the dates. The festival list works without it.",
+    "noScriptLink": "See the festival list",
+    "emptyMonth": "No festivals this month.",
+    "notLoaded": "We haven't loaded the dates for this month yet.",
+    "noResults": "No festivals match these filters.",
+    "estimated": "Estimated dates",
+    "estimatedHelp": "“Estimated dates”: the organizers have not published them yet, so we estimated them from their usual calendar.",
+    "unescoBadge": "UNESCO heritage",
+    "source": "Source of the dates",
+    "next": "Next festival",
+    "timeZone": "Colombia time",
+    "ongoing": "Happening now"
+  },
+  "countdown": {
+    "days": "{count, plural, one {# day to go} other {# days to go}}",
+    "hours": "{count, plural, one {# hour to go} other {# hours to go}}",
+    "ongoing": "Happening until {end}",
+    "nextEdition": "Next edition: {dates}"
   }
 }

@@ -45,6 +45,34 @@ export function formatDateRange(startDate: string, endDate: string, locale: stri
   }).formatRange(middayInColombia(startDate), middayInColombia(endDate));
 }
 
+/** Fecha de hoy en Colombia (`AAAA-MM-DD`). */
+export function todayInColombia(now: Date): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE }).format(now);
+}
+
+/** Rango de una edición sin el año, que ya da el mes del calendario: «6–9 feb», «Feb 6 – 9». */
+export function formatEditionRange(startDate: string, endDate: string, locale: string): string {
+  const format = new Intl.DateTimeFormat(intlLocale(locale), {
+    day: 'numeric',
+    month: 'short',
+    timeZone: TIME_ZONE,
+  });
+  if (startDate === endDate) return format.format(middayInColombia(startDate)).replace('.', '');
+  return format
+    .formatRange(middayInColombia(startDate), middayInColombia(endDate))
+    .replaceAll('.', '');
+}
+
+/** Mes del calendario: «Diciembre de 2026», «December 2026». */
+export function formatMonthYear(year: number, month: number, locale: string): string {
+  const label = new Intl.DateTimeFormat(intlLocale(locale), {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(Date.UTC(year, month - 1, 15)));
+  return capitalize(label, locale);
+}
+
 /** Día del viaje: «jue, 3 de dic», «Thu, Dec 3». */
 export function formatTripDay(isoDate: string, locale: string): string {
   return new Intl.DateTimeFormat(intlLocale(locale), {

@@ -116,3 +116,44 @@ describe('useAddToTripDialogViewModel (US2)', () => {
     );
   });
 });
+
+describe('useAddToTripDialogViewModel desde el calendario (spec 005, US4)', () => {
+  const carnival = { kind: 'fiesta' as const, slug: 'feria-de-cali', name: 'Feria de Cali' };
+
+  it('propone primero el viaje que se cruza con la edición y agrega en el día de inicio', async () => {
+    const all: AddToTripDialogActions = {
+      list: vi.fn().mockResolvedValue({ ok: true, trips }),
+      add: vi.fn().mockResolvedValue({ ok: true }),
+    };
+    const window = { start: '2027-01-12', end: '2027-01-20' };
+    const { result } = renderHook(() =>
+      useAddToTripDialogViewModel({ locale: 'es', ...carnival, window }, all),
+    );
+    await waitFor(() => expect(result.current.status.phase).toBe('ready'));
+
+    expect(
+      result.current.options.map((option) => [option.trip.tripId, option.day, option.date]),
+    ).toEqual([
+      ['t2', 2, '2027-01-12'],
+      ['t1', null, null],
+    ]);
+    await act(async () => result.current.add(trips[1]!));
+    expect(all.add).toHaveBeenCalledWith('es', 't2', 'fiesta', 'feria-de-cali', 2);
+  });
+
+  it('un viaje que no se cruza se agrega sin día, como desde la ficha', async () => {
+    const all: AddToTripDialogActions = {
+      list: vi.fn().mockResolvedValue({ ok: true, trips }),
+      add: vi.fn().mockResolvedValue({ ok: true }),
+    };
+    const { result } = renderHook(() =>
+      useAddToTripDialogViewModel(
+        { locale: 'es', ...carnival, window: { start: '2027-03-01', end: '2027-03-02' } },
+        all,
+      ),
+    );
+    await waitFor(() => expect(result.current.status.phase).toBe('ready'));
+    await act(async () => result.current.add(trips[0]!));
+    expect(all.add).toHaveBeenCalledWith('es', 't1', 'fiesta', 'feria-de-cali');
+  });
+});

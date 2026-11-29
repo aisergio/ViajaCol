@@ -34,6 +34,54 @@ describe('festivalsForTrip (US7, escenario 2)', () => {
   });
 });
 
+describe('festivalsForTrip con las ediciones (spec 005, US5)', () => {
+  const data = {
+    coverageEnd: '2027-12-31',
+    editions: [
+      {
+        festival: 'carnaval-de-barranquilla',
+        start: '2027-02-06',
+        end: '2027-02-09',
+        status: 'confirmed' as const,
+        source: 'https://example.org/carnaval',
+        note: null,
+      },
+      {
+        festival: 'carnaval-del-perdon',
+        start: '2027-02-08',
+        end: '2027-02-08',
+        status: 'estimated' as const,
+        source: 'https://example.org/perdon',
+        note: null,
+      },
+    ],
+  };
+
+  it('sugiere solo las fiestas cuyas fechas se cruzan con el viaje, con esas fechas', () => {
+    const during = festivalsForTrip({ startDate: '2027-02-05', endDate: '2027-02-12' }, 'es', data);
+    expect(during.map((festival) => festival.slug)).toEqual([
+      'carnaval-de-barranquilla',
+      'carnaval-del-perdon',
+    ]);
+    expect(during[0]?.when).toMatch(/6.*9.*feb/i);
+  });
+
+  it('un viaje en febrero que no toca el carnaval ya no lo sugiere', () => {
+    expect(
+      festivalsForTrip({ startDate: '2027-02-01', endDate: '2027-02-05' }, 'es', data),
+    ).toEqual([]);
+  });
+
+  it('sin ediciones, o después de los datos cargados, vuelve a comparar por mes', () => {
+    const byMonth = (data: Parameters<typeof festivalsForTrip>[2]) =>
+      festivalsForTrip({ startDate: '2028-02-01', endDate: '2028-02-05' }, 'es', data).map(
+        (festival) => festival.slug,
+      );
+    expect(byMonth(null)).toContain('carnaval-de-barranquilla');
+    expect(byMonth(data)).toContain('carnaval-de-barranquilla');
+  });
+});
+
 describe('referencias del catálogo', () => {
   it('da el nombre en el idioma pedido, el enlace, el lugar y las coordenadas', () => {
     expect(catalogTitle('fiesta', 'feria-de-manizales', 'en')).toBe('Manizales Fair');

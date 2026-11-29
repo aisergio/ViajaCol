@@ -9,6 +9,7 @@ import {
   newTrip,
   tripDetailsSchema,
 } from '@/domain/trip';
+import { todayInColombia } from '@/lib/dates';
 import { ConflictError, type TripsRepository } from './ports';
 
 /** Identidad mínima; sale siempre de la sesión. */
@@ -118,18 +119,17 @@ export async function addFromCatalog(
   slug: string,
   lookup: CatalogLookup,
   deps: TripDeps,
+  day: number | null = null,
 ): Promise<TripResult> {
   const title = lookup(kind, slug);
   if (!title) return fail('invalido');
   return mutateTrip(repo, owner, tripId, 'latest', (trip) =>
-    addCatalogItem(trip, { id: deps.newId(), kind, slug, title }, deps.now()),
+    addCatalogItem(trip, { id: deps.newId(), kind, slug, title, day }, deps.now()),
   );
 }
 
-/** Fecha de hoy en Colombia (`AAAA-MM-DD`). */
-export function todayInColombia(now: Date): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(now);
-}
+/** Fecha de hoy en Colombia (`AAAA-MM-DD`). Vive en `lib/dates` porque el calendario (spec 005) la usa en el cliente. */
+export { todayInColombia };
 
 /**
  * Convierte el borrador local en un viaje (research D-05). El viaje usa el `migrationId` como

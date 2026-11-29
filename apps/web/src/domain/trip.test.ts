@@ -40,6 +40,37 @@ const add = (
 const orderOf = (trip: Trip, day: number | null) =>
   (groupByDay(trip.items).get(day) ?? []).map((item) => item.id);
 
+describe('addCatalogItem con día (spec 005, US4)', () => {
+  it('pone la ficha al final del día indicado', () => {
+    const first = addCatalogItem(
+      base(),
+      { id: 'a', kind: 'fiesta', slug: 'feria-de-cali', title: 'x', day: 1 },
+      now,
+    );
+    const second = addCatalogItem(
+      first,
+      { id: 'b', kind: 'sitio', slug: 'monserrate', title: 'y', day: 1 },
+      now,
+    );
+    expect(orderOf(second, 1)).toEqual(['a', 'b']);
+    expect(orderOf(second, null)).toEqual([]);
+  });
+
+  it('rechaza un día que no existe en el viaje', () => {
+    expect(() =>
+      addCatalogItem(
+        base(),
+        { id: 'a', kind: 'fiesta', slug: 'feria-de-cali', title: 'x', day: 9 },
+        now,
+      ),
+    ).toThrow(TripError);
+  });
+
+  it('sin día, sigue yendo a «Sin día»', () => {
+    expect(orderOf(add(base(), 'a', 'monserrate'), null)).toEqual(['a']);
+  });
+});
+
 describe('fechas', () => {
   it('cuenta los días con ambos extremos', () => {
     expect(dayCount('2026-12-20', '2026-12-22')).toBe(3);
