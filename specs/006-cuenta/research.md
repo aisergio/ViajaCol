@@ -118,8 +118,8 @@
 
 - **Decision:**
   - las pruebas automáticas cubren todo lo que no exige una cuenta real: `volver`, casos de uso,
-    Server Actions (sin sesión, con otra identidad, entrada inválida), ViewModels, vistas con axe y los
-    recorridos sin sesión en Playwright;
+    Server Actions (sin sesión, con otra identidad, entrada inválida), ViewModels y los recorridos y
+    páginas sin sesión en Playwright, con axe. Las vistas con sesión no tienen axe automático (T024);
   - el recorrido completo con Cognito se verifica después de publicar, con una cuenta de prueba que
     crea el responsable (T040).
 - **Rationale:** acuñar sesiones válidas en las pruebas E2E exigiría una puerta trasera en la app, y eso

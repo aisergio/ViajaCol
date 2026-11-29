@@ -10,7 +10,8 @@ description: "Lista de tareas de la spec 006-cuenta"
 - Pruebas primero en `src/server/auth` (`volver`, configuración), en los casos de uso de
   `src/server/application/account` (con dobles de los puertos), en las Server Actions (sin sesión, con
   otra identidad, entrada inválida) y en los ViewModels (Vitest + Testing Library, cobertura ≥ 80 %).
-- Vistas de la cuenta con axe en Vitest, y recorridos sin sesión en `apps/web/e2e/cuenta.spec.ts`.
+- Recorridos y páginas de la cuenta sin sesión, con axe, en `apps/web/e2e/cuenta.spec.ts`. Las vistas
+  con sesión no tienen axe automático (T024).
 
 ## Phase 1: Setup
 
@@ -29,8 +30,8 @@ description: "Lista de tareas de la spec 006-cuenta"
 - [X] T005 [P] `src/server/auth/config.ts`: lectura de la configuración (variables locales o SSM al
   arrancar), con pruebas de los dos caminos y del error claro si falta algo
 - [X] T006 `src/server/auth/auth.ts`: Better Auth sin base de datos (D-02, D-03): `baseURL` de origen,
-  `basePath` completo, cookies `viajacol`, JWE de 7 días, `cognitoSub` y la cookie indicadora en el
-  regreso. `src/server/auth/session.ts`: `getSessionUser()` para el servidor
+  `basePath` completo, cookies `viajacol`, JWE de 7 días y `cognitoSub`. `src/server/auth/session.ts`:
+  `getSessionUser()` para el servidor
 - [X] T007 `app/api/auth/[...all]/route.ts` con el envoltorio del `basePath` (`with-base-path.ts`, con
   prueba)
 - [X] T008 [P] Puertos y casos de uso en `src/server/application/account`: `ensureProfile`, `getProfile`,
@@ -41,7 +42,8 @@ description: "Lista de tareas de la spec 006-cuenta"
 
 ## Phase 3: User Story 1 y 2 - Crear cuenta, entrar y salir (P1)
 
-- [X] T011 [US1] `app/[locale]/entrar/route.ts`: 302 hacia Cognito con `lang` y la cookie de estado
+- [X] T011 [US1] `app/[locale]/entrar/route.ts`: 302 hacia Cognito con `lang`, la cookie de estado y la
+  cookie indicadora (D-05)
 - [X] T012 [US2] `app/[locale]/salir/route.ts`: mismo origen, `signOut`, borrar el indicador y 303 hacia
   el cierre de Cognito
 - [X] T013 [US2] `app/api/cuenta/yo/route.ts`: nombre del perfil o 401 (borra el indicador)
@@ -73,7 +75,7 @@ description: "Lista de tareas de la spec 006-cuenta"
   prueba, sin secretos reales)
 - [X] T023 ADR 0007 (sesión sin base de datos con Better Auth y Cognito) y guía de aprendizaje sobre la
   sesión y el `basePath`
-- [ ] T024 Revisión de coherencia entre spec, plan, contratos y tareas, y PR con evidencia
+- [X] T024 Revisión de coherencia entre spec, plan, contratos y tareas, y PR con evidencia
 - [X] T040 Tras publicar: recorrido completo con una cuenta de prueba (quickstart §4) y SC-003
 
 ## Phase 8: Ajuste tras la prueba real (2026-11-28)

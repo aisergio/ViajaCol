@@ -108,7 +108,7 @@ cambio quedó y que el encabezado lo muestra.
 ### User Story 5 - Eliminar la cuenta (Priority: P3)
 
 Desde «Mi cuenta», el usuario puede eliminar su cuenta. Tras confirmar, se borran su usuario y sus
-datos, la sesión termina y vuelve a la portada.
+datos, la sesión termina y una página le confirma la eliminación, con un enlace a la portada.
 
 **Why this priority**: es el derecho de supresión de datos personales. Es corto, pero no bloquea a las
 demás historias.
@@ -120,8 +120,8 @@ sesión con ella y que sus datos no existen.
 
 1. **Given** «Mi cuenta», **When** pulsa «Eliminar mi cuenta», **Then** se le pide confirmar y se le
    explica qué se borra.
-2. **Given** que confirma, **Then** su usuario y sus datos se borran, la sesión termina y llega a la
-   portada con un mensaje.
+2. **Given** que confirma, **Then** su usuario y sus datos se borran, la sesión termina y llega a una
+   página que lo confirma, con un enlace a la portada.
 3. **Given** que cancela, **Then** nada cambia.
 
 ---

@@ -12,13 +12,15 @@ cookies llevan `Cache-Control: private, no-store`.
 - **302** hacia `https://<dominio>.auth.us-east-2.amazoncognito.com/oauth2/authorize` con
   `response_type=code`, `client_id`, `redirect_uri=https://aisergio.dev/ViajaCol/api/auth/callback/cognito`,
   `scope=openid profile email`, `state`, `code_challenge` (S256) y `lang=es|en`.
-- **Set-Cookie:** `viajacol.oauth_state`.
-- **503** con una página de error bilingüe si la configuración de la cuenta no está disponible.
+- **Set-Cookie:** `viajacol.oauth_state` y `viajacol.con_sesion`, la cookie indicadora (research D-05).
+- Si la configuración de la cuenta no está disponible o Better Auth falla: **302** hacia `/entrar/error`
+  (o `/en/entrar/error`), una página estática y bilingüe con «Intentar de nuevo».
 
 ## `GET /api/auth/callback/cognito` (Better Auth)
 
-- **302** hacia `volver`, con `viajacol.session_token`, `viajacol.session_data` y `viajacol.con_sesion`.
-- Si el estado no coincide o Cognito devuelve error: **302** hacia `/cuenta?error=entrada`.
+- **302** hacia `volver`, con `viajacol.session_token` y `viajacol.session_data`. La cookie indicadora ya
+  la puso `/entrar`.
+- Si el estado no coincide o Cognito devuelve error: **302** hacia `/entrar/error` (o `/en/entrar/error`).
 
 ## Rutas de Better Auth cerradas
 
@@ -36,6 +38,7 @@ cookies llevan `Cache-Control: private, no-store`.
 
 - **200** `{ "name": "…" }` con sesión.
 - **401** `{ "error": "sin-sesion" }` sin sesión, y borra `viajacol.con_sesion`.
+- **503** `{ "error": "no-disponible" }` si falla la lectura del perfil.
 
 ## `GET /cuenta` y `GET /en/cuenta`
 
@@ -47,8 +50,8 @@ cookies llevan `Cache-Control: private, no-store`.
 
 | Acción | Entrada | Resultado |
 |---|---|---|
-| `actualizarNombre` | `nombre` (1 a 50 caracteres) | `{ ok: true }` · `{ error: 'nombre-invalido' }` · `{ error: 'sin-sesion' }` |
-| `eliminarCuenta` | `confirmar` = `eliminar` | Borra el usuario y el perfil, cierra la sesión y redirige a la portada con `?cuenta=eliminada` · `{ error: 'confirmacion' }` · `{ error: 'sin-sesion' }` |
+| `actualizarNombre` | `nombre` (1 a 50 caracteres) | `{ status: 'ok', name }` · `{ status: 'error', error }` con `nombre-invalido`, `sin-sesion` o `no-disponible` |
+| `eliminarCuenta` | `confirmar` = `eliminar` | Borra el usuario y el perfil, cierra la sesión y redirige a `/cuenta/eliminada` (o `/en/cuenta/eliminada`), estática · `{ status: 'error', error }` con `confirmacion`, `sin-sesion` o `no-disponible` |
 
 Ninguna acción recibe el `sub`: lo toma de la sesión.
 

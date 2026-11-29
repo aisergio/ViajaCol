@@ -134,3 +134,42 @@ en las que Lighthouse no pudo grabar la traza (`NO_NAVSTART`).
 - Siguen saliendo de la caché: `x-cache: Hit from cloudfront`, con `s-maxage=31536000`.
 - El TBT subió: de 160 a 189 ms en la ficha y de 210 a 272 ms en la lista. Desde la versión 5 se
   agregaron el menú de la cuenta y «Mi viaje». No cambia el resultado, pero conviene vigilarlo.
+
+## Revisión de coherencia (T024, 2026-11-29)
+
+Se aplicaron las pasadas de `speckit-analyze` a spec, plan, tareas, data-model, contratos, research,
+quickstart y evidencia, y se contrastaron con el código. Los 18 requisitos (FR-001 a FR-018) tienen al
+menos una de las 33 tareas. El data-model coincide con el código: campos, condiciones de DynamoDB, cookies
+y validaciones.
+
+| ID | Dónde | Hallazgo | Estado |
+|---|---|---|---|
+| F1 | Contratos, `/entrar` | Decía 503 si falta la configuración, pero responde 302 hacia `/entrar/error`. Tampoco listaba la cookie indicadora | Corregido |
+| F2 | Contratos, regreso de Cognito | Decía que el regreso pone la cookie indicadora (la pone `/entrar`, D-05) y que el error lleva a `/cuenta?error=entrada` (lleva a `/entrar/error`) | Corregido |
+| F3 | Contratos, acciones | Las respuestas de `actualizarNombre` y `eliminarCuenta` no tenían la forma `{ status, … }` ni el error `no-disponible`. Eliminar lleva a `/cuenta/eliminada`, no a la portada | Corregido |
+| F4 | Contratos, `/api/cuenta/yo` | Faltaba el 503 `no-disponible` | Corregido |
+| F5 | Spec, US5 | Decía que al eliminar se llega a la portada con un mensaje. Se llega a «Tu cuenta fue eliminada», con un enlace a la portada | Corregido |
+| F6 | Tareas T006 y T011 | La cookie indicadora se pone al entrar (T011), no en el regreso | Corregido |
+| F7 | Plan | El alcance, la estructura, la prueba de humo y la fila V de la constitución estaban desactualizados: faltaban `entrar/error`, `cuenta/eliminada` y `disabledPaths` | Corregido |
+| F8 | Quickstart §2 | `npm run dev` usa el puerto 3030, pero el cliente de Cognito solo admite `localhost:3000` | Corregido: arrancar en el 3000 |
+| F9 | Tareas, research D-09 y quickstart §3 | Decían que hay vistas de la cuenta probadas con axe en Vitest, pero no existen | Corregido el texto (ver E2) |
+| E1 | Spec, casos límite | «Cookies bloqueadas» pide un mensaje que explique que hacen falta. No hay código que lo muestre: `/entrar/error` da un error genérico | Pendiente de decisión |
+| E2 | SC-005 | axe revisa las páginas sin sesión, el menú sin sesión y los mensajes de error, pero no «Mi cuenta» con sesión ni el menú con el nombre | Pendiente de decisión |
+| D1 | Constitución, principio III | Los criterios que exigen una cuenta real no tienen E2E (D-09: sin puerta trasera) y se verificaron a mano en T040. La desviación está justificada en research, pero no se registró como ADR | Pendiente de decisión |
+| B1 | Spec, US1 escenario 3 | Con un correo ya registrado, managed login muestra el mensaje de Cognito («User already exists»). El sitio no puede cambiarlo sin formularios propios (D-01) | Limitación de managed login |
+| B2 | SC-003 | «El mismo LCP (± 0,1 s)» se leyó como «no peor que en la versión 5 + 0,1 s» | Anotado |
+
+### Cobertura de los criterios de éxito
+
+| Criterio | Evidencia | Estado |
+|---|---|---|
+| SC-001 | T040: 1 min 25 s desde «Entrar» hasta la sesión | Cumple |
+| SC-002 | E2E: «Mi cuenta» sin sesión o con una cookie falsa lleva a «Entrar». Vitest: sin sesión las acciones no cambian nada, y usan el `sub` de la sesión aunque el formulario mande otro | Cumple |
+| SC-003 | Lighthouse de la versión 10 (arriba) | Cumple |
+| SC-004 | T040 en DevTools; E2E de la cookie de estado | Cumple |
+| SC-005 | E2E con axe (WCAG 2.2 AA) en `entrar/error`, `cuenta/eliminada` y `cuenta/confirmar`, con sus errores, en ES y EN. El menú sin sesión se revisa en las páginas públicas (`accesibilidad.spec.ts`) | Parcial (E2) |
+| SC-006 | T040 con «atrás»; «Mi cuenta» es dinámica (`no-store`) y `/api/cuenta/yo` responde `private, no-store` | Cumple |
+| SC-007 | Grupo en el plan Essentials con 3 usuarios (gratis hasta 10.000 activos al mes). En Cost Explorer, del 1 al 28 de noviembre: Cognito, DynamoDB y KMS en US$0,00 | Cumple |
+
+- Pruebas al cierre: 345 en Vitest (44 archivos) y 17 en `e2e/cuenta.spec.ts`.
+- «Status: Draft» se deja igual: todas las specs del proyecto lo usan así.

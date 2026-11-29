@@ -43,17 +43,18 @@ AWS_REGION=us-east-2
 ```
 
 El cliente de Cognito admite `http://localhost:3000/ViajaCol/api/auth/callback/cognito` solo para
-desarrollo. Luego:
+desarrollo, así que el servidor local debe usar el puerto 3000 (`npm run dev` usa el 3030). Desde
+`apps/web`:
 
 ```powershell
-npm run dev --workspace @viajacol/web
+npx next dev --port 3000
 ```
 
 ## 3. Pruebas
 
 ```powershell
-npm run test --workspace @viajacol/web       # casos de uso, acciones, ViewModels y vistas con axe
-npm run e2e --workspace @viajacol/web        # recorridos sin sesión
+npm run test --workspace @viajacol/web       # casos de uso, adaptadores, acciones y ViewModels
+npm run e2e --workspace @viajacol/web        # recorridos y páginas sin sesión, con axe
 ```
 
 ## 4. Verificación después de publicar (T040)
