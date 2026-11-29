@@ -71,5 +71,8 @@ Managed login registra sus pasos como `signup_POST`, `login_POST`, `forgotPasswo
   grupo, más la diferencia de `observability` del Worker, que no tiene efecto.
 - T031: la cuenta institucional se confirmó con la página a las 22:22 y quedó `CONFIRMED` con el correo
   verificado.
-- Las cuentas de Outlook y Gmail se confirmaron desde la consola (`AdminConfirmSignUp`). Entran, pero su
-  correo sigue sin verificar, así que no pueden recuperar la contraseña.
+- Las cuentas de Outlook y Gmail se confirmaron desde la consola (`AdminConfirmSignUp`). Esa vía no
+  verifica el correo:
+  - solo entran con la contraseña del registro;
+  - no pueden recuperarla. Con Gmail, «¿Ha olvidado su contraseña?» respondió «Could not reset password
+    for the account».
