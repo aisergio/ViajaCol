@@ -126,12 +126,57 @@ test.describe('US3 · Proteger lo privado', () => {
   });
 });
 
+test.describe('US1, escenario 4 · Confirmar la cuenta con el código (research D-11)', () => {
+  test('el pie, «Mi viaje» y el error de entrada llevan a «Confirma tu cuenta»', async ({
+    page,
+  }) => {
+    await page.goto('mi-viaje');
+    await expect(
+      page
+        .getByRole('region', { name: 'Tu borrador' })
+        .getByRole('link', { name: 'Confirmar mi cuenta' }),
+    ).toHaveAttribute('href', '/ViajaCol/cuenta/confirmar');
+    await page.goto('en/entrar/error');
+    await expect(
+      page.getByRole('main').getByRole('link', { name: 'Confirm my account' }),
+    ).toHaveAttribute('href', '/ViajaCol/en/cuenta/confirmar');
+    await page.goto('sitios');
+    await page.getByRole('contentinfo').getByRole('link', { name: 'Confirmar mi cuenta' }).click();
+    await expect(page).toHaveURL(/\/ViajaCol\/cuenta\/confirmar$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Confirma tu cuenta' })).toBeVisible();
+  });
+
+  test('un código mal escrito se marca junto al campo y conserva el correo', async ({ page }) => {
+    await page.goto('cuenta/confirmar');
+    await page.getByLabel('Correo').fill('ana@example.com');
+    await page.getByLabel('Código').fill('12ab');
+    await page.getByRole('button', { name: 'Confirmar', exact: true }).click();
+    const code = page.getByLabel('Código');
+    await expect(code).toHaveAttribute('aria-invalid', 'true');
+    await expect(code).toBeFocused();
+    await expect(page.getByText('Escribe los 6 dígitos del código.')).toBeVisible();
+    await expect(page.getByLabel('Correo')).toHaveValue('ana@example.com');
+    const results = await new AxeBuilder({ page }).withTags(tags).analyze();
+    expect(results.violations.map((violation) => violation.id)).toEqual([]);
+  });
+
+  test('«Send a new code» no exige el código y el servidor valida el correo', async ({ page }) => {
+    await page.goto('en/cuenta/confirmar');
+    await page.getByLabel('Email').fill('ana@');
+    await page.getByRole('button', { name: 'Send a new code' }).click();
+    await expect(page.getByLabel('Email')).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.getByText('Enter the email you signed up with.')).toBeVisible();
+  });
+});
+
 test.describe('Páginas de la cuenta sin sesión', () => {
   for (const path of [
     'entrar/error',
     'en/entrar/error',
     'cuenta/eliminada',
     'en/cuenta/eliminada',
+    'cuenta/confirmar',
+    'en/cuenta/confirmar',
   ]) {
     test(`${path} es accesible y no se indexa`, async ({ page }) => {
       await page.goto(path);

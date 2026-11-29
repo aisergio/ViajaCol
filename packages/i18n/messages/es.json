@@ -225,6 +225,32 @@
       "title": "Tu cuenta fue eliminada",
       "text": "Borramos tu usuario y tu perfil, y cerramos la sesión.",
       "home": "Ir a la portada"
+    },
+    "confirm": {
+      "title": "Confirma tu cuenta",
+      "intro": "Escribe el correo con el que te registraste y el código de 6 dígitos que te enviamos. Si no lo encuentras o venció, pide uno nuevo.",
+      "email": "Correo",
+      "code": "Código",
+      "codeHint": "Son 6 dígitos y llegan en el correo «Viaja Colombia: tu código». Sirven por 24 horas.",
+      "submit": "Confirmar",
+      "resend": "Enviar un código nuevo",
+      "working": "Un momento…",
+      "sent": "Te enviamos un código nuevo a {destination}. Si no lo ves, revisa el correo no deseado.",
+      "sentGeneric": "Te enviamos un código nuevo. Si no lo ves, revisa el correo no deseado.",
+      "doneTitle": "Tu cuenta está confirmada",
+      "done": "Ya puedes entrar con tu correo y tu contraseña.",
+      "alreadyDone": "Tu cuenta ya estaba confirmada. Entra con tu correo y tu contraseña.",
+      "signIn": "Entrar",
+      "errors": {
+        "correo-invalido": "Escribe el correo con el que te registraste.",
+        "codigo-invalido": "Escribe los 6 dígitos del código.",
+        "codigo-incorrecto": "Ese código no coincide. Usa el del último correo o pide uno nuevo.",
+        "codigo-vencido": "Ese código venció. Pide uno nuevo.",
+        "demasiados-intentos": "Hubo demasiados intentos. Espera unos minutos y vuelve a intentarlo.",
+        "no-disponible": "No pudimos completar la solicitud. Intenta de nuevo en un momento."
+      },
+      "help": "¿Creaste tu cuenta y no viste dónde escribir el código?",
+      "link": "Confirmar mi cuenta"
     }
   },
   "trip": {

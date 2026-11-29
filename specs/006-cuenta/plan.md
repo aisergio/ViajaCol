@@ -94,6 +94,7 @@ Complexity Tracking.
 | Perfil | Servidor (fuente de verdad) | DynamoDB `viajacol-users` | Server Actions | `updatedAt` del registro |
 | Campo del nombre y sus errores | Local | `useActionState` en `useProfileViewModel` | El ViewModel | React DevTools |
 | Confirmación de eliminar | Local | `useState` en el ViewModel del diálogo | El ViewModel | React DevTools |
+| Formulario «Confirma tu cuenta» (D-11) | Local | `useActionState` en `useConfirmAccountViewModel` | El ViewModel | React DevTools |
 
 ## Project Structure
 
@@ -103,7 +104,7 @@ Complexity Tracking.
 specs/006-cuenta/
 ├── spec.md
 ├── plan.md              # este archivo
-├── research.md          # decisiones D-01 a D-10
+├── research.md          # decisiones D-01 a D-11
 ├── data-model.md        # usuario, perfil, sesión y transiciones
 ├── quickstart.md        # variables, Terraform y verificación
 ├── contracts/
@@ -127,6 +128,7 @@ apps/web/src/
 ├── app/[locale]/entrar/route.ts         # 302 a Cognito, sin JavaScript
 ├── app/[locale]/salir/route.ts          # POST: cierra la sesión del sitio y de Cognito
 ├── app/[locale]/cuenta/{page.tsx,actions.ts}
+├── app/[locale]/cuenta/confirmar/{page.tsx,actions.ts}   # confirmar con el código (D-11)
 ├── features/account/{model,viewmodel,view}/
 ├── server/auth/         # configuración, secretos, sesión, basePath, `volver`
 ├── server/application/account/          # casos de uso y puertos
@@ -146,3 +148,4 @@ comparte entre zonas por la cookie con `Path=/ViajaCol`. Por eso la lógica de s
 | Envoltorio del `basePath` en `api/auth` | Next.js entrega la URL sin `/ViajaCol` y Better Auth no encuentra sus rutas (404 comprobado) | Quitar el `basePath` del sitio: rompe la ruta pública de la spec 003 |
 | Secretos leídos de SSM al arrancar | La constitución prohíbe secretos en variables de entorno | Variables de entorno: más simples, pero violan la sección V |
 | Cookie indicadora `con_sesion` | Evita una petición por cada visita anónima, que contaría para el límite de tasa y la concurrencia de 10 | Leer la sesión en el layout: volvería dinámicas todas las páginas |
+| «Confirma tu cuenta» con una Server Action propia (ajuste del 2026-11-28) | La pantalla de Cognito no deja escribir el código si se pierde tras «Registrarse» ni permite volver a ella (D-11) | Un disparador que confirma solo: el correo dejaría de verificarse |

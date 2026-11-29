@@ -225,6 +225,32 @@
       "title": "Your account was deleted",
       "text": "We deleted your user and your profile, and signed you out.",
       "home": "Go to the home page"
+    },
+    "confirm": {
+      "title": "Confirm your account",
+      "intro": "Enter the email you signed up with and the 6-digit code we sent you. If you cannot find it or it expired, request a new one.",
+      "email": "Email",
+      "code": "Code",
+      "codeHint": "It has 6 digits and comes in the email “Viaja Colombia: tu código / your code”. It works for 24 hours.",
+      "submit": "Confirm",
+      "resend": "Send a new code",
+      "working": "One moment…",
+      "sent": "We sent a new code to {destination}. If you do not see it, check your spam folder.",
+      "sentGeneric": "We sent a new code. If you do not see it, check your spam folder.",
+      "doneTitle": "Your account is confirmed",
+      "done": "You can now sign in with your email and password.",
+      "alreadyDone": "Your account was already confirmed. Sign in with your email and password.",
+      "signIn": "Sign in",
+      "errors": {
+        "correo-invalido": "Enter the email you signed up with.",
+        "codigo-invalido": "Enter the 6 digits of the code.",
+        "codigo-incorrecto": "That code does not match. Use the one in the latest email or request a new one.",
+        "codigo-vencido": "That code expired. Request a new one.",
+        "demasiados-intentos": "There were too many attempts. Wait a few minutes and try again.",
+        "no-disponible": "We could not complete the request. Please try again in a moment."
+      },
+      "help": "Created your account but did not see where to enter the code?",
+      "link": "Confirm my account"
     }
   },
   "trip": {

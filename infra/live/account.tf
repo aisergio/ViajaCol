@@ -47,11 +47,13 @@ resource "aws_cognito_user_pool" "users" {
     email_sending_account = "COGNITO_DEFAULT"
   }
 
-  # Una sola plantilla por grupo: va en los dos idiomas (research D-10).
+  # Una sola plantilla por grupo: va en los dos idiomas (research D-10). Cognito la usa también para
+  # recuperar la contraseña, por eso el enlace a «Confirma tu cuenta» habla de quien acaba de
+  # registrarse: la pantalla de Cognito no siempre muestra dónde escribir el código (research D-11).
   verification_message_template {
     default_email_option = "CONFIRM_WITH_CODE"
     email_subject        = "Viaja Colombia: tu código / your code"
-    email_message        = "Tu código de Viaja Colombia es {####}. / Your Viaja Colombia code is {####}."
+    email_message        = "Tu código de Viaja Colombia es {####}. Si acabas de crear tu cuenta y no ves dónde escribirlo, confírmala en ${local.site_url}/cuenta/confirmar / Your Viaja Colombia code is {####}. If you just created your account and do not see where to enter it, confirm it at ${local.site_url}/en/cuenta/confirmar"
   }
 }
 

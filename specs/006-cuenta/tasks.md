@@ -76,9 +76,28 @@ description: "Lista de tareas de la spec 006-cuenta"
 - [ ] T024 Revisión de coherencia entre spec, plan, contratos y tareas, y PR con evidencia
 - [ ] T040 Tras publicar: recorrido completo con una cuenta de prueba (quickstart §4) y SC-003
 
+## Phase 8: Ajuste tras la prueba real (2026-11-28)
+
+La primera prueba de T040 mostró que la pantalla de Cognito no deja escribir el código si se pierde
+después de «Registrarse», y que no hay forma de volver a ella (research D-11, FR-018).
+
+- [X] T025 [US1] Puerto `SignUpConfirmation`, casos de uso `confirmAccount` y `resendConfirmationCode`
+  (pruebas primero) y adaptador `cognito/sign-up-confirmation.ts` con el SECRET_HASH
+- [X] T026 [US1] `app/[locale]/cuenta/confirmar`: página pública y estática con `confirmarCuenta`;
+  `useConfirmAccountViewModel` (pruebas primero) y `ConfirmAccountForm`, con cada error junto a su campo
+  y el foco en el campo que falló o en el resultado
+- [X] T027 [US1] Enlaces desde el pie de página, el borrador de «Mi viaje» y el error de entrada; textos
+  en ES y EN
+- [X] T028 [US1] Plantilla del correo con el enlace a la página (`infra/live/account.tf`)
+- [X] T029 E2E (enlaces, validación en el servidor, axe en ES y EN) y paso de la prueba de humo
+- [ ] T030 Aplicar la plantilla del correo **después** de publicar: el enlace debe existir antes de
+  enviarse
+- [ ] T031 Confirmar con la página las cuentas de prueba atascadas y repetir T040
+
 ## Dependencies
 
 - T001 va antes de todo. T002 y T003 se aplican antes de aprobar el despliegue del PR.
 - T004–T007 van antes de las historias; T008–T009 antes de US3, US4 y US5.
 - US1 y US2 son el MVP; US3 requiere T006; US4 requiere T008 y T009; US5 requiere US4.
 - T040 requiere la fusión, el apply y la aprobación de `production`.
+- T030 va después de publicar T025–T029; T031 requiere T030 o el enlace del pie de página.

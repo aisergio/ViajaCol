@@ -69,7 +69,9 @@ signin_location=$(curl -sS -o /dev/null -w '%{redirect_url}' --max-time 20 "$PUB
 [[ $(status "$PUBLIC_URL/cuenta") == 307 ]] || fail "«Mi cuenta» sin sesión no redirige a «Entrar»"
 [[ $(status "$PUBLIC_URL/api/cuenta/yo") == 401 ]] || fail "/api/cuenta/yo sin sesión no responde 401"
 [[ $(status "$PUBLIC_URL/api/auth/ok") == 200 ]] || fail "la ruta de autenticación no responde"
-echo "✓ cuenta: entrar, página privada y sesión"
+[[ $(status "$PUBLIC_URL/cuenta/confirmar") == 200 ]] || fail "«Confirma tu cuenta» no responde 200"
+[[ $(status "$PUBLIC_URL/en/cuenta/confirmar") == 200 ]] || fail "«Confirm your account» no responde 200"
+echo "✓ cuenta: entrar, página privada, sesión y confirmación"
 
 # 8. Mi viaje (spec 007): sin sesión la lista muestra el borrador y un viaje pide «Entrar». Un enlace
 #    compartido con formato válido que no existe responde 404: consulta el índice de DynamoDB, así que

@@ -19,6 +19,7 @@ const subscribeHydration = (onChange: () => void) =>
 /** Borrador sin cuenta (US5): lo agregado desde las fichas, guardado en este navegador. */
 export function DraftView({ signInHref }: { signInHref: string }) {
   const t = useTranslations('trip');
+  const tc = useTranslations('account.confirm');
   const hydrated = useSyncExternalStore(
     subscribeHydration,
     () => useDraftStore.persist.hasHydrated(),
@@ -70,6 +71,16 @@ export function DraftView({ signInHref }: { signInHref: string }) {
       >
         {t('draft.signIn')}
       </a>
+      <p className="mt-3 text-sm text-muted">
+        {tc('help')}{' '}
+        <Link
+          href="/cuenta/confirmar"
+          prefetch={false}
+          className="font-semibold text-link underline underline-offset-4"
+        >
+          {tc('link')}
+        </Link>
+      </p>
     </section>
   );
 }
