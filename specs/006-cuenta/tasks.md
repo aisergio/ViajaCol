@@ -74,7 +74,7 @@ description: "Lista de tareas de la spec 006-cuenta"
 - [X] T023 ADR 0007 (sesión sin base de datos con Better Auth y Cognito) y guía de aprendizaje sobre la
   sesión y el `basePath`
 - [ ] T024 Revisión de coherencia entre spec, plan, contratos y tareas, y PR con evidencia
-- [ ] T040 Tras publicar: recorrido completo con una cuenta de prueba (quickstart §4) y SC-003
+- [X] T040 Tras publicar: recorrido completo con una cuenta de prueba (quickstart §4) y SC-003
 
 ## Phase 8: Ajuste tras la prueba real (2026-11-28)
 
@@ -92,8 +92,7 @@ después de «Registrarse», y que no hay forma de volver a ella (research D-11,
 - [X] T029 E2E (enlaces, validación en el servidor, axe en ES y EN) y paso de la prueba de humo
 - [X] T030 Aplicar la plantilla del correo **después** de publicar: el enlace debe existir antes de
   enviarse
-- [X] T031 Confirmar con la página una cuenta de prueba atascada (la institucional, 2026-11-28). T040
-  sigue pendiente
+- [X] T031 Confirmar con la página una cuenta de prueba atascada (la institucional, 2026-11-28)
 - [X] T032 [US2] La sesión guarda el `cognitoSub`:
   - el campo admite entrada, y `disabledPaths` cierra `/update-user` y `/sign-up/email`;
   - prueba de regresión `auth.test.ts` con el Better Auth real;
