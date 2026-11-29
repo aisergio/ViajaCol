@@ -65,8 +65,9 @@
 - la cuenta de AWS admite 10 ejecuciones simultáneas: nada de peticiones extra por cada visita anónima;
 - los secretos no van en variables de entorno ni en el repositorio (constitución, sección V).
 
-**Scale/Scope**: decenas de usuarios de demostración; 2 páginas nuevas por idioma (`entrar` y `cuenta`)
-y 1 Route Handler propio.
+**Scale/Scope**: decenas de usuarios de demostración. Por idioma, 4 páginas nuevas (`cuenta`,
+`cuenta/confirmar`, `cuenta/eliminada` y `entrar/error`) y 2 Route Handlers (`entrar` y `salir`), más
+`/api/cuenta/yo` y la ruta de Better Auth.
 
 ## Constitution Check
 
@@ -78,7 +79,7 @@ y 1 Route Handler propio.
 | II. MVVM con store compartido | `features/account` con `model/`, `viewmodel/` y `view/`. Los casos de uso del servidor están en `src/server/application/account`. La tabla de estado está abajo |
 | III. Pruebas primero | Se escriben antes las pruebas de `volver`, de los casos de uso y de las Server Actions (sin sesión, con otra identidad, entrada inválida), y luego el código |
 | IV. Accesible, bilingüe y rápido | Textos en ES y EN, con la prueba de claves de i18n. Pantalla de Cognito en el idioma de la página. Formularios con etiqueta y errores anunciados. Sin impacto en el LCP de las públicas |
-| V. Seguro por defecto | Cada Server Action y Route Handler verifica la sesión y valida con Zod. El `sub` sale de la sesión. Secretos en SSM y módulos `server-only`. Cookies `HttpOnly`, `Secure` y `SameSite=Lax`. Verificación de origen de Better Auth. `volver` solo acepta rutas internas |
+| V. Seguro por defecto | Cada Server Action y Route Handler verifica la sesión y valida con Zod. El `sub` sale de la sesión. Secretos en SSM y módulos `server-only`. Cookies `HttpOnly`, `Secure` y `SameSite=Lax`. Verificación de origen de Better Auth. `volver` solo acepta rutas internas. `disabledPaths` cierra las rutas de Better Auth que aceptan campos del usuario, así `cognitoSub` solo llega del perfil de Cognito (D-03) |
 | Infraestructura y costo | Todo en Terraform (`infra/live/account.tf`). Costo adicional ≈ US$0 |
 
 **Resultado:** pasa. La única pieza inusual, el envoltorio del `basePath`, está justificada en
@@ -126,15 +127,17 @@ apps/web/src/
 ├── app/api/auth/[...all]/route.ts       # Better Auth, con el envoltorio del basePath
 ├── app/api/cuenta/yo/route.ts           # nombre para el encabezado (401 sin sesión)
 ├── app/[locale]/entrar/route.ts         # 302 a Cognito, sin JavaScript
+├── app/[locale]/entrar/error/page.tsx   # error de entrada, estática, con «Intentar de nuevo»
 ├── app/[locale]/salir/route.ts          # POST: cierra la sesión del sitio y de Cognito
 ├── app/[locale]/cuenta/{page.tsx,actions.ts}
+├── app/[locale]/cuenta/eliminada/page.tsx                # confirmación tras eliminar, estática
 ├── app/[locale]/cuenta/confirmar/{page.tsx,actions.ts}   # confirmar con el código (D-11)
 ├── features/account/{model,viewmodel,view}/
 ├── server/auth/         # configuración, secretos, sesión, basePath, `volver`
 ├── server/application/account/          # casos de uso y puertos
 ├── server/infrastructure/{dynamodb,cognito}/
 └── proxy.ts             # redirección temprana de las páginas privadas sin cookie
-scripts/deploy/smoke.sh  # entrar redirige a Cognito, cuenta pide sesión, /api/cuenta/yo da 401
+scripts/deploy/smoke.sh  # entrar va a Cognito, cuenta pide sesión, /api/cuenta/yo da 401, api/auth/ok y confirmar
 ```
 
 **Structure Decision**: la cuenta es transversal: en la E3 será la zona `cuenta`, y la sesión se
