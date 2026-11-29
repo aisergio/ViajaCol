@@ -81,7 +81,7 @@ test.describe('US1 · Las fiestas mes a mes', () => {
     await expect(cali.getByText('Fechas estimadas')).toHaveCount(0);
     await expect(cali.getByRole('link', { name: 'Fuente de las fechas' })).toHaveAttribute(
       'href',
-      /cali\.gov\.co/,
+      /^https:\/\/www\.cali\.gov\.co\//,
     );
   });
 
