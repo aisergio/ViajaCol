@@ -114,7 +114,24 @@ case "$climate_status" in
 esac
 echo "✓ recomendador: página y clima"
 
-# 11. Acceso directo al origen: 403 (US4).
+# 11. Cómo está hecho (spec 011): la página, la API de rutas (lee los manifiestos del build en la
+#     función) y el RUM, que rechaza lo que no cumple el contrato. Ningún envío de aquí es válido: la
+#     prueba no deja métricas falsas en CloudWatch.
+[[ $(status "$PUBLIC_URL/como-esta-hecho") == 200 ]] || fail "«Cómo está hecho» no responde 200"
+[[ $(status "$PUBLIC_URL/en/como-esta-hecho") == 200 ]] || fail "«How it's built» no responde 200"
+routes_body=$(curl -fsS --max-time 20 "$PUBLIC_URL/api/rutas") || fail "/api/rutas no responde 200"
+grep -q '"route":"/\[locale\]/calendario","kind":"page","mode":"isr"' <<<"$routes_body" ||
+  fail "/api/rutas no trae el calendario como ISR"
+[[ $(status -X POST -H 'content-type: text/plain' --data-binary '{}' "$PUBLIC_URL/api/rum") == 400 ]] ||
+  fail "/api/rum no rechaza un envío inválido"
+[[ $(status -X POST -H 'sec-fetch-site: cross-site' --data-binary '{}' "$PUBLIC_URL/api/rum") == 403 ]] ||
+  fail "/api/rum no rechaza un envío de otro sitio"
+too_large=$(head -c 5000 /dev/zero | tr '\0' 'a')
+[[ $(status -X POST --data-binary "$too_large" "$PUBLIC_URL/api/rum") == 413 ]] ||
+  fail "/api/rum no rechaza un cuerpo de más de 4 KB"
+echo "✓ cómo está hecho: página, rutas del build y RUM"
+
+# 12. Acceso directo al origen: 403 (US4).
 if [ -n "${CF_DOMAIN:-}" ]; then
   [[ $(status "https://$CF_DOMAIN/ViajaCol") == 403 ]] || fail "CloudFront directo no responde 403"
 fi
