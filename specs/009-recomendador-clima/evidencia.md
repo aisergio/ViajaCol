@@ -75,6 +75,10 @@ Chrome de escritorio a 1280 px, sin sesión, con un viaje que empieza el 10 de d
 - Corrección (T041): el modelo calcula la lluvia de la región con todos sus lugares (con pronóstico, la
   más alta: 90 % en los dos idiomas; con clima típico, el promedio de días de lluvia) y los empates se
   rompen por el identificador. Dos pruebas nuevas en `recommend.test.ts` fallaban antes del arreglo.
+- Verificado en producción: el despliegue #41 publicó la versión 14 (antes: 13) y la prueba de humo
+  pasó. Con el mismo viaje, cada región muestra la probabilidad más alta de sus lugares y el mismo valor
+  en los dos idiomas: Pacífica 96 % (lugares con 75, 76, 89 y 96 %) e Insular 90 % (45, 56, 56 y 90 %).
+  El pronóstico ya se había renovado en la caché, por eso los valores cambian frente a la primera medición.
 
 ### Lighthouse móvil en producción (SC-002)
 
@@ -94,6 +98,5 @@ Lighthouse 13.6, `throttlingMethod: devtools`, Chrome local, 2 corridas por pág
 
 ## Pendiente (T040)
 
-- Ver en producción la lluvia de Insular corregida (T041), después de su despliegue.
 - «Crear viaje con estas fechas» necesita una sesión real: lo prueba el responsable con su cuenta.
 - SC-002: aceptar el puntaje de 84 a 88 o trabajar el TBT, junto con el del calendario.
