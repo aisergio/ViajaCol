@@ -36,6 +36,8 @@
 - [X] T012 Prueba de humo: la página y la API del clima
 - [X] T013 Lighthouse local, evidencia y quickstart
 - [ ] T040 Tras publicar: quickstart §2 y §3 y SC-002 a SC-005 en producción
+- [X] T041 Hallazgo de T040: la lluvia de cada región sale de todos sus lugares, no del primero, y los
+  empates se rompen por el identificador para que el idioma no cambie qué se sugiere
 
 ## Dependencies
 

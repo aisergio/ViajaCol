@@ -72,6 +72,9 @@ Chrome de escritorio a 1280 px, sin sesión, con un viaje que empieza el 10 de d
   lugares de Insular tienen 49, 55, 90 y 49 % de probabilidad de lluvia:
   - en español, Isla de Providencia va primero y la región dice «lluvia de hasta 55 %»;
   - en inglés, Gorgona Island va primero y dice «up to 90 % chance of rain».
+- Corrección (T041): el modelo calcula la lluvia de la región con todos sus lugares (con pronóstico, la
+  más alta: 90 % en los dos idiomas; con clima típico, el promedio de días de lluvia) y los empates se
+  rompen por el identificador. Dos pruebas nuevas en `recommend.test.ts` fallaban antes del arreglo.
 
 ### Lighthouse móvil en producción (SC-002)
 
@@ -91,6 +94,6 @@ Lighthouse 13.6, `throttlingMethod: devtools`, Chrome local, 2 corridas por pág
 
 ## Pendiente (T040)
 
-- La línea de lluvia por región (arriba).
+- Ver en producción la lluvia de Insular corregida (T041), después de su despliegue.
 - «Crear viaje con estas fechas» necesita una sesión real: lo prueba el responsable con su cuenta.
 - SC-002: aceptar el puntaje de 84 a 88 o trabajar el TBT, junto con el del calendario.

@@ -5,7 +5,8 @@ import type { ClimateData, PlaceClimate } from './climateQuery';
 
 /**
  * Reglas del recomendador (spec 009, research D-04 y D-05). Funciones puras: no conocen React ni la
- * red, así que se prueban solas.
+ * red, así que se prueban solas. Los empates se rompen por el identificador al elegir y por el nombre
+ * al mostrar: así el idioma cambia el orden, pero no qué se sugiere.
  */
 export const CLIMATE_PREFERENCES = ['calido', 'templado', 'frio', 'igual'] as const;
 export type ClimatePreference = (typeof CLIMATE_PREFERENCES)[number];
@@ -59,7 +60,17 @@ export type FestivalSuggestion = RecommenderFestival & { edition: PublicEdition 
 export type RegionSuggestion = {
   region: RegionSlug;
   regionName: string;
-  climate: { max: number; min: number; floor: ThermalFloor } | null;
+  /**
+   * Máxima y mínima: promedio de sus lugares sugeridos. `rain` (pronóstico): la probabilidad más alta
+   * entre ellos, porque se dice «lluvia de hasta…». `rainyDays` (clima típico): el promedio.
+   */
+  climate: {
+    max: number;
+    min: number;
+    floor: ThermalFloor;
+    rain: number | null;
+    rainyDays: number | null;
+  } | null;
   places: PlaceSuggestion[];
   festivals: FestivalSuggestion[];
   dishes: RecommenderDish[];
@@ -100,6 +111,13 @@ const NATURE_KINDS = new Set(['naturaleza', 'playa', 'parque']);
 const CULTURE_KINDS = new Set(['historia', 'cultura', 'ciudad', 'arqueologia']);
 
 const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, 'es');
+/** Identificadores ASCII: comparación por código, igual en cualquier idioma y entorno. */
+const compareIds = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+const bySlug = (a: { slug: string }, b: { slug: string }) => compareIds(a.slug, b.slug);
+const average = (values: readonly number[]) =>
+  Math.round(values.reduce((sum, value) => sum + value, 0) / values.length);
+const present = (values: readonly (number | null)[]) =>
+  values.filter((value): value is number => value !== null);
 
 function matchesInterest(place: RecommenderPlace, interests: readonly Interest[]): boolean {
   if (place.category === 'experiencias') return interests.includes('experiencias');
@@ -131,7 +149,7 @@ export function recommend(
       const festival = festivalsBySlug.get(edition.festival);
       return festival ? [{ ...festival, edition }] : [];
     })
-    .sort((a, b) => a.edition.start.localeCompare(b.edition.start) || byName(a, b));
+    .sort((a, b) => compareIds(a.edition.start, b.edition.start) || bySlug(a, b));
 
   const scored: PlaceSuggestion[] = catalog.places.map((place) => {
     const placeClimate = climateByKey.get(place.key) ?? null;
@@ -144,25 +162,36 @@ export function recommend(
   const regions = [...new Set(scored.map((place) => place.region))].map((region) => {
     const places = scored
       .filter((place) => place.region === region)
-      .sort((a, b) => b.score - a.score || byName(a, b))
-      .slice(0, PLACES_BY_DAYS[days]);
+      .sort((a, b) => b.score - a.score || compareIds(a.key, b.key))
+      .slice(0, PLACES_BY_DAYS[days])
+      .sort((a, b) => b.score - a.score || byName(a, b));
     const festivals = inWindow.filter((festival) => festival.region === region);
     const withClimate = places.flatMap((place) => (place.climate ? [place.climate] : []));
-    const average = (values: number[]) =>
-      Math.round(values.reduce((sum, value) => sum + value, 0) / values.length);
+    const rains = present(withClimate.map((value) => value.rain));
+    const rainyDays = present(withClimate.map((value) => value.rainyDays));
     const max = withClimate.length ? average(withClimate.map((value) => value.max)) : null;
     const min = withClimate.length ? average(withClimate.map((value) => value.min)) : null;
     return {
       region,
       regionName: places[0]?.regionName ?? region,
-      climate: max !== null && min !== null ? { max, min, floor: thermalFloor(max, min) } : null,
+      climate:
+        max !== null && min !== null
+          ? {
+              max,
+              min,
+              floor: thermalFloor(max, min),
+              rain: rains.length ? Math.max(...rains) : null,
+              rainyDays: rainyDays.length ? average(rainyDays) : null,
+            }
+          : null,
       places,
       festivals: festivals.slice(0, FESTIVALS_PER_REGION),
       dishes: interests.includes('comida')
         ? catalog.dishes
             .filter((dish) => dish.region === region)
-            .sort(byName)
+            .sort(bySlug)
             .slice(0, DISHES_PER_REGION)
+            .sort(byName)
         : [],
       score:
         places.reduce((sum, place) => sum + place.score, 0) +
@@ -171,7 +200,7 @@ export function recommend(
   });
 
   const chosen = regions
-    .sort((a, b) => b.score - a.score || a.regionName.localeCompare(b.regionName, 'es'))
+    .sort((a, b) => b.score - a.score || compareIds(a.region, b.region))
     .slice(0, REGIONS_BY_DAYS[days]);
   const climateApplied = climate !== null && preferences.climate !== 'igual';
   const exactClimate =
