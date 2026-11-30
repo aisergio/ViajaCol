@@ -5,42 +5,42 @@
 
 ## Phase 1: Rutas del build (US2)
 
-- [ ] T001 Pruebas primero: `server/build/routeModes.test.ts` (estática, ISR, dinámica, interceptada,
+- [X] T001 Pruebas primero: `server/build/routeModes.test.ts` (estática, ISR, dinámica, interceptada,
   manejador, JS inicial, rutas internas fuera, orden)
-- [ ] T002 `server/build/routeModes.ts`: lectura de los manifiestos y clasificación pura
-- [ ] T003 Ruta `app/api/rutas/route.ts` con su prueba (200 con caché de CDN, 503 sin manifiestos)
+- [X] T002 `server/build/routeModes.ts`: lectura de los manifiestos y clasificación pura
+- [X] T003 Ruta `app/api/rutas/route.ts` con su prueba (200 con caché de CDN, 503 sin manifiestos)
 
 ## Phase 2: RUM en el servidor (US4)
 
-- [ ] T004 Pruebas primero: `domain/web-vitals.test.ts` (umbrales y calificación)
-- [ ] T005 Pruebas primero: `server/rum/rum.test.ts` (esquema, plantilla de ruta desde el build, línea EMF)
+- [X] T004 Pruebas primero: `domain/web-vitals.test.ts` (umbrales y calificación)
+- [X] T005 Pruebas primero: `server/rum/rum.test.ts` (esquema, plantilla de ruta desde el build, línea EMF)
   y `server/rum/throttle.test.ts` (cubeta de fichas)
-- [ ] T006 `domain/web-vitals.ts`, `server/rum/rum.ts` y `server/rum/throttle.ts`
-- [ ] T007 Ruta `app/api/rum/route.ts` con su prueba (204, 400, 403, 413, 429 y la línea EMF)
+- [X] T006 `domain/web-vitals.ts`, `server/rum/rum.ts` y `server/rum/throttle.ts`
+- [X] T007 Ruta `app/api/rum/route.ts` con su prueba (204, 400, 403, 413, 429 y la línea EMF)
 
 ## Phase 3: Cliente (US3, US4)
 
-- [ ] T008 Pruebas primero: `features/web-vitals/model/{vitalsStore,rumQueue}.test.ts` (navegaciones,
+- [X] T008 Pruebas primero: `features/web-vitals/model/{vitalsStore,rumQueue}.test.ts` (navegaciones,
   último valor, límite de 10; cola sin repetidos, agrupada por navegación, hasta 10, privacidad)
-- [ ] T009 `model/vitalsStore.ts` y `model/rumQueue.ts`
-- [ ] T010 Pruebas primero: ViewModels `useWebVitalsReporter` (registra, envía al ocultarse, respaldo con
+- [X] T009 `model/vitalsStore.ts` y `model/rumQueue.ts`
+- [X] T010 Pruebas primero: ViewModels `useWebVitalsReporter` (registra, envía al ocultarse, respaldo con
   `fetch`) y `useLiveVitalsViewModel` (pendientes, calificación, página)
-- [ ] T011 ViewModels y `model/routeModesQuery.ts` + `viewmodel/useRouteModesViewModel.ts` con prueba
+- [X] T011 ViewModels y `model/routeModesQuery.ts` + `viewmodel/useRouteModesViewModel.ts` con prueba
 
 ## Phase 4: Vista y página (US1, US2, US3, US5)
 
-- [ ] T012 `WebVitalsReporter` en el layout, `LiveVitals` y `RouteModesTable`
-- [ ] T013 `ArchitectureDiagram` y `DevToolsLabs` (servidor, `<details>`)
-- [ ] T014 Página `app/[locale]/como-esta-hecho/page.tsx`, enlace en el pie y mensajes en español e inglés
+- [X] T012 `WebVitalsReporter` en el layout, `LiveVitals` y `RouteModesTable`
+- [X] T013 `ArchitectureDiagram` y `DevToolsLabs` (servidor, `<details>`)
+- [X] T014 Página `app/[locale]/como-esta-hecho/page.tsx`, enlace en el pie y mensajes en español e inglés
 
 ## Phase 5: Plataforma y verificación
 
-- [ ] T015 `infra/live/rum.tf`: tablero de CloudWatch (p75, muestras y p75 por ruta)
-- [ ] T016 `build-web.sh` copia `route-bundle-stats.json`; prueba de humo: página, API de rutas y rechazos
+- [X] T015 `infra/live/rum.tf`: tablero de CloudWatch (p75, muestras y p75 por ruta)
+- [X] T016 `build-web.sh` copia `route-bundle-stats.json`; prueba de humo: página, API de rutas y rechazos
   del RUM
-- [ ] T017 E2E `e2e/como-esta-hecho.spec.ts` (pie → página, diagrama con teclado, tabla, panel, beacon al
+- [X] T017 E2E `e2e/como-esta-hecho.spec.ts` (pie → página, diagrama con teclado, tabla, panel, beacon al
   ocultarse, API de rutas caída, inglés, axe)
-- [ ] T018 Lighthouse local en español e inglés, evidencia y quickstart
+- [X] T018 Lighthouse local en español e inglés, evidencia y quickstart
 - [ ] T040 Tras publicar: quickstart §2 y §3 y SC-001 a SC-006 en producción
 
 ## Dependencies

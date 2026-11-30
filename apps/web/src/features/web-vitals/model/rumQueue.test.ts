@@ -48,6 +48,10 @@ describe('shouldReport', () => {
     expect(shouldReport({ doNotTrack: '0' }, () => 0.99)).toBe(true);
   });
 
+  it('no reporta navegadores automatizados (Playwright, Lighthouse)', () => {
+    expect(shouldReport({ webdriver: true }, () => 0)).toBe(false);
+  });
+
   it('aplica la tasa de muestreo una vez por carga', () => {
     expect(shouldReport({}, () => 0.4, 0.5)).toBe(true);
     expect(shouldReport({}, () => 0.6, 0.5)).toBe(false);

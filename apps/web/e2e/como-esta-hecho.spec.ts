@@ -7,6 +7,11 @@ import { type Page, expect, test } from '@playwright/test';
  */
 const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
+/** La tabla de rutas se pide y se dibuja cuando se acerca a la pantalla. */
+async function scrollToRoutes(page: Page, name = 'Cómo se genera cada ruta') {
+  await page.getByRole('heading', { level: 2, name }).scrollIntoViewIfNeeded();
+}
+
 async function hideTab(page: Page) {
   await page.evaluate(() => {
     Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
@@ -32,6 +37,8 @@ test.describe('cómo está hecho', () => {
 
   test('la tabla trae el modo de cada ruta desde el build (US2, SC-003)', async ({ page }) => {
     await page.goto('como-esta-hecho');
+    await expect(page.getByText('La tabla se carga cuando te acercas a ella.')).toBeAttached();
+    await scrollToRoutes(page);
     const pages = page.getByRole('region', { name: 'Páginas' });
     await expect(pages.getByRole('row', { name: /\/\[locale\]\/calendario / })).toContainText(
       'ISR cada 3600 s',
@@ -52,6 +59,7 @@ test.describe('cómo está hecho', () => {
       route.fulfill({ status: 503, json: { error: 'unavailable' } }),
     );
     await page.goto('como-esta-hecho');
+    await scrollToRoutes(page);
     // Next.js tiene su propio role=alert (el anunciador de rutas): se filtra por el texto.
     await expect(page.getByRole('alert').filter({ hasText: 'no están disponibles' })).toBeVisible({
       timeout: 10_000,
@@ -78,6 +86,10 @@ test.describe('cómo está hecho', () => {
   });
 
   test('al ocultar la pestaña sale un solo envío RUM con las métricas (US4)', async ({ page }) => {
+    // El RUM ignora los navegadores automatizados; aquí la prueba se presenta como una persona.
+    await page.addInitScript(() =>
+      Object.defineProperty(navigator, 'webdriver', { get: () => false, configurable: true }),
+    );
     await page.goto('como-esta-hecho');
     await expect(page.getByText('Medidas en /como-esta-hecho (carga completa).')).toBeVisible();
     const beacon = page.waitForRequest(
@@ -112,6 +124,7 @@ test.describe('cómo está hecho', () => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto('en/como-esta-hecho');
     await expect(page.getByRole('heading', { level: 1, name: "How it's built" })).toBeVisible();
+    await scrollToRoutes(page, 'How each route is generated');
     await expect(page.getByRole('region', { name: 'Pages' })).toBeVisible();
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -126,6 +139,7 @@ test.describe('cómo está hecho', () => {
     page,
   }) => {
     await page.goto('como-esta-hecho');
+    await scrollToRoutes(page);
     await expect(page.getByRole('region', { name: 'Páginas' })).toBeVisible();
     await page.locator('summary', { hasText: 'Lambda con Next.js' }).click();
     await page.locator('summary', { hasText: 'Caché por capas' }).click();

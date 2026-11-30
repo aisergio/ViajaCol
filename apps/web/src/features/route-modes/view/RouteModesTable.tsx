@@ -1,6 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
+import { useEffect, useRef, useState } from 'react';
 import { withCode } from '@/components/how-built/withCode';
 import type { RouteModeRow } from '../model/routeModesQuery';
 import { useRouteModesViewModel } from '../viewmodel/useRouteModesViewModel';
@@ -11,17 +12,47 @@ const MODE_STYLE: Record<RouteModeRow['mode'], string> = {
   dynamic: 'border-sky-700/40',
 };
 
+/** Distancia a la pantalla desde la que se pide y se dibuja la tabla. */
+const ROOT_MARGIN = '600px 0px';
+
 /** Tabla de modos de renderizado (spec 011, US2): vista sin reglas; los datos llegan del ViewModel. */
 export function RouteModesTable() {
-  const { status, version, groups, counts } = useRouteModesViewModel();
+  const anchor = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+
+  useEffect(() => {
+    const element = anchor.current;
+    if (near || !element || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setNear(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: ROOT_MARGIN },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [near]);
+
+  return (
+    <div ref={anchor}>
+      <RouteModesContent enabled={near} />
+    </div>
+  );
+}
+
+function RouteModesContent({ enabled }: { enabled: boolean }) {
+  const { status, version, groups, counts } = useRouteModesViewModel({ enabled });
   const t = useTranslations('howBuilt.routes');
   const locale = useLocale();
   const kb = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
 
-  if (status === 'loading')
+  if (status === 'idle' || status === 'loading')
     return (
       <p role="status" className="mt-6 min-h-80 text-muted">
-        {t('loading')}
+        {t(status === 'idle' ? 'deferred' : 'loading')}
       </p>
     );
   if (status === 'error')

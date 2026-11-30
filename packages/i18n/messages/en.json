@@ -308,6 +308,7 @@
     "routes": {
       "title": "How each route is generated",
       "intro": "The table comes from the manifests of the build serving this page (`/api/rutas`), not from a hand-written list: when a spec adds a route, it shows up here once published.",
+      "deferred": "The table loads as you get close to it.",
       "loading": "Reading the build's routes…",
       "error": "The build's routes aren't available right now. The rest of the page works.",
       "version": "Build {version}",

@@ -8,7 +8,11 @@ export async function DevToolsLabs() {
   const t = await getTranslations('howBuilt.labs');
 
   return (
-    <section aria-labelledby="laboratorios">
+    // Fuera de la pantalla, el navegador no calcula su diseño hasta que se acerca (menos trabajo al cargar).
+    <section
+      aria-labelledby="laboratorios"
+      className="[contain-intrinsic-size:auto_36rem] [content-visibility:auto]"
+    >
       <h2 id="laboratorios" className="font-display text-2xl font-bold md:text-3xl">
         {t('title')}
       </h2>

@@ -77,6 +77,9 @@
 - **Decision:** la tasa vive en una constante (`RUM_SAMPLE_RATE = 1`) y se decide una vez por carga.
 - **Rationale:** con pocos visitantes, muestrear perdería la señal, y el costo es por GB, no por evento.
   Si el tráfico crece, se baja la constante.
+- **Navegadores automatizados:** con `navigator.webdriver` (Playwright, Lighthouse y los bots que se
+  declaran) no se envía nada. Así las pruebas E2E y los Lighthouse contra producción no dejan métricas
+  falsas, y la suite E2E no agota el límite por instancia del servidor de pruebas.
 
 ## D-07. El diagrama no necesita JavaScript
 

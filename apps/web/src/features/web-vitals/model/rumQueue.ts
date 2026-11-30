@@ -43,15 +43,24 @@ export function createRumQueue() {
 }
 export type RumQueue = ReturnType<typeof createRumQueue>;
 
-type PrivacyNavigator = { doNotTrack?: string | null; globalPrivacyControl?: boolean };
+type PrivacyNavigator = {
+  doNotTrack?: string | null;
+  globalPrivacyControl?: boolean;
+  webdriver?: boolean;
+};
 
-/** Sin envío si el navegador pide no ser rastreado (FR-008); si no, la tasa de muestreo decide. */
+/**
+ * Sin envío si el navegador pide no ser rastreado (FR-008) o si es automatizado (`navigator.webdriver`:
+ * Playwright, Lighthouse, bots que se declaran), para no mezclar sus mediciones con las de las personas.
+ * Si no, la tasa de muestreo decide.
+ */
 export function shouldReport(
   nav: PrivacyNavigator,
   random: () => number = Math.random,
   rate: number = RUM_SAMPLE_RATE,
 ): boolean {
-  if (nav.doNotTrack === '1' || nav.globalPrivacyControl === true) return false;
+  if (nav.doNotTrack === '1' || nav.globalPrivacyControl === true || nav.webdriver === true)
+    return false;
   return random() < rate;
 }
 

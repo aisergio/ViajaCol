@@ -8,10 +8,11 @@ export type RouteKindGroup = { kind: (typeof KINDS)[number]; routes: RouteModeRo
 
 /**
  * ViewModel de la tabla de rutas (spec 011, US2): estado de la consulta, rutas agrupadas por tipo y
- * cuántas hay de cada modo (estado derivado).
+ * cuántas hay de cada modo (estado derivado). La vista avisa cuándo la tabla está cerca de la pantalla:
+ * antes no se pide ni se dibuja nada, así la carga de la página no paga las ~45 filas (SC-001).
  */
-export function useRouteModesViewModel() {
-  const query = useQuery(routeModesQuery);
+export function useRouteModesViewModel({ enabled }: { enabled: boolean }) {
+  const query = useQuery({ ...routeModesQuery, enabled });
   const routes = query.data?.routes ?? [];
 
   const groups: RouteKindGroup[] = KINDS.map((kind) => ({
@@ -23,7 +24,14 @@ export function useRouteModesViewModel() {
   for (const route of routes) counts[route.mode] += 1;
 
   return {
-    status: query.isPending ? 'loading' : query.isError ? 'error' : 'ready',
+    status:
+      !query.data && !enabled
+        ? 'idle'
+        : query.isPending
+          ? 'loading'
+          : query.isError
+            ? 'error'
+            : 'ready',
     version: query.data?.version ?? null,
     groups,
     counts,

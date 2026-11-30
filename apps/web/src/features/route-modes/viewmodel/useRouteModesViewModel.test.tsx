@@ -52,7 +52,7 @@ describe('useRouteModesViewModel', () => {
       'fetch',
       vi.fn(() => Promise.resolve(Response.json({ version: 'abc1234', routes }))),
     );
-    const { result } = renderHook(() => useRouteModesViewModel(), { wrapper });
+    const { result } = renderHook(() => useRouteModesViewModel({ enabled: true }), { wrapper });
     expect(result.current.status).toBe('loading');
     await waitFor(() => expect(result.current.status).toBe('ready'));
     expect(fetch).toHaveBeenCalledWith('/ViajaCol/api/rutas', expect.anything());
@@ -65,12 +65,19 @@ describe('useRouteModesViewModel', () => {
     expect(result.current.counts).toEqual({ static: 2, isr: 1, dynamic: 1 });
   });
 
+  it('no pide nada mientras la tabla está lejos de la pantalla', () => {
+    vi.stubGlobal('fetch', vi.fn());
+    const { result } = renderHook(() => useRouteModesViewModel({ enabled: false }), { wrapper });
+    expect(result.current.status).toBe('idle');
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   it('si la API falla, informa el error', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(() => Promise.resolve(new Response(null, { status: 503 }))),
     );
-    const { result } = renderHook(() => useRouteModesViewModel(), { wrapper });
+    const { result } = renderHook(() => useRouteModesViewModel({ enabled: true }), { wrapper });
     // La consulta reintenta una vez antes de dar el error.
     await waitFor(() => expect(result.current.status).toBe('error'), { timeout: 4000 });
     expect(result.current.groups).toEqual([]);

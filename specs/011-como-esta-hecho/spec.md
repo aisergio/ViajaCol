@@ -162,7 +162,8 @@ la pestaña Network.
   calificación (umbrales de web.dev) y la página que las midió, o «pendiente» con su explicación.
 - **FR-008**: El envío usa `navigator.sendBeacon` (o `fetch` con `keepalive`) cuando la pestaña se oculta o
   se cierra; lleva las métricas no enviadas (cada una una sola vez) y hasta 10 navegaciones. No envía nada
-  con «Do Not Track» o Global Privacy Control. La tasa de muestreo es configurable (100 %).
+  con «Do Not Track» o Global Privacy Control, ni desde navegadores automatizados (`navigator.webdriver`).
+  La tasa de muestreo es configurable (100 %).
 - **FR-009**: `POST /api/rum` acepta solo envíos del mismo origen, con un cuerpo de 4 KB o menos, validado
   con Zod; convierte cada página en la plantilla de ruta del build y limita cada instancia a 30
   navegaciones por minuto. Responde 204, 400, 403, 413 o 429, siempre con `Cache-Control: no-store`.

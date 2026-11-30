@@ -308,6 +308,7 @@
     "routes": {
       "title": "Cómo se genera cada ruta",
       "intro": "La tabla sale de los manifiestos del build que atiende esta página (`/api/rutas`), no de una lista escrita a mano: si una spec agrega una ruta, aparece aquí al publicarse.",
+      "deferred": "La tabla se carga cuando te acercas a ella.",
       "loading": "Leyendo las rutas del build…",
       "error": "Las rutas del build no están disponibles ahora. El resto de la página funciona.",
       "version": "Build {version}",
