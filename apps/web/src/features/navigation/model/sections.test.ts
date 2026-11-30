@@ -12,6 +12,7 @@ describe('findActiveSection', () => {
     ['/experiencias/salsa-en-cali', 'experiencias'],
     ['/regiones/caribe', 'regiones'],
     ['/noticias', 'noticias'],
+    ['/recomendador', 'recomendador'],
   ])('la ruta %s activa %s', (pathname, expected) => {
     expect(findActiveSection(pathname)).toBe(expected);
   });

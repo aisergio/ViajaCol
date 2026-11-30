@@ -23,8 +23,8 @@ const MAX_PLACES = 8;
 const TTL_MS = 60 * 60 * 1000;
 const TIMEOUT_MS = 3000;
 const CACHE_LIMIT = 200;
-const CLIMATE_MODEL = 'MRI_AGCM3_2_S';
-const RAINY_DAY_MM = 1;
+export const CLIMATE_MODEL = 'MRI_AGCM3_2_S';
+export const RAINY_DAY_MM = 1;
 
 export interface WeatherPlace {
   name: string;
@@ -110,7 +110,7 @@ function getJson(url: string, fetcher: Fetcher, now: number): Promise<unknown> {
 }
 
 /** Una consulta para varios lugares: Open-Meteo devuelve un arreglo, o un objeto si es uno solo. */
-async function dailyFor(
+export async function dailyFor(
   base: string,
   places: readonly WeatherPlace[],
   params: Record<string, string>,
@@ -137,9 +137,9 @@ function distinctPlaces(places: readonly (WeatherPlace | null)[]): WeatherPlace[
   return [...seen.values()].slice(0, MAX_PLACES);
 }
 
-const average = (values: readonly number[]) =>
+export const average = (values: readonly number[]) =>
   values.reduce((sum, value) => sum + value, 0) / values.length;
-const present = (values: readonly (number | null)[]) =>
+export const present = (values: readonly (number | null)[]) =>
   values.filter((value): value is number => value !== null);
 
 async function forecast(

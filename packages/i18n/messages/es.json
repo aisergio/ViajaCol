@@ -20,6 +20,7 @@
     "guias": "Guías",
     "openMenu": "Abrir menú",
     "closeMenu": "Cerrar menú",
+    "recomendador": "Ideas",
     "miViaje": "Mi viaje"
   },
   "language": {
@@ -436,7 +437,9 @@
     "ics": {
       "day": "Día {n}",
       "empty": "Sin elementos."
-    }
+    },
+    "recommenderPrompt": "¿No sabes por dónde empezar?",
+    "recommenderLink": "Prueba el recomendador"
   },
   "calendar": {
     "title": "Calendario de fiestas",
@@ -466,5 +469,81 @@
     "hours": "{count, plural, one {Falta # hora} other {Faltan # horas}}",
     "ongoing": "En curso hasta el {end}",
     "nextEdition": "Próxima edición: {dates}"
+  },
+  "recommender": {
+    "title": "Recomendador",
+    "intro": "Cuéntanos cuándo viajas y qué te gusta, y te sugerimos regiones y lugares con el clima de esas fechas.",
+    "noScript": "El recomendador necesita JavaScript. Puedes recorrer las regiones, los sitios y el calendario de fiestas sin él.",
+    "progress": "Paso {step} de {total}",
+    "next": "Siguiente",
+    "back": "Atrás",
+    "showResults": "Ver sugerencias",
+    "restart": "Empezar de nuevo",
+    "change": "Cambiar respuestas",
+    "steps": {
+      "start": "¿Cuándo empiezas el viaje?",
+      "climate": "¿Qué clima buscas?",
+      "interests": "¿Qué te gusta?",
+      "days": "¿Cuántos días tienes?"
+    },
+    "start": {
+      "label": "Fecha de inicio",
+      "hint": "Entre hoy y dentro de un año."
+    },
+    "climates": {
+      "calido": "Cálido",
+      "templado": "Templado",
+      "frio": "Frío",
+      "igual": "Me da igual"
+    },
+    "climateHints": {
+      "calido": "24 °C o más de media",
+      "templado": "Entre 17 y 24 °C",
+      "frio": "Menos de 17 °C",
+      "igual": "No ordenar por clima"
+    },
+    "places": "{count, plural, =0 {ningún lugar} one {# lugar} other {# lugares}}",
+    "climateStatus": {
+      "loading": "Consultando el clima de esas fechas…",
+      "unavailable": "El clima no está disponible ahora; las sugerencias saldrán sin él.",
+      "forecast": "Pronóstico de la primera semana del viaje.",
+      "typical": "Clima típico del mes, según los tres años anteriores."
+    },
+    "interests": {
+      "naturaleza": "Naturaleza",
+      "cultura": "Cultura e historia",
+      "fiestas": "Fiestas",
+      "comida": "Comida",
+      "experiencias": "Experiencias"
+    },
+    "durations": {
+      "3": "Un fin de semana (3 días)",
+      "7": "Una semana",
+      "14": "Dos semanas"
+    },
+    "errors": {
+      "start": "Elige una fecha entre hoy y dentro de un año.",
+      "climate": "Elige un clima.",
+      "interests": "Elige al menos un gusto.",
+      "days": "Elige cuántos días tienes."
+    },
+    "results": {
+      "title": "Tus sugerencias",
+      "summary": "{count, plural, one {# región} other {# regiones}} para tu viaje: {dates}.",
+      "loading": "Preparando tus sugerencias…",
+      "noExact": "Ningún lugar tiene justo ese clima en esas fechas; estos son los más cercanos.",
+      "noClimate": "Sin datos de clima: las sugerencias se ordenaron solo por tus gustos.",
+      "climateForecast": "Pronóstico: {max} °C de máxima y {min} °C de mínima",
+      "climateTypical": "Clima típico: {max} °C de máxima y {min} °C de mínima",
+      "rain": "lluvia de hasta {value} %",
+      "rainyDays": "{count, plural, =0 {sin días de lluvia} one {# día de lluvia} other {# días de lluvia}} en el mes",
+      "places": "Lugares",
+      "festivals": "Fiestas en tus fechas",
+      "dishes": "Para comer",
+      "source": "Clima: Open-Meteo (CC BY 4.0).",
+      "createTrip": "Crear viaje con estas fechas",
+      "creating": "Creando el viaje…",
+      "tripName": "Viaje a {regions}"
+    }
   }
 }
