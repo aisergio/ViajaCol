@@ -86,6 +86,8 @@ Lighthouse en producción dio 64 en español y 82 en inglés (evidencia, T040).
 - [X] T029 E2E (HTML del servidor con `s-maxage=3600`, sin JavaScript, API caída), prueba de humo,
   research D-11, ADR 0010, plan y quickstart §4
 - [ ] T040 Tras publicar: verificación del quickstart §4 y SC-002 a SC-006
+  - Versión 12: recorrido y Lighthouse hechos (evidencia). Faltan el paso 5 del quickstart, que hace el
+    responsable con su cuenta, y decidir qué hacer con el puntaje de SC-002 (mediana de 89 y 86).
 
 ## Dependencies
 
