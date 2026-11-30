@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { Suspense, type ReactNode } from 'react';
 import { EMPTY_FILTERS } from '@/features/catalog-filters/model/filters';
 import { FilterBar, type RegionOption } from '@/features/catalog-filters/view/FilterBar';
-import { Link } from '@/i18n/navigation';
+import { IntentLink } from '@/components/IntentLink';
 import { toPins, type MapSite } from '../model/siteMap';
 import { useSiteMapViewModel, type MapView } from '../viewmodel/useSiteMapViewModel';
 import { PinsLayer } from './PinsLayer';
@@ -81,9 +81,9 @@ function SiteMapExplorer({ sites, regions, basemap, width, height }: Props) {
               {tFilters('clear')}
             </button>
           ) : null}
-          <Link href={vm.listHref} className={textLink}>
+          <IntentLink href={vm.listHref} className={textLink}>
             {t('viewList')}
-          </Link>
+          </IntentLink>
         </>
       }
       regions={regions}
@@ -157,9 +157,9 @@ function StaticSiteMap({ sites, regions, basemap, width, height }: Props) {
       controls={<FilterBar regions={regions} withMonth={false} filters={EMPTY_FILTERS} disabled />}
       status={t('results', { count: sites.length, total: sites.length })}
       actions={
-        <Link href="/sitios" prefetch={false} className={textLink}>
+        <IntentLink href="/sitios" className={textLink}>
           {t('viewList')}
-        </Link>
+        </IntentLink>
       }
       regions={regions}
       activeRegion={null}

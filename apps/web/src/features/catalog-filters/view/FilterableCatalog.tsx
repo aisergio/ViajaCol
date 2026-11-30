@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Suspense, useLayoutEffect, useState, type ReactNode } from 'react';
 import { CatalogGrid } from '@/components/catalog/CatalogGrid';
 import { filtersHref } from '@/features/site-map/model/siteMap';
-import { Link } from '@/i18n/navigation';
+import { IntentLink } from '@/components/IntentLink';
 import { EMPTY_FILTERS } from '../model/filters';
 import { useCatalogFiltersViewModel } from '../viewmodel/useCatalogFiltersViewModel';
 import { FilterBar, type RegionOption } from './FilterBar';
@@ -104,9 +104,10 @@ function UrlControls({
               </button>
             ) : null}
             {withMap ? (
-              <Link href={filtersHref('/mapa', vm.filters)} className={mapLink}>
+              // Precarga solo con intención: al entrar en pantalla sumaría trabajo a /sitios (spec 010, D-06).
+              <IntentLink href={filtersHref('/mapa', vm.filters)} className={mapLink}>
                 {tMap('viewMap')}
-              </Link>
+              </IntentLink>
             ) : null}
           </>
         }
@@ -151,9 +152,9 @@ function StaticControls({
         status={t('results', { count: total, total })}
         action={
           withMap ? (
-            <Link href="/mapa" prefetch={false} className={mapLink}>
+            <IntentLink href="/mapa" className={mapLink}>
               {tMap('viewMap')}
-            </Link>
+            </IntentLink>
           ) : null
         }
       />

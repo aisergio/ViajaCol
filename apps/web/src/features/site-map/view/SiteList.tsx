@@ -3,6 +3,7 @@
 import { cn } from '@viajacol/ui';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
+import { IntentLink } from '@/components/IntentLink';
 import { Link } from '@/i18n/navigation';
 import { REGION_COLORS, type MapSite } from '../model/siteMap';
 
@@ -80,13 +81,13 @@ export function SiteList({ sites, selected, onSelect }: Props) {
             )}
             {isSelected ? (
               <p className="px-3 pb-3">
-                <Link
+                <IntentLink
                   href={`/sitios/${site.slug}`}
                   aria-label={t('viewDetailOf', { name: site.name })}
                   className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground hover:opacity-90"
                 >
                   {t('viewDetail')}
-                </Link>
+                </IntentLink>
               </p>
             ) : null}
           </li>
