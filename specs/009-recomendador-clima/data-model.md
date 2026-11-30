@@ -32,7 +32,7 @@
 | Campo | Tipo | Descripción |
 |---|---|---|
 | `region` | `RegionSlug` | Región sugerida |
-| `climate` | `{ max, min, floor } \| null` | Promedio de sus lugares sugeridos |
-| `places` | `PlaceSuggestion[]` | Sitios y experiencias, del mejor al peor |
+| `climate` | `{ max, min, floor, rain, rainyDays } \| null` | De sus lugares sugeridos: máxima y mínima promedio, `rain` la probabilidad más alta y `rainyDays` el promedio |
+| `places` | `PlaceSuggestion[]` | Sitios y experiencias, del mejor al peor y, si empatan, por nombre |
 | `festivals` | `FestivalSuggestion[]` | Fiestas con edición en las fechas |
 | `dishes` | `DishSuggestion[]` | Platos de la región (si eligió comida) |

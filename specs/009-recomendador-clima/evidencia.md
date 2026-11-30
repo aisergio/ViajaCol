@@ -34,10 +34,66 @@ por debajo de los públicos (spec 005).
   de los lugares.
 - Si Open-Meteo falla, la ruta responde 503 sin caché: es un aviso, no frena el despliegue (FR-011).
 
+## Producción (T040, 2026-11-30)
+
+- PR #20 fusionado (`5d62924`). El despliegue #39, aprobado por el responsable, publicó la versión 13
+  de la función (antes: 12). La prueba de humo pasó, con el paso 10 del recomendador y sin avisos.
+
+### La API del clima (quickstart §2)
+
+| Petición | Modo | Fechas | Lugares con datos | Caché |
+|---|---|---|---|---|
+| `/api/clima/2026-12-10/7` | `forecast` | 10 a 15 de dic | 42 de 42 | `max-age=600, s-maxage=3600` |
+| `/api/clima/2027-03-02/7` | `typical` | 1 a 31 de mar de 2027 | 42 de 42 | `max-age=3600, s-maxage=86400` |
+
+- El pronóstico llega hasta el día 16 desde hoy, así que el viaje del 10 al 16 de diciembre trae el
+  clima del 10 al 15 (caso límite de la spec).
+- SC-004: la primera petición es `Miss from cloudfront` y la segunda `Hit from cloudfront`, con `Age`.
+  Sale de CloudFront sin invocar la función. Cloudflare no la guarda (`CF-Cache-Status: DYNAMIC`).
+
+### El asistente (quickstart §3)
+
+Chrome de escritorio a 1280 px, sin sesión, con un viaje que empieza el 10 de diciembre (pronóstico):
+
+- «Ideas» en el menú abre `/recomendador`, y el encabezado no se desborda a 1280 px.
+- Paso 2: Cálido, 29 lugares; Templado, 9; Frío, 4 (42 en total). El aviso dice «Pronóstico de la
+  primera semana del viaje.».
+- Con «Cálido», «Naturaleza» y «Una semana» salen 2 regiones (Pacífica e Insular) con su pronóstico, y
+  el foco pasa a «Tus sugerencias».
+- axe: 0 violaciones en las sugerencias (SC-003).
+- «Agregar a Mi viaje» sin sesión muestra «Guardado en tu borrador.», y sin sesión no aparece «Crear
+  viaje con estas fechas».
+- En inglés: «Recommender», «Step 1 of 4» y las mismas regiones (Pacific e Islands) con los mismos
+  lugares.
+
+### Error encontrado
+
+- La línea de lluvia de cada región toma el primer lugar con datos, no la región entera. Los cuatro
+  lugares de Insular tienen 49, 55, 90 y 49 % de probabilidad de lluvia:
+  - en español, Isla de Providencia va primero y la región dice «lluvia de hasta 55 %»;
+  - en inglés, Gorgona Island va primero y dice «up to 90 % chance of rain».
+- Corrección (T041): el modelo calcula la lluvia de la región con todos sus lugares (con pronóstico, la
+  más alta: 90 % en los dos idiomas; con clima típico, el promedio de días de lluvia) y los empates se
+  rompen por el identificador. Dos pruebas nuevas en `recommend.test.ts` fallaban antes del arreglo.
+
+### Lighthouse móvil en producción (SC-002)
+
+Lighthouse 13.6, `throttlingMethod: devtools`, Chrome local, 2 corridas por página con 15 s de pausa.
+
+| Página | Corridas | LCP | TBT | CLS |
+|---|---|---|---|---|
+| `/recomendador` | 84 · 88 | 2,23–2,27 s | 357–493 ms | 0 |
+| `/en/recomendador` | 87 · 87 | 2,27–2,33 s | 362–371 ms | 0 |
+
+- LCP y CLS cumplen. El puntaje queda por debajo de 90 por el TBT, igual que en el calendario (spec 005).
+- Casi todo el TBT es la hidratación:
+  - el fragmento principal de JavaScript (React y Next) ejecuta de 0,9 a 1,1 s;
+  - el documento tiene una tarea larga de unos 400 ms al cargar.
+- Se descargan 240 KB de JavaScript en 18 archivos. La carga RSC en línea pesa 96 KB, como en una ficha
+  (93 KB): el catálogo del asistente no la infla.
+
 ## Pendiente (T040)
 
-- Tras publicar:
-  - quickstart §2 (pronóstico, clima típico y `Hit from cloudfront`);
-  - quickstart §3 (el asistente en producción);
-  - Lighthouse público (SC-002).
+- Ver en producción la lluvia de Insular corregida (T041), después de su despliegue.
 - «Crear viaje con estas fechas» necesita una sesión real: lo prueba el responsable con su cuenta.
+- SC-002: aceptar el puntaje de 84 a 88 o trabajar el TBT, junto con el del calendario.
