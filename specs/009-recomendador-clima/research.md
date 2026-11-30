@@ -69,3 +69,7 @@
   encabezado fallaba; «Ideas» mide unos 56 px y deja margen para las fuentes más anchas de Linux en CI.
 - **Alternatives considered:** achicar los espacios de todos los enlaces (no alcanzaba) o esconder
   «Guías (próximamente)» en algunos anchos (cambia el anuncio de la E3).
+- **CI:** en Linux el texto ocupa unos 30 px más que en Windows, y aun con «Ideas» el encabezado se
+  desbordaba 16 px a 1280. Se quitaron los 4 px entre los enlaces del menú horizontal (su relleno `px-2`
+  ya los separa 16 px) y el margen `ml-2` del menú: 40 px libres. En Windows quedan 37,5 px de holgura a
+  1280 y en Linux, unos 8 (estimados).

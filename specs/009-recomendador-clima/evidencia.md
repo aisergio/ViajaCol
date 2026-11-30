@@ -9,6 +9,9 @@
 | Playwright + axe (`e2e/recomendador.spec.ts`) | 8 pruebas: camino completo desde el menú, validación, fiestas en las fechas, borrador sin cuenta, API del clima caída (SC-005), enlace en «Mi viaje», inglés y axe en los pasos y en las sugerencias (SC-003) |
 | Playwright completo | 108 pruebas, incluida la del ancho del encabezado (research D-09) |
 
+- La primera corrida en CI falló solo en la prueba del ancho del encabezado: en Linux se desbordaba 16 px a
+  1280. Se corrigió con menos espacio entre los enlaces del menú (research D-09).
+
 ## Build
 
 - `/es/recomendador` y `/en/recomendador` son estáticas.

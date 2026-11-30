@@ -14,7 +14,9 @@ export function MainNav({ className, orientation = 'horizontal', id }: Props) {
 
   return (
     <nav aria-label={t('label')} className={className} id={id}>
-      <ul className={cn('flex gap-1', orientation === 'vertical' ? 'flex-col' : 'items-center')}>
+      {/* En horizontal los enlaces van juntos: su relleno (px-2) ya los separa 16 px, y a 1280 px el menú
+          completo apenas cabe, sobre todo en Linux, donde el texto ocupa más (spec 009, research D-09). */}
+      <ul className={cn('flex', orientation === 'vertical' ? 'flex-col gap-1' : 'items-center')}>
         {items.map((item) => (
           <li key={item.id}>
             {item.isDisabled ? (

@@ -168,6 +168,10 @@ test.describe('Encabezado con «Mi viaje»', () => {
       await page.goto('mi-viaje');
       const nav = page.getByRole('navigation', { name: 'Navegación principal' });
       await expect(nav.getByRole('link', { name: 'Mi viaje', exact: true })).toBeVisible();
+      // Con la fuente de respaldo los anchos cambian: se mide con las fuentes del sitio ya cargadas.
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+      });
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
