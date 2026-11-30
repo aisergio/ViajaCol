@@ -20,6 +20,7 @@
     "guias": "Guides",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
+    "recomendador": "Ideas",
     "miViaje": "My trip"
   },
   "language": {
@@ -436,7 +437,9 @@
     "ics": {
       "day": "Day {n}",
       "empty": "No items."
-    }
+    },
+    "recommenderPrompt": "Not sure where to start?",
+    "recommenderLink": "Try the recommender"
   },
   "calendar": {
     "title": "Festival calendar",
@@ -466,5 +469,81 @@
     "hours": "{count, plural, one {# hour to go} other {# hours to go}}",
     "ongoing": "Happening until {end}",
     "nextEdition": "Next edition: {dates}"
+  },
+  "recommender": {
+    "title": "Recommender",
+    "intro": "Tell us when you travel and what you like, and we suggest regions and places with the weather for those dates.",
+    "noScript": "The recommender needs JavaScript. You can browse the regions, sites and festival calendar without it.",
+    "progress": "Step {step} of {total}",
+    "next": "Next",
+    "back": "Back",
+    "showResults": "See suggestions",
+    "restart": "Start over",
+    "change": "Change answers",
+    "steps": {
+      "start": "When does your trip start?",
+      "climate": "What weather are you looking for?",
+      "interests": "What do you enjoy?",
+      "days": "How many days do you have?"
+    },
+    "start": {
+      "label": "Start date",
+      "hint": "Between today and a year from now."
+    },
+    "climates": {
+      "calido": "Warm",
+      "templado": "Mild",
+      "frio": "Cool",
+      "igual": "I don't mind"
+    },
+    "climateHints": {
+      "calido": "24 °C or more on average",
+      "templado": "Between 17 and 24 °C",
+      "frio": "Below 17 °C",
+      "igual": "Don't sort by weather"
+    },
+    "places": "{count, plural, =0 {no places} one {# place} other {# places}}",
+    "climateStatus": {
+      "loading": "Checking the weather for those dates…",
+      "unavailable": "The weather isn't available right now; the suggestions will come without it.",
+      "forecast": "Forecast for the first week of the trip.",
+      "typical": "Typical weather for the month, from the three previous years."
+    },
+    "interests": {
+      "naturaleza": "Nature",
+      "cultura": "Culture and history",
+      "fiestas": "Festivals",
+      "comida": "Food",
+      "experiencias": "Experiences"
+    },
+    "durations": {
+      "3": "A weekend (3 days)",
+      "7": "One week",
+      "14": "Two weeks"
+    },
+    "errors": {
+      "start": "Pick a date between today and a year from now.",
+      "climate": "Pick a weather option.",
+      "interests": "Pick at least one interest.",
+      "days": "Pick how many days you have."
+    },
+    "results": {
+      "title": "Your suggestions",
+      "summary": "{count, plural, one {# region} other {# regions}} for your trip: {dates}.",
+      "loading": "Preparing your suggestions…",
+      "noExact": "No place has exactly that weather on those dates; these are the closest.",
+      "noClimate": "No weather data: the suggestions were sorted by your interests only.",
+      "climateForecast": "Forecast: highs of {max} °C and lows of {min} °C",
+      "climateTypical": "Typical weather: highs of {max} °C and lows of {min} °C",
+      "rain": "up to {value} % chance of rain",
+      "rainyDays": "{count, plural, =0 {no rainy days} one {# rainy day} other {# rainy days}} in the month",
+      "places": "Places",
+      "festivals": "Festivals on your dates",
+      "dishes": "To eat",
+      "source": "Weather: Open-Meteo (CC BY 4.0).",
+      "createTrip": "Create a trip with these dates",
+      "creating": "Creating the trip…",
+      "tripName": "Trip to {regions}"
+    }
   }
 }

@@ -34,7 +34,20 @@ export function DraftView({ signInHref }: { signInHref: string }) {
         {t('draft.title')}
       </h2>
       <p className="mt-2 text-muted">{t('draft.intro')}</p>
-      {hydrated && items.length === 0 ? <p className="mt-4">{t('draft.empty')}</p> : null}
+      {hydrated && items.length === 0 ? (
+        <>
+          <p className="mt-4">{t('draft.empty')}</p>
+          <p className="mt-2">
+            {t('recommenderPrompt')}{' '}
+            <Link
+              href="/recomendador"
+              className="font-semibold text-link underline underline-offset-4"
+            >
+              {t('recommenderLink')}
+            </Link>
+          </p>
+        </>
+      ) : null}
       {items.length > 0 ? (
         <ul className="mt-4 divide-y divide-line">
           {items.map((item) => (

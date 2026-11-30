@@ -71,7 +71,18 @@ async function UserTrips({ sub, locale }: { sub: string; locale: 'es' | 'en' }) 
           {t('list.yours')}
         </h2>
         {list.length === 0 ? (
-          <p className="mt-3">{t('list.empty')}</p>
+          <>
+            <p className="mt-3">{t('list.empty')}</p>
+            <p className="mt-2">
+              {t('recommenderPrompt')}{' '}
+              <Link
+                href="/recomendador"
+                className="font-semibold text-link underline underline-offset-4"
+              >
+                {t('recommenderLink')}
+              </Link>
+            </p>
+          </>
         ) : (
           <ul className="mt-4 grid gap-4 sm:grid-cols-2">
             {list.map((trip) => (

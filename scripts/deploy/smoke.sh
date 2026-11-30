@@ -98,7 +98,23 @@ grep -q 'Fuente de las fechas' <<<"$calendar_page" || fail "el HTML del calendar
 [[ $(status "$PUBLIC_URL/en/calendario") == 200 ]] || fail "el calendario en inglés no responde 200"
 echo "✓ calendario: ediciones con caché y página dibujada en el servidor"
 
-# 10. Acceso directo al origen: 403 (US4).
+# 10. Recomendador (spec 009): la página estática y la API del clima. Open-Meteo es externo: si falla,
+#     la ruta responde 503 sin caché y el asistente sigue sin clima (FR-011), así que el 503 no frena
+#     el despliegue; un 200 debe traer el clima de los lugares.
+[[ $(status "$PUBLIC_URL/recomendador") == 200 ]] || fail "el recomendador no responde 200"
+[[ $(status "$PUBLIC_URL/en/recomendador") == 200 ]] || fail "el recomendador en inglés no responde 200"
+climate_date=$(TZ=America/Bogota date -d '+30 days' +%F)
+climate_file=$(mktemp)
+climate_status=$(curl -sS -o "$climate_file" -w '%{http_code}' --max-time 20 \
+  "$PUBLIC_URL/api/clima/$climate_date/7")
+case "$climate_status" in
+  200) grep -q '"places":\[{"key":' "$climate_file" || fail "/api/clima no trae el clima de los lugares" ;;
+  503) echo "::warning::Open-Meteo no respondió: el recomendador sigue sin clima" ;;
+  *) fail "/api/clima responde $climate_status" ;;
+esac
+echo "✓ recomendador: página y clima"
+
+# 11. Acceso directo al origen: 403 (US4).
 if [ -n "${CF_DOMAIN:-}" ]; then
   [[ $(status "https://$CF_DOMAIN/ViajaCol") == 403 ]] || fail "CloudFront directo no responde 403"
 fi
