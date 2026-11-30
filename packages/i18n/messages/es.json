@@ -44,7 +44,51 @@
     "regionsIntro": "Del Caribe a la Amazonía, cada región tiene su paisaje, su música y su cocina.",
     "featuredTitle": "Para empezar",
     "newsTitle": "Noticias",
-    "seeAll": "Ver todo"
+    "seeAll": "Ver todo",
+    "personal": {
+      "title": "Para ti",
+      "loading": "Cargando…",
+      "trip": {
+        "title": "Tu próximo viaje",
+        "greeting": "Hola, {name}.",
+        "summary": "{days, plural, one {# día} other {# días}} · {travelers, plural, one {# viajero} other {# viajeros}}",
+        "noItems": "Aún no tiene elementos.",
+        "open": "Abrir viaje",
+        "more": "{count, plural, one {# viaje más} other {# viajes más}}",
+        "none": "No tienes viajes próximos.",
+        "create": "Crear un viaje",
+        "ideas": "Pedir ideas",
+        "error": "No pudimos cargar tu viaje.",
+        "goToTrips": "Ir a Mi viaje",
+        "draft": "{count, plural, one {Tienes # elemento guardado en este navegador.} other {Tienes # elementos guardados en este navegador.}}",
+        "signIn": "Entra para ponerle fechas",
+        "seeDraft": "Ver Mi viaje",
+        "invite": "Guarda sitios, fiestas, platos y experiencias en «Mi viaje», o pide ideas para tus fechas."
+      },
+      "kinds": {
+        "sitio": "{count, plural, one {# sitio} other {# sitios}}",
+        "fiesta": "{count, plural, one {# fiesta} other {# fiestas}}",
+        "plato": "{count, plural, one {# plato} other {# platos}}",
+        "experiencia": "{count, plural, one {# experiencia} other {# experiencias}}",
+        "nota": "{count, plural, one {# nota} other {# notas}}"
+      },
+      "festivals": {
+        "title": "Fiestas en tus fechas",
+        "during": "Durante tu viaje ({dates}):",
+        "estimated": "fecha estimada",
+        "moreInCalendar": "{count, plural, one {# fiesta más en el calendario} other {# fiestas más en el calendario}}",
+        "none": "Ninguna fiesta del calendario cae en las fechas de tu viaje.",
+        "beyond": "Aún no hay fechas de fiestas para el periodo de tu viaje.",
+        "calendar": "Ver el calendario de ese mes",
+        "error": "No pudimos cargar las fiestas.",
+        "invite": "Cuando tu viaje tenga fechas, aquí verás las fiestas que caen en ellas.",
+        "inviteCalendar": "Ver el calendario de fiestas"
+      }
+    },
+    "news": {
+      "new": "Nuevo",
+      "since": "{count, plural, one {# novedad desde tu última visita} other {# novedades desde tu última visita}}"
+    }
   },
   "sections": {
     "sitios": {

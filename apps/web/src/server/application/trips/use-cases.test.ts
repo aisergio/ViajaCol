@@ -10,6 +10,7 @@ import {
   listTrips,
   migrateDraft,
   mutateTrip,
+  nextTripSummary,
   todayInColombia,
 } from './use-cases';
 
@@ -144,5 +145,53 @@ describe('migrateDraft', () => {
 
   it('la fecha de hoy es la de Colombia', () => {
     expect(todayInColombia(new Date('2026-11-28T03:00:00.000Z'))).toBe('2026-11-27');
+  });
+});
+
+describe('próximo viaje para la portada (spec 010, US1)', () => {
+  it('resume el próximo viaje del dueño y cuenta los demás futuros', async () => {
+    const repo = createMemoryTripsRepository();
+    await createTrip(
+      repo,
+      ana,
+      { ...details, name: 'Pasado', startDate: '2026-11-01', endDate: '2026-11-03' },
+      deps,
+    );
+    await createTrip(
+      repo,
+      ana,
+      { ...details, name: 'Caribe', startDate: '2027-01-10', endDate: '2027-01-12' },
+      deps,
+    );
+    await createTrip(repo, ana, details, deps);
+    await createTrip(
+      repo,
+      beto,
+      { ...details, name: 'De Beto', startDate: '2026-12-01', endDate: '2026-12-02' },
+      deps,
+    );
+
+    const result = await nextTripSummary(repo, ana, '2026-11-30');
+
+    expect(result.more).toBe(1);
+    expect(result.trip).toMatchObject({
+      name: 'Eje cafetero',
+      startDate: '2026-12-20',
+      endDate: '2026-12-22',
+      travelers: 2,
+      itemCount: 0,
+    });
+    expect(result.trip).not.toHaveProperty('sub');
+  });
+
+  it('sin viajes futuros responde null', async () => {
+    const repo = createMemoryTripsRepository();
+    await createTrip(
+      repo,
+      ana,
+      { ...details, startDate: '2026-11-01', endDate: '2026-11-03' },
+      deps,
+    );
+    expect(await nextTripSummary(repo, ana, '2026-11-30')).toEqual({ trip: null, more: 0 });
   });
 });

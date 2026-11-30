@@ -44,7 +44,51 @@
     "regionsIntro": "From the Caribbean to the Amazon, every region has its own landscape, music and food.",
     "featuredTitle": "Where to start",
     "newsTitle": "News",
-    "seeAll": "See all"
+    "seeAll": "See all",
+    "personal": {
+      "title": "For you",
+      "loading": "Loading…",
+      "trip": {
+        "title": "Your next trip",
+        "greeting": "Hi, {name}.",
+        "summary": "{days, plural, one {# day} other {# days}} · {travelers, plural, one {# traveler} other {# travelers}}",
+        "noItems": "It has no items yet.",
+        "open": "Open trip",
+        "more": "{count, plural, one {# more trip} other {# more trips}}",
+        "none": "You have no upcoming trips.",
+        "create": "Create a trip",
+        "ideas": "Get ideas",
+        "error": "We could not load your trip.",
+        "goToTrips": "Go to My trip",
+        "draft": "{count, plural, one {You have # item saved in this browser.} other {You have # items saved in this browser.}}",
+        "signIn": "Sign in to add dates",
+        "seeDraft": "See My trip",
+        "invite": "Save places, festivals, dishes and experiences in “My trip”, or get ideas for your dates."
+      },
+      "kinds": {
+        "sitio": "{count, plural, one {# place} other {# places}}",
+        "fiesta": "{count, plural, one {# festival} other {# festivals}}",
+        "plato": "{count, plural, one {# dish} other {# dishes}}",
+        "experiencia": "{count, plural, one {# experience} other {# experiences}}",
+        "nota": "{count, plural, one {# note} other {# notes}}"
+      },
+      "festivals": {
+        "title": "Festivals on your dates",
+        "during": "During your trip ({dates}):",
+        "estimated": "estimated date",
+        "moreInCalendar": "{count, plural, one {# more festival in the calendar} other {# more festivals in the calendar}}",
+        "none": "No festival in the calendar falls on your trip dates.",
+        "beyond": "There are no festival dates yet for your trip period.",
+        "calendar": "See that month in the calendar",
+        "error": "We could not load the festivals.",
+        "invite": "Once your trip has dates, you will see the festivals that fall on them here.",
+        "inviteCalendar": "See the festival calendar"
+      }
+    },
+    "news": {
+      "new": "New",
+      "since": "{count, plural, one {# update since your last visit} other {# updates since your last visit}}"
+    }
   },
   "sections": {
     "sitios": {

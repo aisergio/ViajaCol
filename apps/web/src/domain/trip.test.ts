@@ -12,9 +12,11 @@ import {
   groupByDay,
   moveItem,
   newTrip,
+  pickNextTrip,
   removeItem,
   setItemCost,
   shareTrip,
+  summarizeTrip,
   toTripView,
   tripDetailsSchema,
   unshareTrip,
@@ -283,5 +285,57 @@ describe('vista del viaje', () => {
 
   it('arma la llave de una ficha', () => {
     expect(catalogKey('sitio', 'valle-de-cocora')).toBe('sitio:valle-de-cocora');
+  });
+});
+
+describe('próximo viaje (spec 010, US1)', () => {
+  const trip = (tripId: string, name: string, startDate: string, endDate: string): Trip => ({
+    ...newTrip({ sub: 'sub-ana', tripId, details: { ...details, name, startDate, endDate }, now }),
+  });
+
+  it('elige el que empieza antes entre los que no han terminado', () => {
+    const past = trip('a', 'Pasado', '2026-11-01', '2026-11-05');
+    const later = trip('b', 'Caribe', '2027-01-10', '2027-01-15');
+    const sooner = trip('c', 'Andes', '2026-12-20', '2026-12-22');
+    expect(pickNextTrip([past, later, sooner], '2026-11-30')).toEqual({ trip: sooner, more: 1 });
+  });
+
+  it('un viaje en curso o que termina hoy sigue siendo el próximo', () => {
+    const ongoing = trip('a', 'En curso', '2026-11-28', '2026-11-30');
+    const future = trip('b', 'Futuro', '2026-12-05', '2026-12-08');
+    expect(pickNextTrip([future, ongoing], '2026-11-30')).toEqual({ trip: ongoing, more: 1 });
+    expect(pickNextTrip([ongoing], '2026-12-01')).toEqual({ trip: null, more: 0 });
+  });
+
+  it('desempata por nombre y luego por identificador, sin depender del orden de entrada', () => {
+    const b = trip('2', 'Bogotá', '2026-12-20', '2026-12-22');
+    const a1 = trip('1', 'Amazonas', '2026-12-20', '2026-12-22');
+    const a0 = trip('0', 'Amazonas', '2026-12-20', '2026-12-22');
+    expect(pickNextTrip([b, a1, a0], '2026-11-30').trip?.tripId).toBe('0');
+    expect(pickNextTrip([a0, b, a1], '2026-11-30').trip?.tripId).toBe('0');
+  });
+
+  it('sin viajes no hay próximo', () => {
+    expect(pickNextTrip([], '2026-11-30')).toEqual({ trip: null, more: 0 });
+  });
+
+  it('resume el viaje con sus elementos por categoría y sin datos de más', () => {
+    let full = add(
+      add(add(base(), 'a', 'monserrate'), 'b', 'feria-de-cali', 'fiesta'),
+      'c',
+      'ajiaco',
+      'plato',
+    );
+    full = upsertNote(full, { id: 'n', title: 'Vuelo', text: '', day: null }, now);
+    full = shareTrip(full, 'compartido-123', now);
+    expect(summarizeTrip(full)).toEqual({
+      tripId: 'viaje-1',
+      name: 'Eje cafetero',
+      startDate: '2026-12-20',
+      endDate: '2026-12-22',
+      travelers: 2,
+      itemCount: 4,
+      kinds: { sitio: 1, fiesta: 1, plato: 1, experiencia: 0, nota: 1 },
+    });
   });
 });
