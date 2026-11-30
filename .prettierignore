@@ -10,3 +10,5 @@ specs
 infra
 CLAUDE.md
 *.md
+packages/content/data/geo
+apps/web/public/geo

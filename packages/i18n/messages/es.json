@@ -147,7 +147,8 @@
     "license": "Licencia",
     "source": "Fuente",
     "count": "{count} fotos",
-    "resized": "Todas las fotos están redimensionadas respecto al original."
+    "resized": "Todas las fotos están redimensionadas respecto al original.",
+    "map": "El mapa de sitios usa la base cartográfica de Natural Earth, de dominio público."
   },
   "search": {
     "label": "Buscar en Viaja Colombia",
@@ -545,5 +546,29 @@
       "creating": "Creando el viaje…",
       "tripName": "Viaje a {regions}"
     }
+  },
+  "siteMap": {
+    "title": "Mapa de sitios",
+    "intro": "Los 30 sitios del catálogo sobre los departamentos de Colombia, con el color de su región. Elige uno en la lista o en el mapa, o míralo en 3D.",
+    "label": "Mapa y lista de sitios",
+    "mapLabel": "Mapa de Colombia por regiones con {count, plural, one {# sitio} other {# sitios}}. La lista sirve para elegirlos con el teclado.",
+    "map3dLabel": "Mapa 3D de Colombia con los departamentos en relieve y los sitios como marcadores. La lista sirve para elegirlos con el teclado.",
+    "legend": "Regiones del mapa",
+    "attribution": "Base cartográfica: <link>Natural Earth</link> (dominio público).",
+    "download": "Descargar los sitios en GeoJSON",
+    "show3d": "Ver en 3D",
+    "show2d": "Ver en 2D",
+    "loading": "Cargando el mapa 3D…",
+    "ready": "Mapa 3D listo: arrástralo para girarlo y usa la rueda o dos dedos para acercarlo.",
+    "unsupported": "Este navegador no puede mostrar el mapa en 3D. Sigue disponible en 2D.",
+    "error": "No se pudo mostrar el mapa en 3D. Sigue disponible en 2D.",
+    "list": "Sitios del mapa",
+    "results": "{count, plural, =0 {Ningún sitio} one {# sitio} other {# sitios}} de {total}",
+    "empty": "No hay sitios con esos filtros.",
+    "viewDetail": "Ver ficha",
+    "viewDetailOf": "Ver ficha de {name}",
+    "viewList": "Ver como lista",
+    "viewMap": "Ver en el mapa",
+    "footerLink": "Mapa de sitios"
   }
 }

@@ -1,0 +1,605 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "monserrate",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -74.056,
+          4.6058
+        ]
+      },
+      "properties": {
+        "slug": "monserrate",
+        "region": "andina",
+        "department": "Bogotá D. C.",
+        "municipality": "Bogotá",
+        "kind": "cultura",
+        "name_es": "Cerro de Monserrate",
+        "name_en": "Monserrate Hill"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "chorro-de-quevedo",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -74.0687,
+          4.5975
+        ]
+      },
+      "properties": {
+        "slug": "chorro-de-quevedo",
+        "region": "andina",
+        "department": "Bogotá D. C.",
+        "municipality": "Bogotá",
+        "kind": "historia",
+        "name_es": "Chorro de Quevedo",
+        "name_en": "Chorro de Quevedo"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "plaza-de-bolivar-de-bogota",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -74.0758,
+          4.5981
+        ]
+      },
+      "properties": {
+        "slug": "plaza-de-bolivar-de-bogota",
+        "region": "andina",
+        "department": "Bogotá D. C.",
+        "municipality": "Bogotá",
+        "kind": "historia",
+        "name_es": "Plaza de Bolívar",
+        "name_en": "Plaza de Bolívar"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "guatape-y-el-penol",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -75.179,
+          6.2205
+        ]
+      },
+      "properties": {
+        "slug": "guatape-y-el-penol",
+        "region": "andina",
+        "department": "Antioquia",
+        "municipality": "Guatapé",
+        "kind": "naturaleza",
+        "name_es": "Guatapé y la Piedra del Peñol",
+        "name_en": "Guatapé and El Peñol Rock"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "pueblito-paisa",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -75.5794,
+          6.2357
+        ]
+      },
+      "properties": {
+        "slug": "pueblito-paisa",
+        "region": "andina",
+        "department": "Antioquia",
+        "municipality": "Medellín",
+        "kind": "cultura",
+        "name_es": "Pueblito Paisa",
+        "name_en": "Pueblito Paisa"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "hacienda-napoles",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -74.7369,
+          5.9058
+        ]
+      },
+      "properties": {
+        "slug": "hacienda-napoles",
+        "region": "andina",
+        "department": "Antioquia",
+        "municipality": "Puerto Triunfo",
+        "kind": "parque",
+        "name_es": "Parque Temático Hacienda Nápoles",
+        "name_en": "Hacienda Nápoles Theme Park"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "desierto-de-la-tatacoa",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -75.1667,
+          3.2333
+        ]
+      },
+      "properties": {
+        "slug": "desierto-de-la-tatacoa",
+        "region": "andina",
+        "department": "Huila",
+        "municipality": "Villavieja",
+        "kind": "naturaleza",
+        "name_es": "Desierto de la Tatacoa",
+        "name_en": "Tatacoa Desert"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "parque-arqueologico-de-san-agustin",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.2964,
+          1.8879
+        ]
+      },
+      "properties": {
+        "slug": "parque-arqueologico-de-san-agustin",
+        "region": "andina",
+        "department": "Huila",
+        "municipality": "San Agustín",
+        "kind": "arqueologia",
+        "name_es": "Parque Arqueológico de San Agustín",
+        "name_en": "San Agustín Archaeological Park"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "cueva-de-los-guacharos",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.1,
+          1.62
+        ]
+      },
+      "properties": {
+        "slug": "cueva-de-los-guacharos",
+        "region": "andina",
+        "department": "Huila",
+        "municipality": "Acevedo",
+        "kind": "naturaleza",
+        "name_es": "Cueva de los Guácharos",
+        "name_en": "Cueva de los Guácharos"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "valle-de-cocora",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -75.4878,
+          4.6379
+        ]
+      },
+      "properties": {
+        "slug": "valle-de-cocora",
+        "region": "andina",
+        "department": "Quindío",
+        "municipality": "Salento",
+        "kind": "naturaleza",
+        "name_es": "Valle de Cocora",
+        "name_en": "Cocora Valley"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ciudad-amurallada-de-cartagena",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -75.5512,
+          10.4236
+        ]
+      },
+      "properties": {
+        "slug": "ciudad-amurallada-de-cartagena",
+        "region": "caribe",
+        "department": "Bolívar",
+        "municipality": "Cartagena",
+        "kind": "historia",
+        "name_es": "Ciudad amurallada de Cartagena",
+        "name_en": "Walled City of Cartagena"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "parque-tayrona",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.9264,
+          11.3285
+        ]
+      },
+      "properties": {
+        "slug": "parque-tayrona",
+        "region": "caribe",
+        "department": "Magdalena",
+        "municipality": "Santa Marta",
+        "kind": "naturaleza",
+        "name_es": "Parque Nacional Natural Tayrona",
+        "name_en": "Tayrona National Park"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "ciudad-perdida",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.9253,
+          11.0381
+        ]
+      },
+      "properties": {
+        "slug": "ciudad-perdida",
+        "region": "caribe",
+        "department": "Magdalena",
+        "municipality": "Santa Marta",
+        "kind": "arqueologia",
+        "name_es": "Ciudad Perdida (Teyuna)",
+        "name_en": "Lost City (Teyuna)"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "santa-cruz-de-mompox",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -74.4268,
+          9.2416
+        ]
+      },
+      "properties": {
+        "slug": "santa-cruz-de-mompox",
+        "region": "caribe",
+        "department": "Bolívar",
+        "municipality": "Mompox",
+        "kind": "historia",
+        "name_es": "Santa Cruz de Mompox",
+        "name_en": "Santa Cruz de Mompox"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "cabo-de-la-vela",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -72.1528,
+          12.2083
+        ]
+      },
+      "properties": {
+        "slug": "cabo-de-la-vela",
+        "region": "caribe",
+        "department": "La Guajira",
+        "municipality": "Uribia",
+        "kind": "playa",
+        "name_es": "Cabo de la Vela",
+        "name_en": "Cabo de la Vela"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "san-basilio-de-palenque",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -75.1975,
+          10.1017
+        ]
+      },
+      "properties": {
+        "slug": "san-basilio-de-palenque",
+        "region": "caribe",
+        "department": "Bolívar",
+        "municipality": "Mahates",
+        "kind": "cultura",
+        "name_es": "San Basilio de Palenque",
+        "name_en": "San Basilio de Palenque"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "parque-utria",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -77.35,
+          6.0167
+        ]
+      },
+      "properties": {
+        "slug": "parque-utria",
+        "region": "pacifica",
+        "department": "Chocó",
+        "municipality": "Bahía Solano",
+        "kind": "naturaleza",
+        "name_es": "Parque Nacional Natural Utría",
+        "name_en": "Utría National Park"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "nuqui",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -77.2711,
+          5.7101
+        ]
+      },
+      "properties": {
+        "slug": "nuqui",
+        "region": "pacifica",
+        "department": "Chocó",
+        "municipality": "Nuquí",
+        "kind": "playa",
+        "name_es": "Nuquí",
+        "name_en": "Nuquí"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "bahia-malaga",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -77.33,
+          3.98
+        ]
+      },
+      "properties": {
+        "slug": "bahia-malaga",
+        "region": "pacifica",
+        "department": "Valle del Cauca",
+        "municipality": "Buenaventura",
+        "kind": "naturaleza",
+        "name_es": "Bahía Málaga",
+        "name_en": "Bahía Málaga"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "san-cipriano",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.9,
+          3.8333
+        ]
+      },
+      "properties": {
+        "slug": "san-cipriano",
+        "region": "pacifica",
+        "department": "Valle del Cauca",
+        "municipality": "Buenaventura",
+        "kind": "naturaleza",
+        "name_es": "Reserva Natural San Cipriano",
+        "name_en": "San Cipriano Nature Reserve"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "cano-cristales",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.79,
+          2.265
+        ]
+      },
+      "properties": {
+        "slug": "cano-cristales",
+        "region": "orinoquia",
+        "department": "Meta",
+        "municipality": "La Macarena",
+        "kind": "naturaleza",
+        "name_es": "Caño Cristales",
+        "name_en": "Caño Cristales"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "parque-el-tuparro",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -67.85,
+          5.25
+        ]
+      },
+      "properties": {
+        "slug": "parque-el-tuparro",
+        "region": "orinoquia",
+        "department": "Vichada",
+        "municipality": "Cumaribo",
+        "kind": "naturaleza",
+        "name_es": "Parque Nacional Natural El Tuparro",
+        "name_en": "El Tuparro National Park"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "villavicencio",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -73.6266,
+          4.142
+        ]
+      },
+      "properties": {
+        "slug": "villavicencio",
+        "region": "orinoquia",
+        "department": "Meta",
+        "municipality": "Villavicencio",
+        "kind": "ciudad",
+        "name_es": "Villavicencio",
+        "name_en": "Villavicencio"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "leticia",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -69.9406,
+          -4.2153
+        ]
+      },
+      "properties": {
+        "slug": "leticia",
+        "region": "amazonia",
+        "department": "Amazonas",
+        "municipality": "Leticia",
+        "kind": "ciudad",
+        "name_es": "Leticia",
+        "name_en": "Leticia"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "puerto-narino",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -70.3831,
+          -3.7703
+        ]
+      },
+      "properties": {
+        "slug": "puerto-narino",
+        "region": "amazonia",
+        "department": "Amazonas",
+        "municipality": "Puerto Nariño",
+        "kind": "cultura",
+        "name_es": "Puerto Nariño",
+        "name_en": "Puerto Nariño"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "lagos-de-tarapoto",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -70.45,
+          -3.8
+        ]
+      },
+      "properties": {
+        "slug": "lagos-de-tarapoto",
+        "region": "amazonia",
+        "department": "Amazonas",
+        "municipality": "Puerto Nariño",
+        "kind": "naturaleza",
+        "name_es": "Lagos de Tarapoto",
+        "name_en": "Tarapoto Lakes"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "fin-del-mundo",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.6447,
+          1.1731
+        ]
+      },
+      "properties": {
+        "slug": "fin-del-mundo",
+        "region": "amazonia",
+        "department": "Putumayo",
+        "municipality": "Mocoa",
+        "kind": "naturaleza",
+        "name_es": "Cascada Fin del Mundo",
+        "name_en": "Fin del Mundo Waterfall"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "isla-de-san-andres",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.7006,
+          12.5847
+        ]
+      },
+      "properties": {
+        "slug": "isla-de-san-andres",
+        "region": "insular",
+        "department": "San Andrés, Providencia y Santa Catalina",
+        "municipality": "San Andrés",
+        "kind": "playa",
+        "name_es": "Isla de San Andrés",
+        "name_en": "San Andrés Island"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "isla-de-providencia",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -81.3742,
+          13.3489
+        ]
+      },
+      "properties": {
+        "slug": "isla-de-providencia",
+        "region": "insular",
+        "department": "San Andrés, Providencia y Santa Catalina",
+        "municipality": "Providencia",
+        "kind": "playa",
+        "name_es": "Isla de Providencia",
+        "name_en": "Providencia Island"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "isla-gorgona",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -78.1833,
+          2.9667
+        ]
+      },
+      "properties": {
+        "slug": "isla-gorgona",
+        "region": "insular",
+        "department": "Cauca",
+        "municipality": "Guapi",
+        "kind": "naturaleza",
+        "name_es": "Isla Gorgona",
+        "name_en": "Gorgona Island"
+      }
+    }
+  ]
+}

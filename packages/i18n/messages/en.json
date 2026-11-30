@@ -147,7 +147,8 @@
     "license": "License",
     "source": "Source",
     "count": "{count} photos",
-    "resized": "Every photo has been resized from the original."
+    "resized": "Every photo has been resized from the original.",
+    "map": "The sites map uses the Natural Earth base map, which is in the public domain."
   },
   "search": {
     "label": "Search Viaja Colombia",
@@ -545,5 +546,29 @@
       "creating": "Creating the trip…",
       "tripName": "Trip to {regions}"
     }
+  },
+  "siteMap": {
+    "title": "Sites map",
+    "intro": "The 30 sites in the catalog over Colombia's departments, colored by region. Pick one in the list or on the map, or see it in 3D.",
+    "label": "Sites map and list",
+    "mapLabel": "Map of Colombia by region with {count, plural, one {# site} other {# sites}}. Use the list to choose them with the keyboard.",
+    "map3dLabel": "Map of Colombia in 3D with the departments in relief and the sites as markers. Use the list to choose them with the keyboard.",
+    "legend": "Map regions",
+    "attribution": "Base map: <link>Natural Earth</link> (public domain).",
+    "download": "Download the sites as GeoJSON",
+    "show3d": "View in 3D",
+    "show2d": "View in 2D",
+    "loading": "Loading the 3D map…",
+    "ready": "3D map ready: drag to rotate it and use the wheel or two fingers to zoom.",
+    "unsupported": "This browser can't show the map in 3D. It's still available in 2D.",
+    "error": "The 3D map couldn't be shown. It's still available in 2D.",
+    "list": "Sites on the map",
+    "results": "{count, plural, =0 {No sites} one {# site} other {# sites}} of {total}",
+    "empty": "No sites match those filters.",
+    "viewDetail": "View details",
+    "viewDetailOf": "View details of {name}",
+    "viewList": "View as list",
+    "viewMap": "View on the map",
+    "footerLink": "Sites map"
   }
 }
