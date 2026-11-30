@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { loadPageTemplates } from '@/server/build/routeModes';
+import { loadPageTemplates } from '@/server/route-modes/routeModes';
 import { RUM_MAX_BYTES, routeTemplate, rumPayloadSchema, toEmfLine } from '@/server/rum/rum';
 import { takeRumQuota } from '@/server/rum/throttle';
 

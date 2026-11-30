@@ -5,9 +5,9 @@
 
 ## Phase 1: Rutas del build (US2)
 
-- [X] T001 Pruebas primero: `server/build/routeModes.test.ts` (estática, ISR, dinámica, interceptada,
+- [X] T001 Pruebas primero: `server/route-modes/routeModes.test.ts` (estática, ISR, dinámica, interceptada,
   manejador, JS inicial, rutas internas fuera, orden)
-- [X] T002 `server/build/routeModes.ts`: lectura de los manifiestos y clasificación pura
+- [X] T002 `server/route-modes/routeModes.ts`: lectura de los manifiestos y clasificación pura
 - [X] T003 Ruta `app/api/rutas/route.ts` con su prueba (200 con caché de CDN, 503 sin manifiestos)
 
 ## Phase 2: RUM en el servidor (US4)

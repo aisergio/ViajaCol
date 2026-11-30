@@ -49,7 +49,7 @@ apps/web/src/
 ├── app/api/rutas/route.ts                         # Modos de renderizado desde el build
 ├── app/api/rum/route.ts                           # RUM → línea EMF
 ├── domain/web-vitals.ts                           # Nombres, umbrales y calificación
-├── server/build/routeModes.ts                     # Lee y clasifica los manifiestos
+├── server/route-modes/routeModes.ts                     # Lee y clasifica los manifiestos
 ├── server/rum/{rum,throttle}.ts                   # Esquema, plantilla de ruta, EMF y límite
 ├── features/web-vitals/
 │   ├── model/{vitalsStore,rumQueue}.ts            # Store compartido y cola del envío

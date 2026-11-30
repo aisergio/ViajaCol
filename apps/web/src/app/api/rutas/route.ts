@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { loadRouteModes } from '@/server/build/routeModes';
+import { loadRouteModes } from '@/server/route-modes/routeModes';
 
 /**
  * Modos de renderizado del build que atiende la petición (spec 011, contrato `api.md`, research D-03).

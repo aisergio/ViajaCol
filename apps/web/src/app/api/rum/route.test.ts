@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const loadPageTemplates = vi.fn();
-vi.mock('@/server/build/routeModes', () => ({ loadPageTemplates }));
+vi.mock('@/server/route-modes/routeModes', () => ({ loadPageTemplates }));
 
 const { POST } = await import('./route');
 const { resetRumQuota } = await import('@/server/rum/throttle');

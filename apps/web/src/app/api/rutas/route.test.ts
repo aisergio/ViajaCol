@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const loadRouteModes = vi.fn();
-vi.mock('@/server/build/routeModes', () => ({ loadRouteModes }));
+vi.mock('@/server/route-modes/routeModes', () => ({ loadRouteModes }));
 
 const { GET } = await import('./route');
 
