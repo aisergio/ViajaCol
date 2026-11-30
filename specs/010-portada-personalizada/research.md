@@ -85,6 +85,14 @@
   - La foto principal sigue siendo el LCP. En el teléfono la franja queda bajo el primer pantallazo.
   - Para la mayoría de las visitas no cambia nada al hidratar. Para las personales, el cambio ocurre
     dentro de una caja de alto reservado.
+- **Enlaces con precarga por intención:** los enlaces de la franja usan `IntentLink`, como las tarjetas
+  del catálogo (spec 004, D-11).
+  - Con `Link` normal, Next.js precarga cada ruta en cuanto su enlace se acerca a la pantalla.
+  - La franja enlaza el recomendador, «Mi viaje» y el calendario. Su precarga bajaba en la portada el
+    JavaScript de esas páginas, TanStack Query incluido (un trozo de 13 KB con `QueryClient` y
+    `editionsQuery`).
+  - Con eso, la primera medición local dio 86·90·91 en español y 90·87·87 en inglés, con un TBT de
+    340 a 490 ms. Ver la evidencia.
 
 ## D-07. Estado
 

@@ -1,9 +1,10 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
+// Precarga solo con intención, como las tarjetas del catálogo (spec 004, D-11).
+import { IntentLink as Link } from '@/components/IntentLink';
 import { AddToTripButton } from '@/features/add-to-trip/view/AddToTripButton';
 import { CountdownText } from '@/features/festival-countdown/view/CountdownText';
-import { Link } from '@/i18n/navigation';
 import { formatDateRange } from '@/lib/dates';
 import type { FestivalsCardState } from '../viewmodel/usePersonalHomeViewModel';
 import { FESTIVALS_CARD_ID, PersonalCard, SkeletonLines, TEXT_LINK } from './PersonalCard';

@@ -24,7 +24,33 @@ Build de producción con `next start`, Lighthouse 13.6 con limitación aplicada
 (`throttlingMethod: devtools`), como en las specs 004 a 009. En esta máquina los puntajes locales salen
 por debajo de los públicos (spec 005).
 
-PENDIENTE
+| Página | Medición | Corridas | Mediana | LCP | TBT | CLS |
+|---|---|---|---|---|---|---|
+| `/` | Primera (enlaces con `Link`) | 86 · 90 · 91 | 90 | 1,8–2,0 s | 339–475 ms | 0 |
+| `/en` | Primera (enlaces con `Link`) | 90 · 87 · 87 | 87 | 1,9–2,0 s | 367–489 ms | 0 |
+| `/` | Con `IntentLink` | 97 · 86 · 94 | **94** | 1,8–2,2 s | 185–431 ms | 0 |
+| `/en` | Con `IntentLink` | 91 · 91 · 92 | **91** | 1,9–2,0 s | 324–370 ms | 0 |
+
+- **Primera medición:** el inglés quedó en 87. Los enlaces nuevos de la franja precargaban el
+  recomendador y el calendario al acercarse a la pantalla, y con eso bajaba su JavaScript (20 scripts
+  en la portada). Con `IntentLink` (research D-06) quedan 18 y las dos portadas cumplen SC-002, con las
+  aserciones del CI (`lhci autorun` terminó sin errores).
+- La portada anónima no pide `/api/mi-viaje/proximo` ni `/api/fiestas` en ninguna corrida (SC-003).
+- El trozo de TanStack Query que aún se descarga en la portada no viene de esta spec. Lo trae la
+  precarga de «Explorar sitios» y «Ver fiestas por mes», los botones de la foto principal: sus páginas
+  usan «Agregar a Mi viaje».
+- Accesibilidad 100, prácticas recomendadas 100 y SEO 92 (el `robots.txt` de la raíz, como en la
+  spec 004).
+
+## Capturas
+
+Franja «Para ti» con sesión simulada (viaje del 20 al 27 de diciembre, dos fiestas en las fechas), en
+el teléfono (412 px) y en el escritorio (1280 px), más la versión anónima. Se generaron con Playwright
+contra `next start`, con las API simuladas:
+
+- [Con sesión, en el teléfono](evidencia/franja-con-sesion-movil.jpg)
+- [Con sesión, en el escritorio](evidencia/franja-con-sesion-escritorio.jpg)
+- [Sin sesión ni borrador, en el teléfono](evidencia/franja-anonima-movil.jpg)
 
 ## Prueba de humo
 

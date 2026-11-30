@@ -41,7 +41,7 @@
   sesión con viaje y fiestas (SC-005), sin viajes, API caída, novedades, inglés, HTML cacheable (SC-001)
   y axe en los tres estados (SC-004)
 - [X] T013 Prueba de humo: la portada sigue cacheable y `/api/mi-viaje/proximo` responde 401 privada
-- [ ] T014 Lighthouse local de `/` y `/en` (SC-002), ADR 0012, evidencia y quickstart
+- [X] T014 Lighthouse local de `/` y `/en` (SC-002), ADR 0012, evidencia y quickstart
 - [ ] T040 Tras publicar: quickstart §2 a §4 en producción y Lighthouse público (SC-001, SC-002)
 
 ## Dependencies
