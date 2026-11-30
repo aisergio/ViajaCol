@@ -399,3 +399,50 @@ export function budgetTotals(
   const total = Object.values(byKind).reduce((sum, value) => sum + value, 0);
   return { byKind, total, remaining: budget - total, over: total > budget };
 }
+
+/** Resumen del viaje para la portada (spec 010, data-model): sin elementos, notas ni enlace. */
+export interface NextTripSummary {
+  tripId: string;
+  name: string;
+  startDate: string;
+  endDate: string;
+  travelers: number;
+  itemCount: number;
+  kinds: Record<ItemKind, number>;
+}
+
+type TripDates = Pick<TripView, 'tripId' | 'name' | 'startDate' | 'endDate'>;
+
+/**
+ * El próximo viaje (spec 010, US1): el que empieza antes entre los que terminan `today` o después
+ * (fecha de Colombia). Desempata por nombre y por identificador, así no depende del orden de entrada.
+ * `more` cuenta los demás viajes que aún no terminan.
+ */
+export function pickNextTrip<T extends TripDates>(
+  trips: readonly T[],
+  today: string,
+): { trip: T | null; more: number } {
+  const upcoming = trips
+    .filter((trip) => trip.endDate >= today)
+    .sort(
+      (a, b) =>
+        a.startDate.localeCompare(b.startDate) ||
+        a.name.localeCompare(b.name) ||
+        a.tripId.localeCompare(b.tripId),
+    );
+  return { trip: upcoming[0] ?? null, more: Math.max(upcoming.length - 1, 0) };
+}
+
+export function summarizeTrip(trip: TripView): NextTripSummary {
+  const kinds = Object.fromEntries(ITEM_KINDS.map((kind) => [kind, 0])) as Record<ItemKind, number>;
+  for (const item of trip.items) kinds[item.kind] += 1;
+  return {
+    tripId: trip.tripId,
+    name: trip.name,
+    startDate: trip.startDate,
+    endDate: trip.endDate,
+    travelers: trip.travelers,
+    itemCount: trip.items.length,
+    kinds,
+  };
+}
