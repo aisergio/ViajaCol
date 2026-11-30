@@ -3,7 +3,9 @@
 ## D-01. El clima es de cada lugar, no de cada región
 
 - **Decision:** el clima se pide para cada sitio y experiencia con coordenadas (42 puntos) y el de una
-  región es el promedio de sus lugares sugeridos.
+  región sale de sus lugares sugeridos: máxima y mínima promedio; con pronóstico, la probabilidad de
+  lluvia más alta («lluvia de hasta…»), y con clima típico, el promedio de días de lluvia. Hasta T040 la
+  lluvia salía del primer lugar de la lista, que cambia con el idioma (corregido en T041).
 - **Rationale:** en Colombia la temperatura depende sobre todo de la altura. La región Andina va del
   páramo de Monserrate a los valles cálidos de la Tatacoa: un solo punto por región ordenaría mal.
 - **Alternatives considered:** un punto por región (6 en una consulta), que fue la idea inicial; se
@@ -38,7 +40,9 @@
 - **Decision:** cada lugar suma 3 si su clima es el elegido y 1 si es el piso vecino; 2 si su tipo está
   entre los gustos (naturaleza: naturaleza, playa y parque; cultura e historia: historia, cultura,
   ciudad y arqueología; experiencias: las experiencias). Cada región suma sus mejores lugares y 2 por cada
-  fiesta en las fechas si eligió «fiestas». Los empates se rompen por nombre, así el resultado es estable.
+  fiesta en las fechas si eligió «fiestas». Los empates se rompen por el identificador (`key` o `slug`)
+  al elegir y por el nombre al mostrar: el resultado es estable y el idioma no cambia qué se sugiere.
+  Hasta T040 se rompían por el nombre traducido, así que un empate podía sugerir otro lugar en inglés.
 - **Rationale:** es una función pura y corta, fácil de probar y de explicar en el documento.
 
 ## D-06. Estado

@@ -6,7 +6,10 @@ import {
   type TripErrorCode,
   addCatalogItem,
   dayDate,
+  type NextTripSummary,
   newTrip,
+  pickNextTrip,
+  summarizeTrip,
   tripDetailsSchema,
 } from '@/domain/trip';
 import { todayInColombia } from '@/lib/dates';
@@ -36,6 +39,19 @@ export async function listTrips(repo: TripsRepository, owner: TripOwner): Promis
   return trips.sort(
     (a, b) => a.startDate.localeCompare(b.startDate) || a.name.localeCompare(b.name),
   );
+}
+
+/**
+ * Próximo viaje del dueño para la portada (spec 010, research D-03): el servidor elige y responde
+ * solo el resumen.
+ */
+export async function nextTripSummary(
+  repo: TripsRepository,
+  owner: TripOwner,
+  today: string,
+): Promise<{ trip: NextTripSummary | null; more: number }> {
+  const { trip, more } = pickNextTrip(await repo.list(owner.sub), today);
+  return { trip: trip ? summarizeTrip(trip) : null, more };
 }
 
 export async function getTrip(

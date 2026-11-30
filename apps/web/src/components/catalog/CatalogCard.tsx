@@ -1,5 +1,6 @@
 import type { CardItem } from '@viajacol/content';
 import { useLocale } from 'next-intl';
+import type { ReactNode } from 'react';
 import { IntentLink } from '@/components/IntentLink';
 import { formatDate, monthsLabel } from '@/lib/dates';
 import { CatalogPhoto } from './CatalogPhoto';
@@ -11,18 +12,27 @@ type Props = {
   /** La foto de esta tarjeta es la principal de la página (LCP). */
   priority?: boolean;
   sizes?: string;
+  /** Marca sobre la foto, en posición absoluta (la de «Nuevo» de las noticias, spec 010). */
+  badge?: ReactNode;
 };
 
 const DEFAULT_SIZES = '(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw';
 
 /** Tarjeta del catálogo. Sirve en el servidor y en el cliente (lista filtrable). */
-export function CatalogCard({ card, headingLevel = 'h3', priority, sizes = DEFAULT_SIZES }: Props) {
+export function CatalogCard({
+  card,
+  headingLevel = 'h3',
+  priority,
+  sizes = DEFAULT_SIZES,
+  badge,
+}: Props) {
   const locale = useLocale();
   const Heading = headingLevel;
   const meta = [card.regionName, card.place].filter(Boolean).join(' · ');
 
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-sm transition-shadow hover:shadow-lg has-[a:focus-visible]:outline-3 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-(--vc-focus)">
+      {badge}
       <div className="aspect-4/3 overflow-hidden bg-line">
         <CatalogPhoto
           photo={card.photo}

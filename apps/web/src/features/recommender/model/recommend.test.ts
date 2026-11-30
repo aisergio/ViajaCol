@@ -117,7 +117,13 @@ describe('recommend', () => {
       'playa-blanca',
       'cartagena',
     ]);
-    expect(result.regions[0]!.climate).toEqual({ max: 32, min: 25, floor: 'calido' });
+    expect(result.regions[0]!.climate).toEqual({
+      max: 32,
+      min: 25,
+      floor: 'calido',
+      rain: null,
+      rainyDays: 1,
+    });
     expect(result.exactClimate).toBe(true);
   });
 
@@ -179,7 +185,54 @@ describe('recommend', () => {
     expect(result.exactClimate).toBe(false);
   });
 
-  it('los empates se rompen por nombre, así el resultado es estable', () => {
+  it('la lluvia de la región sale de todos sus lugares, no del primero', () => {
+    const forecast: ClimateData = {
+      ...climate,
+      mode: 'forecast',
+      places: climate.places.map((item) => ({
+        ...item,
+        rainyDays: null,
+        rain: item.key === 'sitios/cartagena' ? 80 : 20,
+      })),
+    };
+    const caribe = recommend(prefs(), catalog, forecast, editions).regions[0]!;
+    // Playa Blanca va primero (cálida y de naturaleza) con 20 %; la región dice la más alta: 80 %.
+    expect(caribe.places[0]!.slug).toBe('playa-blanca');
+    expect(caribe.climate).toMatchObject({ rain: 80, rainyDays: null });
+
+    const andina = recommend(
+      prefs({ climate: 'frio', interests: ['cultura'], days: 3 }),
+      catalog,
+      climate,
+      editions,
+    ).regions[0]!;
+    // Clima típico: el promedio de los días de lluvia de Monserrate (9), Cocora (14) y la finca (12).
+    expect(andina.climate).toMatchObject({ rain: null, rainyDays: 12 });
+  });
+
+  it('el idioma no cambia qué lugares salen cuando hay empates', () => {
+    const islands = ['san-andres', 'providencia', 'gorgona', 'seaflower', 'johnny-cay'].map(
+      (slug) => place(slug, 'caribe', 'playa'),
+    );
+    const keys = (letters: string) =>
+      recommend(
+        prefs({ climate: 'igual' }),
+        {
+          ...catalog,
+          places: islands.map((item, index) => ({ ...item, name: `Isla ${letters[index]}` })),
+        },
+        null,
+        [],
+      )
+        .regions.flatMap((region) => region.places.map((item) => item.key))
+        .sort();
+    // Cinco lugares empatados y una semana (4 lugares): queda fuera el mismo con los nombres de
+    // cualquier idioma, aunque ordenen al revés.
+    expect(keys('abcde')).toHaveLength(4);
+    expect(keys('edcba')).toEqual(keys('abcde'));
+  });
+
+  it('los empates se rompen por el identificador, así el resultado es estable', () => {
     const first = recommend(prefs({ climate: 'igual', interests: ['comida'] }), catalog, null, []);
     const second = recommend(prefs({ climate: 'igual', interests: ['comida'] }), catalog, null, []);
     expect(first).toEqual(second);

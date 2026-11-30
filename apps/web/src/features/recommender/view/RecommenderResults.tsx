@@ -25,14 +25,15 @@ function RegionClimate({
 }) {
   const t = useTranslations('recommender');
   if (!region.climate || !mode) return null;
-  const first = region.places.find((place) => place.climate)?.climate;
+  // La lluvia es de la región entera (el modelo la calcula con todos sus lugares), no del primero.
+  const { rain: chance, rainyDays } = region.climate;
   const rain =
     mode === 'forecast'
-      ? first?.rain != null
-        ? `, ${t('results.rain', { value: first.rain })}`
+      ? chance != null
+        ? `, ${t('results.rain', { value: chance })}`
         : ''
-      : first?.rainyDays != null
-        ? `, ${t('results.rainyDays', { count: first.rainyDays })}`
+      : rainyDays != null
+        ? `, ${t('results.rainyDays', { count: rainyDays })}`
         : '';
   return (
     <p className="mt-1 text-muted">
