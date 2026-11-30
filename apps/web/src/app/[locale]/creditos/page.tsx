@@ -40,6 +40,18 @@ export default async function CreditsPage({ params }: Props) {
         <p className="text-sm text-muted">
           {tCredits('count', { count: credits.length })} · {tCredits('resized')}
         </p>
+        {/* Base cartográfica del mapa de sitios (spec 008, FR-011). */}
+        <p className="mt-2 text-sm text-muted">
+          {tCredits('map')}{' '}
+          <a
+            href="https://www.naturalearthdata.com/"
+            className={link}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            naturalearthdata.com
+          </a>
+        </p>
         <ul role="list" className="mt-6 grid gap-4 md:grid-cols-2">
           {credits.map((credit) => (
             <li

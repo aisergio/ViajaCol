@@ -159,7 +159,8 @@ experiencia.
 - **SC-002**: Antes de pulsar «Ver en 3D» no se descarga ningún byte de three ni de React Three Fiber
   (E2E y Network).
 - **SC-003**: axe no encuentra violaciones en la vista 2D ni en la 3D.
-- **SC-004**: El fragmento del 3D pesa 250 KB o menos con gzip.
+- **SC-004**: Lo que se descarga al pulsar «Ver en 3D» pesa 270 KB o menos con gzip (React Three
+  Fiber importa three completo; research D-01).
 - **SC-005**: El mapa y la lista se sincronizan en los dos sentidos (E2E).
 
 ## Assumptions

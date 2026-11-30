@@ -114,7 +114,18 @@ case "$climate_status" in
 esac
 echo "✓ recomendador: página y clima"
 
-# 11. Acceso directo al origen: 403 (US4).
+# 11. Mapa de sitios (spec 008): la página estática trae el póster y la lista en el HTML (el 3D solo
+#     se descarga al pedirlo) y el GeoJSON de los sitios sale con su tipo y 30 puntos.
+map_page=$(curl -fsS --max-time 20 "$PUBLIC_URL/mapa") || fail "el mapa no responde 200"
+grep -q 'site-map-department' <<<"$map_page" || fail "el HTML del mapa no trae el póster"
+[[ $(status "$PUBLIC_URL/en/mapa") == 200 ]] || fail "el mapa en inglés no responde 200"
+geo=$(curl -fsS -D - --max-time 20 "$PUBLIC_URL/geo/sitios.geojson") || fail "el GeoJSON no responde 200"
+grep -qi '^content-type: application/geo+json' <<<"$geo" || fail "el GeoJSON no tiene su tipo"
+points=$(grep -o '"type": "Point"' <<<"$geo" | wc -l)
+((points == 30)) || fail "el GeoJSON trae $points puntos (se esperaban 30)"
+echo "✓ mapa: póster, lista y GeoJSON"
+
+# 12. Acceso directo al origen: 403 (US4).
 if [ -n "${CF_DOMAIN:-}" ]; then
   [[ $(status "https://$CF_DOMAIN/ViajaCol") == 403 ]] || fail "CloudFront directo no responde 403"
 fi

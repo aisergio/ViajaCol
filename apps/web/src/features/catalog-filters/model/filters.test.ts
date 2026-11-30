@@ -90,7 +90,7 @@ describe('sanitizeFilters (casos borde de la spec)', () => {
 });
 
 describe('filterCards', () => {
-  const slugs = (result: ReturnType<typeof filterCards>) => result.map((item) => item.slug);
+  const slugs = (result: ReadonlyArray<{ slug: string }>) => result.map((item) => item.slug);
 
   it('sin filtros devuelve todo, en el mismo orden', () => {
     expect(slugs(filterCards(cards, EMPTY_FILTERS))).toEqual([

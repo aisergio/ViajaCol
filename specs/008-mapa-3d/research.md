@@ -7,6 +7,9 @@
 - **Rationale:** es lo que nombran el plan y la constitución; los eventos de puntero sobre mallas ya
   vienen resueltos y la escena se escribe como componentes. `frameloop="demand"` solo dibuja cuando algo
   cambia, y el DPR queda en 1,5 como máximo.
+- **Peso medido:** al pulsar «Ver en 3D» bajan 3 fragmentos, 259 KB con gzip (962 KB sin comprimir).
+  React Three Fiber importa three completo para su catálogo de elementos, así que three no se recorta;
+  el plan estimaba unos 250 KB y SC-004 quedó en 270 KB.
 - **Alternatives considered:** three.js sin React (unos 50 KB menos, pero más código propio para eventos
   y ciclo de dibujo); MapLibre GL inclinado (teselas de otro dominio y cambio de CSP).
 

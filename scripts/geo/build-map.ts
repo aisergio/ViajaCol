@@ -64,7 +64,10 @@ const sitios = JSON.parse(readFileSync(join(DATA, 'sitios.json'), 'utf8'));
 const regionsByDepartment = new Map<string, string[]>();
 for (const region of regiones) {
   for (const department of region.departments) {
-    regionsByDepartment.set(department, [...(regionsByDepartment.get(department) ?? []), region.slug]);
+    regionsByDepartment.set(department, [
+      ...(regionsByDepartment.get(department) ?? []),
+      region.slug,
+    ]);
   }
 }
 
@@ -72,7 +75,9 @@ function regionOf(department: string): string {
   const regions = regionsByDepartment.get(department) ?? [];
   if (regions.length === 1) return regions[0]!;
   if (regions.includes(SHARED_REGION)) return SHARED_REGION;
-  throw new Error(`«${department}» no tiene una región clara en regiones.json: ${regions.join(', ')}`);
+  throw new Error(
+    `«${department}» no tiene una región clara en regiones.json: ${regions.join(', ')}`,
+  );
 }
 
 // Un polígono sin nombre (19 puntos, fuera de los departamentos) se descarta (research D-04).
@@ -82,7 +87,9 @@ const features = naturalEarth.features.filter(
 const departments = features.map((feature) => {
   const name = NAME_FIXES[feature.properties.name!] ?? feature.properties.name!;
   const polygons =
-    feature.geometry.type === 'Polygon' ? [feature.geometry.coordinates] : feature.geometry.coordinates;
+    feature.geometry.type === 'Polygon'
+      ? [feature.geometry.coordinates]
+      : feature.geometry.coordinates;
   return { name, region: regionOf(name), polygons };
 });
 

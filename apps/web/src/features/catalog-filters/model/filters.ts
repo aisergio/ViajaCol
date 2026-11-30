@@ -38,7 +38,10 @@ export function hasActiveFilters(filters: CatalogFilters): boolean {
 }
 
 /** Lo que los filtros leen de una ficha: también lo cumplen los sitios del mapa (spec 008). */
-export type FilterableCard = Pick<CardItem, 'name' | 'place' | 'regionName' | 'summary' | 'region'> & {
+export type FilterableCard = Pick<
+  CardItem,
+  'name' | 'place' | 'regionName' | 'summary' | 'region'
+> & {
   months?: number[] | null;
 };
 

@@ -71,7 +71,12 @@ export async function ListPage({ category, params }: { category: Category } & Lo
       {FILTERABLE.includes(category) ? (
         // nuqs solo hace falta en las listas filtrables: las demás páginas no cargan su adaptador.
         <NuqsAdapter>
-          <FilterableCatalog cards={cards} regions={regions} withMonth={withMonth} />
+          <FilterableCatalog
+            cards={cards}
+            regions={regions}
+            withMonth={withMonth}
+            withMap={category === 'sitios'}
+          />
         </NuqsAdapter>
       ) : (
         <div className="mx-auto max-w-6xl px-4">

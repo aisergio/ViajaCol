@@ -153,3 +153,25 @@
     animation: none !important;
   }
 }
+
+/* Mapa de sitios (spec 008): departamentos del póster; la región elegida resalta y las demás se apagan. */
+.site-map-department {
+  fill-opacity: 0.6;
+  stroke: var(--vc-surface);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  transition: fill-opacity 150ms ease-out;
+}
+
+[data-map-region] .site-map-department {
+  fill-opacity: 0.18;
+}
+
+[data-map-region='caribe'] .site-map-department[data-region='caribe'],
+[data-map-region='andina'] .site-map-department[data-region='andina'],
+[data-map-region='pacifica'] .site-map-department[data-region='pacifica'],
+[data-map-region='orinoquia'] .site-map-department[data-region='orinoquia'],
+[data-map-region='amazonia'] .site-map-department[data-region='amazonia'],
+[data-map-region='insular'] .site-map-department[data-region='insular'] {
+  fill-opacity: 0.85;
+}

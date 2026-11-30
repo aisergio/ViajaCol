@@ -59,6 +59,9 @@ export function toPins(
   return [...pins.filter((pin) => !pin.selected), ...pins.filter((pin) => pin.selected)];
 }
 
+/** GeoJSON de los sitios que genera `scripts/geo/build-map.ts` (FR-010), con el basePath del sitio. */
+export const SITES_GEOJSON_URL = '/ViajaCol/geo/sitios.geojson';
+
 /** Ruta con los filtros de Sitios (`?region=&q=`) y, si se pide, el sitio elegido (FR-005). */
 export function filtersHref(
   pathname: '/sitios' | '/mapa',

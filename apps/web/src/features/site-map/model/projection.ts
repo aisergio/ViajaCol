@@ -31,10 +31,7 @@ export function createProjection(bounds: {
 }
 
 /** `[latitud, longitud]` (el orden del catálogo) → `[x, y]`, con la y hacia el sur como en SVG. */
-export function project(
-  [lat, lon]: readonly [number, number],
-  projection: Projection,
-): Point {
+export function project([lat, lon]: readonly [number, number], projection: Projection): Point {
   return [
     round((lon - projection.lonMin) * projection.cosLat * projection.scale),
     round((projection.latMax - lat) * projection.scale),

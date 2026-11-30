@@ -11,8 +11,8 @@ type MapData = {
   departments: Array<{
     name: string;            // nombre del catálogo («Bogotá D. C.»)
     region: RegionSlug;
-    polygons: number[][][];  // anillos [x1, y1, x2, y2, …]; el primero de cada polígono es el exterior
-    holes: number[][][];     // agujeros por polígono (vacío si no hay)
+    polygons: number[][][];  // polígonos → anillos [x1, y1, x2, y2, …] en enteros; el primero es el
+                             // exterior y los demás, agujeros
   }>;
 };
 ```

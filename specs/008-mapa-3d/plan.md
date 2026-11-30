@@ -56,9 +56,9 @@ apps/web/public/geo/sitios.geojson                    # Generado: 30 sitios (RFC
 apps/web/src/
 ├── app/[locale]/mapa/page.tsx                        # Página estática
 ├── features/site-map/
-│   ├── model/{projection,siteMap,mapData}.ts         # Proyección, marcadores, enlaces, colores
+│   ├── model/{projection,geojson,siteMap,mapSites}.ts  # Proyección, GeoJSON, marcadores, enlaces
 │   ├── viewmodel/useSiteMapViewModel.ts              # Filtros + selección + vista
-│   └── view/{SiteMapExplorer,MapPoster,SiteList,SiteMap3D}.tsx
+│   └── view/{MapPoster,PinsLayer,SiteList,SiteMapLayout,SiteMapSection,SiteMap3D}.tsx
 ├── features/catalog-filters/view/FilterableCatalog.tsx  # «Ver en el mapa» con los filtros
 apps/web/e2e/mapa.spec.ts
 scripts/deploy/smoke.sh                               # Nuevo paso: la página y el GeoJSON
