@@ -87,6 +87,10 @@
   de métricas y la tabla de rutas son islas de cliente.
 - **Rationale:** principio I de la constitución (*server-first*) y menos trabajo en el hilo principal para
   SC-001.
+- **Tabla diferida:** la tabla se pide y se dibuja cuando está a 600 px de la pantalla, y su código
+  (TanStack Query, Zod y la vista) llega en un chunk aparte con `React.lazy`. Dibujarla al cargar dejaba el
+  tiempo de bloqueo en 600–1400 ms y el rendimiento en 74–83; diferida, el JavaScript de la primera carga
+  baja de 733 a 590 KB y Lighthouse queda en 95–97 (evidencia).
 
 ## D-08. El panel usa la misma librería que el RUM
 

@@ -6,7 +6,6 @@ import { ArchitectureDiagram } from '@/components/how-built/ArchitectureDiagram'
 import { DevToolsLabs } from '@/components/how-built/DevToolsLabs';
 import { withCode } from '@/components/how-built/withCode';
 import { SectionIntro } from '@/components/layout/SectionIntro';
-import { QueryProvider } from '@/components/providers/QueryProvider';
 import { RouteModesTable } from '@/features/route-modes/view/RouteModesTable';
 import { LiveVitals } from '@/features/web-vitals/view/LiveVitals';
 import { resolveLocale } from '@/i18n/locale';
@@ -52,9 +51,8 @@ export default async function Page({ params }: LocaleProps) {
             {t('routes.title')}
           </h2>
           <p className="mt-2 max-w-3xl text-muted">{withCode(t('routes.intro'))}</p>
-          <QueryProvider>
-            <RouteModesTable />
-          </QueryProvider>
+          {/* La tabla trae su propio QueryProvider en un chunk diferido (RouteModesContent). */}
+          <RouteModesTable />
         </section>
         <DevToolsLabs />
       </div>

@@ -27,14 +27,17 @@ como en las specs 004 a 010.
 | Primera (tabla al cargar) | `/en/como-esta-hecho` | 74 · 81 · 83 | 1,7–2,0 s | 605–1185 ms | 0 | 100 |
 | Con la tabla diferida | `/como-esta-hecho` | 87 · 88 | 1,6–1,7 s | 442–478 ms | 0 | 100 |
 | Misma corrida, referencia | `/recomendador` (publicado, spec 009) | 86 · 88 | 1,4–1,5 s | 459–540 ms | 0 | 100 |
+| **Final (chunk diferido)** | `/como-esta-hecho` | **97 · 97 · 95** | 1,3–1,5 s | 195–252 ms | 0 | 100 |
+| **Final (chunk diferido)** | `/en/como-esta-hecho` | **97 · 95 · 96** | 1,3–1,4 s | 192–238 ms | 0 | 100 |
 
 - La primera medición falló por el tiempo de bloqueo: la tabla pedía y dibujaba unas 45 filas al cargar.
-  Ahora se pide y se dibuja cuando se acerca a la pantalla (`IntersectionObserver`, 600 px), y los
-  laboratorios usan `content-visibility: auto`.
-- Durante estas corridas el equipo tenía la CPU al 76 % (Premiere y otras aplicaciones abiertas). En la
-  misma corrida, el recomendador, que en esta máquina había sacado 91–94, sacó 86–88: la página nueva
-  rinde igual que una página publicada. El LCP (≤ 2,5 s) y el CLS (0) cumplen siempre; el puntaje se
-  confirma en producción (T040).
+- Segundo paso: la tabla se pide y se dibuja cuando se acerca a la pantalla (`IntersectionObserver`,
+  600 px) y los laboratorios usan `content-visibility: auto`. Con la CPU del equipo al 76 % (Premiere y
+  otras aplicaciones abiertas) dio 87–88, lo mismo que el recomendador publicado en la misma corrida.
+- Paso final: el código de la tabla (TanStack Query, Zod y la vista) va en su propio chunk con
+  `React.lazy`, que se descarga solo al acercarse. El JavaScript de la primera carga bajó de 733 KB a
+  590 KB sin comprimir, menos que la portada (605 KB) y que el recomendador (761 KB). Las seis corridas
+  cumplen todas las aserciones de la constitución (SC-001), con la CPU al 51 %.
 
 ## Prueba de humo
 
