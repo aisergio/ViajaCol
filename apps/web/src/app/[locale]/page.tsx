@@ -5,9 +5,14 @@ import { CatalogGrid } from '@/components/catalog/CatalogGrid';
 import { CatalogPhoto } from '@/components/catalog/CatalogPhoto';
 import { PageTransition } from '@/components/catalog/PageTransition';
 import { PhotoCredit } from '@/components/catalog/PhotoCredit';
+import { signInHref } from '@/features/account/model/session';
+import { NewsBadge, NewsNotice } from '@/features/personal-home/view/NewsMarks';
+import { PersonalHome } from '@/features/personal-home/view/PersonalHome';
+import { PersonalInvites } from '@/features/personal-home/view/PersonalInvites';
 import { resolveLocale } from '@/i18n/locale';
 import { buildAlternates } from '@/i18n/metadata';
 import { Link } from '@/i18n/navigation';
+import { homeFor } from '@/server/auth/return-path';
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -26,8 +31,10 @@ const HERO = { category: 'sitios', slug: 'valle-de-cocora' } as const;
 const BELOW_FOLD = '[content-visibility:auto] [contain-intrinsic-size:auto_900px]';
 
 /**
- * Portada (US5): presentación, accesos a las seis regiones, destacados por categoría y noticias.
- * La versión personalizada, con streaming, llega con la spec 010.
+ * Portada (spec 004, US5; spec 010): presentación, franja «Para ti», accesos a las seis regiones,
+ * destacados por categoría y noticias. El HTML es el mismo para todos y sigue estático en la caché de
+ * CloudFront: lo personal (próximo viaje, fiestas en sus fechas, borrador y novedades) llega después
+ * de hidratar, desde islas de cliente (research D-01 de la spec 010).
  */
 export default async function HomePage({ params }: Props) {
   const locale = resolveLocale((await params).locale);
@@ -37,6 +44,17 @@ export default async function HomePage({ params }: Props) {
   const hero = getDetail(HERO.category, HERO.slug, locale);
   const regions = getCards('regiones', locale);
   const featured = getFeatured(locale);
+  // Nombre y lugar de las 24 fiestas: el bloque personal los usa sin descargar el catálogo (D-04).
+  const festivalNames = Object.fromEntries(
+    getCards('fiestas', locale).map((card) => [card.slug, { name: card.name, place: card.place }]),
+  );
+  const newsDates = getCards('noticias', locale).flatMap((card) => (card.date ? [card.date] : []));
+  const newsBadges = Object.fromEntries(
+    featured.noticias.map((card) => [
+      card.slug,
+      card.date ? <NewsBadge key={card.slug} date={card.date} /> : null,
+    ]),
+  );
   const button =
     'inline-flex min-h-11 items-center rounded-md px-5 text-sm font-semibold transition-opacity hover:opacity-90';
 
@@ -82,6 +100,19 @@ export default async function HomePage({ params }: Props) {
         ) : null}
       </section>
 
+      <section aria-labelledby="para-ti" className="mx-auto max-w-6xl px-4 py-8">
+        <h2 id="para-ti" className="font-display text-3xl font-bold">
+          {t('personal.title')}
+        </h2>
+        <div className="mt-6">
+          <PersonalHome
+            invites={<PersonalInvites />}
+            festivalNames={festivalNames}
+            signInHref={signInHref(locale, `${homeFor(locale)}/mi-viaje`)}
+          />
+        </div>
+      </section>
+
       <section aria-labelledby="regiones" className={`${BELOW_FOLD} mx-auto max-w-6xl px-4 py-10`}>
         <h2 id="regiones" className="font-display text-3xl font-bold">
           {t('regionsTitle')}
@@ -118,9 +149,12 @@ export default async function HomePage({ params }: Props) {
 
       <section aria-labelledby="noticias" className={`${BELOW_FOLD} mx-auto max-w-6xl px-4 py-8`}>
         <div className="flex items-end justify-between gap-4">
-          <h2 id="noticias" className="font-display text-3xl font-bold">
-            {t('newsTitle')}
-          </h2>
+          <div>
+            <h2 id="noticias" className="font-display text-3xl font-bold">
+              {t('newsTitle')}
+            </h2>
+            <NewsNotice dates={newsDates} />
+          </div>
           <Link
             href="/noticias"
             className="inline-flex min-h-11 items-center text-sm font-semibold text-link underline underline-offset-4"
@@ -130,7 +164,7 @@ export default async function HomePage({ params }: Props) {
           </Link>
         </div>
         <div className="mt-6">
-          <CatalogGrid cards={featured.noticias} headingLevel="h3" />
+          <CatalogGrid cards={featured.noticias} headingLevel="h3" badges={newsBadges} />
         </div>
       </section>
     </PageTransition>

@@ -114,7 +114,21 @@ case "$climate_status" in
 esac
 echo "✓ recomendador: página y clima"
 
-# 11. Acceso directo al origen: 403 (US4).
+# 11. Portada personalizada (spec 010): el HTML sigue siendo el mismo para todos y CloudFront lo puede
+#     guardar (FR-001), con la franja «Para ti» en su estado sin sesión. La API del próximo viaje es
+#     privada: sin sesión responde 401 sin caché (FR-005).
+home_page=$(curl -fsS -D - --max-time 20 "$PUBLIC_URL") || fail "la portada no responde 200"
+home_cache=$(grep -i '^cache-control:' <<<"$home_page" | tr -d '\r' | tr '[:upper:]' '[:lower:]')
+[[ "$home_cache" == *s-maxage=* && "$home_cache" != *private* && "$home_cache" != *no-store* ]] ||
+  fail "la portada dejó de ser cacheable ($home_cache)"
+grep -q 'Tu próximo viaje' <<<"$home_page" || fail "el HTML de la portada no trae la franja «Para ti»"
+next_trip=$(curl -sS -o /dev/null -D - --max-time 20 "$PUBLIC_URL/api/mi-viaje/proximo" |
+  tr -d '\r' | tr '[:upper:]' '[:lower:]')
+grep -q '^http/[0-9.]* 401' <<<"$next_trip" || fail "/api/mi-viaje/proximo sin sesión no responde 401"
+grep -q '^cache-control: private, no-store' <<<"$next_trip" || fail "/api/mi-viaje/proximo no es privada"
+echo "✓ portada personalizada: HTML cacheable y API privada"
+
+# 12. Acceso directo al origen: 403 (US4).
 if [ -n "${CF_DOMAIN:-}" ]; then
   [[ $(status "https://$CF_DOMAIN/ViajaCol") == 403 ]] || fail "CloudFront directo no responde 403"
 fi
