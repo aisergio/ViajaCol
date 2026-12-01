@@ -87,11 +87,13 @@ contra `next start`, con las API simuladas:
   - `Set-Cookie: viajacol.con_sesion=; Path=/ViajaCol; SameSite=Lax; Max-Age=0; Secure`.
 - CloudFront la marca `x-cache: Error from cloudfront`: no guarda la respuesta.
 
-### Quickstart §4: la franja con sesión
+### Quickstart §4: la franja con sesión (T041)
 
 - Con datos simulados está cubierta por el E2E y las capturas.
-- **Pendiente:** el responsable abre la portada con su cuenta real y un viaje futuro, y revisa el
-  resumen, la cuenta regresiva y las fiestas en sus fechas.
+- **Con la cuenta real (2026-12-01):** el responsable abrió la portada con su sesión y un viaje futuro.
+  Revisó el resumen del viaje, la cuenta regresiva y la tarjeta «Fiestas en tus fechas», y confirmó que
+  la franja se ve bien.
+- Fue una revisión manual y no tiene capturas, para no subir datos de su cuenta al repositorio.
 
 ### Lighthouse móvil público (SC-002)
 

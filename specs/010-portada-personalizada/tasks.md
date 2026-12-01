@@ -46,8 +46,8 @@
   (portada en la caché de CloudFront, SC-001) y §3 (API privada) en producción, Lighthouse público y A/B
   local. Lighthouse público queda por debajo de 90 con la PC cargada; el A/B muestra que la 010 no lo
   empeora (ver la evidencia).
-- [ ] T041 Con la cuenta real del responsable: quickstart §4 (la franja con sesión, la cuenta regresiva y
-  las fiestas en las fechas de su próximo viaje)
+- [X] T041 Con la cuenta real del responsable: quickstart §4 (la franja con sesión, la cuenta regresiva y
+  las fiestas en las fechas de su próximo viaje). Revisado el 2026-12-01: se ve bien (ver la evidencia).
 
 ## Dependencies
 
