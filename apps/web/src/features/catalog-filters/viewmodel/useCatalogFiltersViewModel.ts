@@ -16,7 +16,7 @@ import {
  * entrada al historial, así que «atrás» deshace el último filtro; el texto la reemplaza para no
  * llenar el historial con cada letra. La navegación es superficial: no va al servidor.
  */
-const parsers = {
+export const CATALOG_FILTER_PARSERS = {
   region: parseAsStringLiteral(REGION_SLUGS),
   mes: parseAsInteger,
   q: parseAsString.withDefault('').withOptions({ history: 'replace' }),
@@ -34,7 +34,7 @@ export type CatalogFiltersViewModel = {
 };
 
 export function useCatalogFiltersViewModel(cards: readonly CardItem[]): CatalogFiltersViewModel {
-  const [params, setParams] = useQueryStates(parsers, { history: 'push' });
+  const [params, setParams] = useQueryStates(CATALOG_FILTER_PARSERS, { history: 'push' });
   const filters = sanitizeFilters({ region: params.region, month: params.mes, query: params.q });
   // Estado derivado: el React Compiler lo memoriza; no hace falta useMemo.
   const results = filterCards(cards, filters);

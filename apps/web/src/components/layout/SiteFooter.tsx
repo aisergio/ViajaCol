@@ -7,6 +7,7 @@ export async function SiteFooter() {
   const t = await getTranslations('footer');
   const tc = await getTranslations('account.confirm');
   const tCalendar = await getTranslations('calendar');
+  const tMap = await getTranslations('siteMap');
   const link = 'font-semibold text-link underline underline-offset-4';
 
   return (
@@ -28,6 +29,10 @@ export async function SiteFooter() {
           {/* «Cómo está hecho» (spec 011): en el menú principal no cabe (spec 009, research D-09). */}
           <IntentLink href="/como-esta-hecho" className={link}>
             {t('howBuilt')}
+          </IntentLink>
+          {/* Mapa de sitios (spec 008): el menú principal no tiene espacio (spec 009, D-09). */}
+          <IntentLink href="/mapa" className={link}>
+            {tMap('footerLink')}
           </IntentLink>
           <a
             href="https://github.com/aisergio/ViajaCol"

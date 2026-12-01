@@ -37,14 +37,25 @@ export function hasActiveFilters(filters: CatalogFilters): boolean {
   return filters.region !== null || filters.month !== null || filters.query.trim() !== '';
 }
 
-function haystack(card: CardItem): string {
+/** Lo que los filtros leen de una ficha: también lo cumplen los sitios del mapa (spec 008). */
+export type FilterableCard = Pick<
+  CardItem,
+  'name' | 'place' | 'regionName' | 'summary' | 'region'
+> & {
+  months?: number[] | null;
+};
+
+function haystack(card: FilterableCard): string {
   return normalizeText(
     [card.name, card.place ?? '', card.regionName ?? '', card.summary].join(' '),
   );
 }
 
 /** Combina los filtros con «y». Cada palabra del texto debe aparecer en la ficha. */
-export function filterCards(cards: readonly CardItem[], filters: CatalogFilters): CardItem[] {
+export function filterCards<T extends FilterableCard>(
+  cards: readonly T[],
+  filters: CatalogFilters,
+): T[] {
   const words = normalizeText(filters.query).split(/\s+/).filter(Boolean);
   return cards.filter((card) => {
     if (filters.region && card.region !== filters.region) return false;

@@ -14,13 +14,13 @@ export type Section = {
   /** Ruta sin idioma; el prefijo `/en` lo agrega la navegación de next-intl. */
   href: `/${string}`;
   status: 'active' | 'soon';
-  /** Otras rutas que pertenecen a la sección (el calendario es parte de Fiestas, spec 005). */
+  /** Otras rutas que pertenecen a la sección (el calendario es parte de Fiestas, spec 005; el mapa, de Sitios, spec 008). */
   aliases?: readonly `/${string}`[];
 };
 
 /** Secciones de la navegación principal. La portada se abre con el logo; Guías llega en la E3. */
 export const SECTIONS: readonly Section[] = [
-  { id: 'sitios', href: '/sitios', status: 'active' },
+  { id: 'sitios', href: '/sitios', status: 'active', aliases: ['/mapa'] },
   { id: 'fiestas', href: '/fiestas', status: 'active', aliases: ['/calendario'] },
   { id: 'platos', href: '/platos', status: 'active' },
   { id: 'experiencias', href: '/experiencias', status: 'active' },
