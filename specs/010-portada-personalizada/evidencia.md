@@ -58,10 +58,83 @@ contra `next start`, con las API simuladas:
   franja «Para ti»; `/api/mi-viaje/proximo` sin sesión responde 401 con `private, no-store`.
 - El acceso directo al origen pasa a ser el paso 12.
 
-## Pendiente (T040)
+## Producción (T040, 2026-11-30)
 
-- Tras publicar:
-  - quickstart §2 (portada en la caché de CloudFront) y §3 (API privada);
-  - quickstart §4 (la franja con y sin sesión);
-  - Lighthouse público de `/` y `/en` (SC-002).
-- La vista con sesión necesita una cuenta real: la prueba el responsable con la suya.
+### Despliegue
+
+- PR #27 fusionado con squash como `4186432`.
+- Despliegue #44 (run 46507037859), aprobado por el responsable: publicó la versión 15 de la función
+  (antes: 14, `92b1f3a`).
+- La prueba de humo pasó los 12 pasos, incluido el nuevo: «✓ portada personalizada: HTML cacheable y
+  API privada».
+
+### Quickstart §2: la portada sigue en la caché (SC-001)
+
+| Página | 1.ª petición | 2.ª petición | `Cache-Control` | HTML comprimido |
+|---|---|---|---|---|
+| `/` | `x-cache: Miss from cloudfront` | `Hit from cloudfront`, `Age: 1` | `s-maxage=31536000` | 49,5 KB (antes 47,3 KB) |
+| `/en` | `Miss from cloudfront` | `Hit from cloudfront`, `Age: 1` | `s-maxage=31536000` | 49,0 KB |
+
+- El HTML trae la franja en su estado sin sesión («Para ti» / «For you», «Tu próximo viaje» / «Your
+  next trip») y ningún dato personal.
+- `x-nextjs-cache: HIT`: Lambda la sirve prerenderizada cuando CloudFront no la tiene.
+
+### Quickstart §3: la API es privada (FR-005)
+
+- `GET /api/mi-viaje/proximo` sin sesión, con o sin la cookie indicadora, responde:
+  - `401 {"error":"sin-sesion"}`;
+  - `Cache-Control: private, no-store`;
+  - `Set-Cookie: viajacol.con_sesion=; Path=/ViajaCol; SameSite=Lax; Max-Age=0; Secure`.
+- CloudFront la marca `x-cache: Error from cloudfront`: no guarda la respuesta.
+
+### Quickstart §4: la franja con sesión
+
+- Con datos simulados está cubierta por el E2E y las capturas.
+- **Pendiente:** el responsable abre la portada con su cuenta real y un viaje futuro, y revisa el
+  resumen, la cuenta regresiva y las fiestas en sus fechas.
+
+### Lighthouse móvil público (SC-002)
+
+Lighthouse 13.6 con limitación aplicada (`devtools`), desde esta PC. Durante las mediciones la PC estaba
+al 49–51 % de CPU por las otras sesiones de trabajo, con más de 150 procesos de Node y Chrome.
+
+| Medición | Página | Corridas | Mediana | LCP | TBT | CLS |
+|---|---|---|---|---|---|---|
+| 1.ª tanda | `/` | 81 · 74 · 84 | 81 | 2,97–3,41 s | 325–465 ms | 0 |
+| 1.ª tanda | `/en` | 87 · 89 · 87 | 87 | 2,83–3,18 s | 212–245 ms | 0 |
+| Pareada (alternando) | `/` | 85 · 80 · 79 | 80 | 2,67–3,23 s | 420–437 ms | 0 |
+| Pareada (alternando) | `/en` | 84 · 84 · 86 | 84 | 3,09–3,27 s | 251–317 ms | 0 |
+| Pareada (control) | `/sitios/valle-de-cocora` | 92 · 91 (una corrida falló) | 91 | 2,30–2,34 s | 226–231 ms | 0 |
+
+- Accesibilidad 100, prácticas recomendadas 92 (la CSP bloquea la baliza de Cloudflare, spec 004) y
+  SEO 92 en todas las corridas de la portada.
+- **El presupuesto no se cumple hoy en producción:** mediana de 80 a 87 y LCP de unos 3 s.
+- **La página de control también bajó:** la ficha de Cocora, que esta spec no toca, dio 91 (y 68 con un
+  arranque en frío de Lambda), frente a su mediana de 96 en la versión 10.
+- **Por qué el LCP de la portada es de unos 3 s:** el desglose del LCP muestra unos 1,3 s hasta el
+  primer byte (conexión limitada y Lambda en Ohio) y 1,6 s de descarga de la foto principal. Esa foto es
+  la variante de 480 px, de unos 25 KB, y baja al mismo tiempo que unos 250 KB de JavaScript por la red
+  limitada. En la ficha, el LCP es la imagen difuminada y no espera la foto.
+
+### A/B local: la 010 no empeora la portada
+
+Para separar el efecto de la spec del de la carga de la PC, se compiló la portada de `92b1f3a` («antes»,
+sin la franja) y la actual («después»). Se midieron una tras otra con `next start` en el puerto 3110,
+5 corridas cada una, a las 22:30.
+
+| Variante | `/` corridas | Mediana | LCP | `/en` corridas | Mediana | LCP |
+|---|---|---|---|---|---|---|
+| Antes | 88 · 91 · 82 · 95 · 85 | 88 | 1,89–2,04 s | 58 · 93 · 84 · 89 · 90 | 89 | 1,96–4,43 s |
+| Después | 87 · 87 · 87 · 89 · 88 | 87 | 1,85–1,92 s | 81 · 90 · 91 · 90 · 86 | 90 | 1,84–2,02 s |
+
+- Las medianas se mueven un punto en cada sentido y el LCP es el mismo: la diferencia está dentro del
+  ruido.
+- Con la PC así de cargada, la portada mide entre 87 y 90 en local con o sin la spec. A las 15:15, con
+  menos carga, la misma compilación dio 94 y 91.
+- La distancia frente a la mediana de 92 de la versión 8 no la explica esta spec. Las causas que se ven
+  en los reportes son anteriores a ella:
+  - el JavaScript de la portada (unos 250 KB) compite con la foto por la red;
+  - la precarga de «Explorar sitios» y «Ver fiestas por mes» baja TanStack Query (13 KB);
+  - el TBT del encabezado.
+
+  Queda como pendiente aparte.
