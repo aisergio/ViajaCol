@@ -25,6 +25,6 @@ curl.exe -sS -o NUL -w "%{http_code}\n" -X POST --data-binary "{}" https://aiser
 3. Ver TTFB y FCP en el panel; hacer clic para ver LCP; cambiar de pestaña y volver para ver INP y CLS.
 4. Visitar dos o tres páginas más y cambiar de pestaña: el envío sale a `/api/rum` (DevTools → Network,
    filtro `rum`, tipo `beacon` o `ping`).
-5. En CloudWatch, tablero `ViajaCol-RUM`: en menos de cinco minutos aparecen las muestras y el p75
+5. En CloudWatch, tablero `viajacol-rum`: en menos de cinco minutos aparecen las muestras y el p75
    (SC-004). En Logs Insights del grupo de la función, `filter event = "rum"` muestra las líneas.
 6. Lighthouse móvil de `/como-esta-hecho` y `/en/como-esta-hecho` (SC-001).

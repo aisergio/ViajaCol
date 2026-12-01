@@ -46,7 +46,31 @@ como en las specs 004 a 010.
   prueba es válido, así que no deja métricas falsas en CloudWatch.
 - El acceso directo al origen pasa al paso 13.
 
+## Despliegue #49 y el paquete de Lambda (2026-12-01)
+
+- Terraform aplicado antes de aprobar: el tablero `viajacol-rum` (5 gráficas) y la consulta
+  `viajacol/rum-por-ruta`. El plan solo traía además el `observability` del Worker, que aparece en cada
+  plan sin efecto. Sin cambios de IAM.
+- El despliegue #49 falló en «Publicar»: `UpdateFunctionCode` respondió *Unzipped size must be smaller
+  than 262144000 bytes* (250 MiB). Producción no cambió: el paso 1 solo agrega estáticos y el alias `live`
+  no se movió.
+- Causa y arreglo (research D-10, ADR 0014, T019 y T020):
+
+| Medida | Antes | Después |
+|---|---|---|
+| Mensajes que el layout manda a cada página | 31,4 KB | 8,0 KB |
+| HTML pre-renderizados con `howBuilt` | 328 de 330 | 10 de 332 |
+| Fotos en `public/public` dentro del paquete | 28 MiB | 0 |
+| Paquete descomprimido (build local) | ~253 MiB | 188 MiB |
+
+- Pruebas: Vitest 630 en 84 archivos (6 nuevas en `clientMessages.test.ts`, con la guardia); TypeScript,
+  ESLint y Prettier sin errores; el build no registra `MISSING_MESSAGE` y las páginas envueltas siguen
+  pre-renderizadas como estáticas.
+- Playwright + axe, batería completa en el puerto 3120: 128 de 134 en verde. Las otras 6 no vienen del
+  arreglo: dos de la cuenta esperan el puerto 3100 del CI; tres del mapa fallan solo con 4 workers en
+  paralelo (WebGL por SwiftShader) y pasan solas; la cuarta («de la lista al mapa…») corre axe justo
+  después de navegar, cuando Next deja el título vacío unos 300 ms mientras llega la metadata.
+
 ## Pendiente (T040)
 
-- Aplicar `infra/live/rum.tf` (tablero y consulta guardada) antes de aprobar el despliegue.
 - Tras publicar: quickstart §2 y §3, métricas reales en CloudWatch (SC-004) y Lighthouse público (SC-001).

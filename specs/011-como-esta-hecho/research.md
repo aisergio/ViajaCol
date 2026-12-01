@@ -104,3 +104,15 @@
 - **Decision:** `aws_cloudwatch_dashboard` con el p75 de las cinco métricas, el número de muestras y un
   widget de Logs Insights con el p75 por ruta.
 - **Rationale:** los tres primeros tableros son gratis y el tablero sirve para el video y la evidencia.
+
+## D-10. Mensajes del cliente por página y tope del paquete
+
+- **Decision:** el layout del idioma manda al cliente solo los mensajes que usan todas las páginas
+  (`layoutClientMessages`); las páginas con mensajes propios (`howBuilt`, recomendador, portada, cuenta y
+  Mi viaje) llevan un proveedor que hereda el catálogo completo. `build-web.sh` copia el contenido de
+  `public` sin anidarlo y falla si el paquete pasa de 250 MiB descomprimido (ADR 0014).
+- **Rationale:** el despliegue #49 falló porque Lambda rechazó más de 250 MiB. El catálogo completo
+  (31 KB) iba en el HTML y en tres archivos `.rsc` de cada una de las 527 rutas pre-renderizadas, y
+  `howBuilt` (9,8 KB) lo pasó del borde; además, 28 MiB de fotos viajaban en `public/public`.
+- **Alternatives considered:** imagen de contenedor (cambio de plataforma); ISR a pedido para las fichas
+  (primer visitante lento y otros modos en la spec 004); quitar solo `howBuilt` (sin margen para la 008).

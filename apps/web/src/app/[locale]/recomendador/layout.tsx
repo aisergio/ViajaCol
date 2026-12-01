@@ -1,0 +1,2 @@
+// El recomendador usa `recommender`, que el layout del idioma no manda al cliente (i18n/clientMessages).
+export { default } from '@/i18n/FullMessagesLayout';
