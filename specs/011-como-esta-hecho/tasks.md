@@ -49,10 +49,11 @@
   `FullMessagesLayout` en `como-esta-hecho`, `recomendador`, `cuenta` y `mi-viaje`, y proveedor propio en
   la portada (research D-10, ADR 0014)
 - [X] T020 `build-web.sh`: copia el contenido de `public` (sin anidar ni fotos) y falla si el paquete pasa
-  de 250 MiB descomprimido
+  de 250 MiB descomprimido (llegó con el PR #33)
 
 ## Dependencies
 
 - T001 → T002 → T003. T004 → T005 → T006 → T007. T008 → T009 → T010 → T011 → T012.
 - T013 y T014 después de T012. T015 se aplica antes de aprobar el despliegue.
-- T019 y T020 antes de volver a publicar; luego T040.
+- T020 antes de volver a publicar; T019 baja el paquete en el despliegue siguiente; T040 al final, con los
+  dos publicados.

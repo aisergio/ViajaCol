@@ -23,10 +23,10 @@
   heredan el catálogo completo. Fijan el idioma antes, así que las páginas estáticas siguen siéndolo.
 - **Guardia en las pruebas:** `clientMessages.test.ts` falla si un componente fuera de esas páginas usa
   una ruta de `PAGE_ONLY_MESSAGES`.
-- **`public` en su sitio y sin fotos:** `build-web.sh` copia el contenido de `public`, no la carpeta, y
-  quita `media`.
-- **Tope antes de publicar:** `build-web.sh` suma el tamaño descomprimido; falla por encima de 250 MiB y
-  avisa por encima del 90 %. El CI lo corre en cada PR («Paquete de Lambda (standalone)»).
+- **`public` en su sitio y sin fotos (PR #33):** `build-web.sh` copia el contenido de `public`, no la
+  carpeta, y quita `media`.
+- **Tope antes de publicar (PR #33):** `build-web.sh` suma el tamaño descomprimido; falla por encima de
+  250 MiB y avisa por encima del 90 %. El CI lo corre en cada PR («Paquete de Lambda (standalone)»).
 
 ## Alternativas descartadas
 
@@ -35,10 +35,13 @@
 - **Pre-renderizar menos fichas (ISR a pedido):** el primer visitante de cada ficha esperaría el render y
   cambiarían los modos de la spec 004.
 - **Quitar solo `howBuilt`:** devolvía el paquete al borde del límite, sin espacio para la spec 008.
+- **Solo el arreglo de `public`:** cabe, pero en 231 MiB (despliegue #59), por encima del aviso del 90 %
+  y con 19 MiB para lo que falte.
 
 ## Consecuencias
 
-- El paquete local baja a 188 MiB descomprimido; el CI publica su tamaño en cada PR.
+- En el CI el paquete baja de 231 MiB (solo con el arreglo de `public`) a 203 MiB descomprimido; en local,
+  188 MiB. El CI publica su tamaño en cada PR.
 - Un componente de cliente nuevo que use un espacio de `PAGE_ONLY_MESSAGES` en otra página necesita que
   esa página lleve `FullMessagesLayout`; la prueba lo recuerda.
 - `/ViajaCol/geo/sitios.geojson` (mapa 3D de la spec 008) queda en la ruta que sirve la función.

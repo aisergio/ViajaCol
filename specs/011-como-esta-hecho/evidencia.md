@@ -54,7 +54,8 @@ como en las specs 004 a 010.
 - El despliegue #49 falló en «Publicar»: `UpdateFunctionCode` respondió *Unzipped size must be smaller
   than 262144000 bytes* (250 MiB). Producción no cambió: el paso 1 solo agrega estáticos y el alias `live`
   no se movió.
-- Causa y arreglo (research D-10, ADR 0014, T019 y T020):
+- Causa y arreglo (research D-10, ADR 0014, T019 y T020). El arreglo de `build-web.sh` (T020) llegó con
+  el PR #33:
 
 | Medida | Antes | Después |
 |---|---|---|
@@ -62,6 +63,7 @@ como en las specs 004 a 010.
 | HTML pre-renderizados con `howBuilt` | 328 de 330 | 10 de 332 |
 | Fotos en `public/public` dentro del paquete | 28 MiB | 0 |
 | Paquete descomprimido (build local) | ~253 MiB | 188 MiB |
+| Paquete descomprimido en el CI | más de 250 MiB (#49) | 231 MiB solo con `public` (#59); 203 MiB con los dos |
 
 - Pruebas: Vitest 630 en 84 archivos (6 nuevas en `clientMessages.test.ts`, con la guardia); TypeScript,
   ESLint y Prettier sin errores; el build no registra `MISSING_MESSAGE` y las páginas envueltas siguen

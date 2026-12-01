@@ -28,9 +28,9 @@ if [ -f "$APP/.next/diagnostics/route-bundle-stats.json" ]; then
   mkdir -p "$OUT/lambda/apps/web/.next/diagnostics"
   cp "$APP/.next/diagnostics/route-bundle-stats.json" "$OUT/lambda/apps/web/.next/diagnostics/"
 fi
-# El contenido de public va en su sitio. La salida standalone ya trae apps/web/public (las fotos que
-# lee og-image), así que copiar la carpeta entera la anidaba en public/public: las fotos viajaban igual
-# y geo/ quedaba donde el servidor no la encuentra (spec 011).
+# La salida standalone ya trae apps/web/public (el build traza las fotos que lee): se copia el
+# contenido y no la carpeta, que quedaba anidada en public/public con todas las fotos y dejaba
+# public/geo fuera de su sitio (el GeoJSON de la spec 008 respondería 404).
 if [ -d "$APP/public" ]; then
   mkdir -p "$OUT/lambda/apps/web/public"
   cp -a "$APP/public/." "$OUT/lambda/apps/web/public/"
@@ -40,15 +40,20 @@ rm -rf "$OUT/lambda/apps/web/public/media"
 rm -rf "$OUT/lambda/apps/web/.next/cache"
 ln -s /tmp/next-cache "$OUT/lambda/apps/web/.next/cache"
 install -m 0755 "$ROOT/scripts/deploy/lambda/run.sh" "$OUT/lambda/run.sh"
-# Lambda rechaza el código de más de 250 MiB descomprimido (262 144 000 bytes): mejor fallar aquí, en
-# el PR, que al publicar (spec 011).
-LAMBDA_BYTES=$(find "$OUT/lambda" -type f -printf '%s\n' | awk '{ total += $1 } END { print total + 0 }')
+
+# Lambda rechaza un paquete de 250 MiB o más descomprimido (UpdateFunctionCode, despliegue #49): se
+# mide aquí para que falle el paquete del PR y no la publicación. Casi todo son las páginas
+# prerenderizadas (.next/server/app).
+UNZIPPED_BYTES=$(find "$OUT/lambda" -type f -printf '%s\n' | awk '{ s += $1 } END { print s + 0 }')
 LAMBDA_LIMIT=262144000
-if [ "$LAMBDA_BYTES" -ge "$LAMBDA_LIMIT" ]; then
-  echo "::error::El paquete de Lambda pesa $((LAMBDA_BYTES / 1024 / 1024)) MiB descomprimido y Lambda acepta hasta 250 MiB"
+echo "Descomprimido: $((UNZIPPED_BYTES / 1024 / 1024)) MiB (límite de Lambda: 250 MiB)"
+du -sb "$OUT/lambda/apps/web/.next/server/app" "$OUT/lambda/node_modules" "$OUT/lambda/apps/web/public" |
+  awk -v root="$OUT/lambda/" '{ p = $2; if (index(p, root) == 1) p = substr(p, length(root) + 1); printf "  %6.1f MiB  %s\n", $1 / 1048576, p }'
+if ((UNZIPPED_BYTES >= LAMBDA_LIMIT)); then
+  echo "::error::El paquete de Lambda pesa $((UNZIPPED_BYTES / 1024 / 1024)) MiB descomprimido y el límite es 250 MiB"
   exit 1
-elif [ "$LAMBDA_BYTES" -ge $((LAMBDA_LIMIT * 9 / 10)) ]; then
-  echo "::warning::El paquete de Lambda ya usa más del 90 % de los 250 MiB que acepta descomprimido"
+elif ((UNZIPPED_BYTES >= LAMBDA_LIMIT * 9 / 10)); then
+  echo "::warning::El paquete de Lambda ya pesa $((UNZIPPED_BYTES / 1024 / 1024)) MiB de 250 MiB descomprimido"
 fi
 (cd "$OUT/lambda" && zip -qry -X "$OUT/web-lambda.zip" .)
 rm -rf "$OUT/lambda"
@@ -61,7 +66,7 @@ echo "$APP_VERSION" > "$OUT/VERSION"
 
 ZIP_BYTES=$(stat -c %s "$OUT/web-lambda.zip")
 STATIC_FILES=$(find "$OUT/static" -type f | wc -l)
-echo "Paquete: $((ZIP_BYTES / 1024 / 1024)) MiB (descomprimido: $((LAMBDA_BYTES / 1024 / 1024)) MiB) · estáticos: $STATIC_FILES archivos · commit $APP_VERSION"
+echo "Paquete: $((ZIP_BYTES / 1024 / 1024)) MiB ($((UNZIPPED_BYTES / 1024 / 1024)) MiB descomprimido) · estáticos: $STATIC_FILES archivos · commit $APP_VERSION"
 if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
   {
     echo "### Paquete de Lambda"
@@ -69,8 +74,8 @@ if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
     echo "| Dato | Valor |"
     echo "|---|---|"
     echo "| Commit | \`$APP_VERSION\` |"
-    echo "| Zip | $((ZIP_BYTES / 1024)) KiB (límite de Lambda: 50 MiB directo; se sube por S3) |"
-    echo "| Descomprimido | $((LAMBDA_BYTES / 1024 / 1024)) MiB (límite de Lambda: 250 MiB) |"
+    echo "| Zip | $((ZIP_BYTES / 1024)) KiB |"
+    echo "| Descomprimido | $((UNZIPPED_BYTES / 1024 / 1024)) MiB (límite de Lambda: 250 MiB) |"
     echo "| Estáticos | $STATIC_FILES archivos |"
   } >> "$GITHUB_STEP_SUMMARY"
 fi
