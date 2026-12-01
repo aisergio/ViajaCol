@@ -42,7 +42,12 @@
   y axe en los tres estados (SC-004)
 - [X] T013 Prueba de humo: la portada sigue cacheable y `/api/mi-viaje/proximo` responde 401 privada
 - [X] T014 Lighthouse local de `/` y `/en` (SC-002), ADR 0012, evidencia y quickstart
-- [ ] T040 Tras publicar: quickstart §2 a §4 en producción y Lighthouse público (SC-001, SC-002)
+- [X] T040 Tras publicar (despliegue #44, versión 15): prueba de humo con el paso nuevo, quickstart §2
+  (portada en la caché de CloudFront, SC-001) y §3 (API privada) en producción, Lighthouse público y A/B
+  local. Lighthouse público queda por debajo de 90 con la PC cargada; el A/B muestra que la 010 no lo
+  empeora (ver la evidencia).
+- [ ] T041 Con la cuenta real del responsable: quickstart §4 (la franja con sesión, la cuenta regresiva y
+  las fiestas en las fechas de su próximo viaje)
 
 ## Dependencies
 
