@@ -23,6 +23,11 @@ npm run build --workspace @viajacol/web
 # 1) Servidor
 cp -a "$APP/.next/standalone/." "$OUT/lambda/"
 test -f "$OUT/lambda/apps/web/server.js" || { echo "::error::No se encontró apps/web/server.js en la salida standalone"; exit 1; }
+# JavaScript por ruta para «Cómo está hecho» (spec 011, research D-03): la salida standalone no lo trae.
+if [ -f "$APP/.next/diagnostics/route-bundle-stats.json" ]; then
+  mkdir -p "$OUT/lambda/apps/web/.next/diagnostics"
+  cp "$APP/.next/diagnostics/route-bundle-stats.json" "$OUT/lambda/apps/web/.next/diagnostics/"
+fi
 if [ -d "$APP/public" ]; then cp -a "$APP/public" "$OUT/lambda/apps/web/public"; fi
 # Las fotos del catálogo se sirven desde S3 (spec 004, D-02): no viajan en el paquete de Lambda.
 rm -rf "$OUT/lambda/apps/web/public/media"

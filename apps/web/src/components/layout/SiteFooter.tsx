@@ -26,6 +26,10 @@ export async function SiteFooter() {
           <IntentLink href="/calendario" className={link}>
             {tCalendar('title')}
           </IntentLink>
+          {/* «Cómo está hecho» (spec 011): en el menú principal no cabe (spec 009, research D-09). */}
+          <IntentLink href="/como-esta-hecho" className={link}>
+            {t('howBuilt')}
+          </IntentLink>
           {/* Mapa de sitios (spec 008): el menú principal no tiene espacio (spec 009, D-09). */}
           <IntentLink href="/mapa" className={link}>
             {tMap('footerLink')}
