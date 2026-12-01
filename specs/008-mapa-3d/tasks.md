@@ -39,7 +39,7 @@
 - [X] T010 E2E `e2e/mapa.spec.ts`: 2D sin three, selección, filtros con Sitios, 3D con SwiftShader, axe
   en 2D y 3D, inglés
 - [X] T011 Prueba de humo: la página y el GeoJSON
-- [ ] T012 Lighthouse local de `/sitios` y `/mapa` en los dos idiomas, peso del fragmento 3D, ADR y
+- [X] T012 Lighthouse local de `/sitios` y `/mapa` en los dos idiomas, peso del fragmento 3D, ADR y
   evidencia
 - [ ] T040 Tras publicar: quickstart §2 y §3 y SC-001 a SC-005 en producción
 

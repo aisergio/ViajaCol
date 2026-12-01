@@ -191,7 +191,7 @@ export default function SiteMap3D({
         <Canvas
           frameloop="demand"
           dpr={[1, 1.5]}
-          camera={{ position: [0, 1050, 1200], fov: 40, near: 10, far: 8000 }}
+          camera={{ position: [0, 1180, 1400], fov: 40, near: 10, far: 8000 }}
           gl={{ antialias: true, powerPreference: 'low-power' }}
           onCreated={({ gl }) => {
             gl.domElement.addEventListener('webglcontextlost', () => onError(), { once: true });
