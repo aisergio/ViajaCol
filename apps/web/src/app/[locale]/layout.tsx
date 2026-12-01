@@ -8,6 +8,7 @@ import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SkipLink } from '@/components/layout/SkipLink';
 import { TricolorStrip } from '@/components/layout/TricolorStrip';
 import { ThemeScript } from '@/features/theme/view/ThemeScript';
+import { WebVitalsReporter } from '@/features/web-vitals/view/WebVitalsReporter';
 import { htmlLang, resolveLocale } from '@/i18n/locale';
 import { routing } from '@/i18n/routing';
 import '@/styles/globals.css';
@@ -79,6 +80,8 @@ export default async function LocaleLayout({ children, modal, params }: Props) {
           </main>
           <SiteFooter />
           {modal}
+          {/* Web Vitals de cada página: panel de «Cómo está hecho» y RUM (spec 011). */}
+          <WebVitalsReporter />
         </NextIntlClientProvider>
       </body>
     </html>

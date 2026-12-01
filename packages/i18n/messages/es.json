@@ -209,7 +209,206 @@
     "repo": "Repositorio en GitHub",
     "credits": "Las fotos conservan sus licencias originales.",
     "creditsLink": "Créditos de las fotos",
+    "howBuilt": "Cómo está hecho",
     "guides": "Guías: próximamente"
+  },
+  "howBuilt": {
+    "title": "Cómo está hecho",
+    "intro": "La arquitectura de Viaja Colombia con evidencia en vivo: por dónde pasa cada petición, cómo se genera cada página, cómo se mide tu visita y cómo comprobarlo con Chrome DevTools.",
+    "noScript": "La tabla de rutas y las métricas de tu visita necesitan JavaScript; el diagrama y los laboratorios funcionan sin él.",
+    "architecture": {
+      "title": "Por dónde pasa una petición",
+      "intro": "Despliega cada capa para ver qué hace y qué mirar en DevTools para comprobarlo.",
+      "what": "Qué hace",
+      "devtools": "En DevTools"
+    },
+    "layers": {
+      "browser": {
+        "name": "Navegador",
+        "tech": "React 19 · Next.js 16 · Zustand, nuqs y TanStack Query",
+        "what": "Recibe HTML ya dibujado en el servidor y solo hidrata las islas con interacción. Al navegar dentro del sitio pide el payload RSC, no HTML. Aquí viven el estado de la interfaz y la medición de Web Vitals.",
+        "devtools": "Compara Ver código fuente (HTML del servidor) con Elements (DOM hidratado). En Network, las navegaciones llevan la cabecera `rsc: 1`; React DevTools muestra los componentes de cliente."
+      },
+      "worker": {
+        "name": "Worker de Cloudflare",
+        "tech": "aisergio.dev/ViajaCol* · 150 peticiones cada 10 s por IP",
+        "what": "Atiende la ruta pública del dominio y reenvía a CloudFront con un secreto de origen y `X-Forwarded-Host`. En los POST calcula el hash del cuerpo que exige la firma hacia Lambda y limita el cuerpo a 1 MB.",
+        "devtools": "Cabeceras `server: cloudflare` y `cf-ray` (el centro de datos que respondió); en las fotos, `cf-cache-status`."
+      },
+      "cloudfront": {
+        "name": "CloudFront",
+        "tech": "Caché por ruta · CloudFront Function con KeyValueStore · OAC",
+        "what": "Rechaza lo que no trae el secreto del Worker, guarda en caché según el `Cache-Control` de Next.js, firma con OAC (SigV4) las peticiones a Lambda y a S3 y agrega las cabeceras de seguridad.",
+        "devtools": "`x-cache` (Hit o Miss from cloudfront), `age`, `x-amz-cf-pop` y `server-timing` con los tiempos del CDN; también `content-security-policy` y `strict-transport-security`."
+      },
+      "s3": {
+        "name": "S3",
+        "tech": "Estáticos: CloudFront responde sin pasar por Lambda",
+        "what": "Sirve los archivos con hash en el nombre (JavaScript, CSS y fuentes) y las fotos WebP del catálogo, con caché inmutable de un año. Lambda nunca procesa imágenes.",
+        "devtools": "`cache-control: public, max-age=31536000, immutable`; en Network, filtra por JS o Img y mira el tamaño transferido."
+      },
+      "lambda": {
+        "name": "Lambda con Next.js",
+        "tech": "Node 24 arm64 · servidor standalone · Lambda Web Adapter con streaming",
+        "what": "Dibuja los componentes del servidor, atiende los Route Handlers (`/api/...`) y las Server Actions con Zod y sesión, y transmite el HTML por partes. El alias `live` apunta a la versión publicada.",
+        "devtools": "La cabecera `cache-control` del documento dice si la página es estática, ISR o dinámica; `/api/health` muestra el commit publicado y `/api/rutas`, el modo de cada ruta."
+      },
+      "data": {
+        "name": "Datos y servicios",
+        "tech": "DynamoDB · Cognito + Better Auth · Open-Meteo",
+        "what": "DynamoDB guarda usuarios, viajes y ediciones de fiestas, una tabla por dominio. Cognito autentica y Better Auth deja una cookie httpOnly. Open-Meteo da el clima del recomendador.",
+        "devtools": "Application → Cookies: la sesión es `HttpOnly`, `Secure` y con `Path=/ViajaCol`. Las llamadas a DynamoDB y Cognito no se ven en el navegador: las hace el servidor."
+      },
+      "cloudwatch": {
+        "name": "CloudWatch",
+        "tech": "Registros · métricas RUM con EMF · alarmas · tablero",
+        "what": "Recibe los registros de la función. Cada envío a `/api/rum` deja una línea con formato EMF, de la que CloudWatch extrae LCP, INP, CLS, FCP y TTFB en el namespace `ViajaCol/RUM`; un tablero muestra el p75.",
+        "devtools": "En Network, filtra por `rum`: el envío sale al ocultar la pestaña (tipo `ping`) y responde 204."
+      }
+    },
+    "vitals": {
+      "title": "Las métricas de tu visita",
+      "intro": "Se miden en tu navegador con web-vitals, la librería que trae Next.js, y se actualizan mientras navegas por el sitio.",
+      "waiting": "Aún no hay mediciones: aparecen cuando la página termina de cargar.",
+      "measuredOn": "Medidas en {path} ({type}).",
+      "navTypes": {
+        "navigate": "carga completa",
+        "reload": "recarga",
+        "backForward": "atrás o adelante",
+        "bfcache": "caché de atrás y adelante",
+        "prerender": "prerenderizada",
+        "restore": "restaurada",
+        "soft": "navegación suave",
+        "other": "navegación"
+      },
+      "pending": "Pendiente",
+      "threshold": "Buena hasta {value}",
+      "names": {
+        "LCP": "Pintado del contenido más grande",
+        "INP": "De la interacción al siguiente pintado",
+        "CLS": "Cambio acumulado del diseño",
+        "FCP": "Primer pintado con contenido",
+        "TTFB": "Tiempo hasta el primer byte"
+      },
+      "hints": {
+        "LCP": "Se fija con tu primer clic o tecla.",
+        "INP": "Se reporta al ocultar la pestaña: cambia de pestaña y vuelve.",
+        "CLS": "Se reporta al ocultar la pestaña.",
+        "FCP": "Llega con el primer pintado.",
+        "TTFB": "Llega con la respuesta del servidor."
+      },
+      "ratings": {
+        "good": "Buena",
+        "needs-improvement": "Mejorable",
+        "poor": "Mala"
+      },
+      "previous": "Páginas anteriores en esta pestaña ({count})",
+      "rum": "Al ocultar la pestaña, estas métricas salen en un solo envío a `/api/rum`, sin cookies, IP ni identificadores, y CloudWatch calcula el p75 de todas las visitas. Si tu navegador pide no ser rastreado (Do Not Track o GPC), se quedan aquí."
+    },
+    "routes": {
+      "title": "Cómo se genera cada ruta",
+      "intro": "La tabla sale de los manifiestos del build que atiende esta página (`/api/rutas`), no de una lista escrita a mano: si una spec agrega una ruta, aparece aquí al publicarse.",
+      "deferred": "La tabla se carga cuando te acercas a ella.",
+      "loading": "Leyendo las rutas del build…",
+      "error": "Las rutas del build no están disponibles ahora. El resto de la página funciona.",
+      "version": "Build {version}",
+      "summary": "{static} estáticas · {isr} con ISR · {dynamic} dinámicas",
+      "kinds": {
+        "page": "Páginas",
+        "intercepted": "Rutas interceptadas (ventanas)",
+        "handler": "Route Handlers y archivos"
+      },
+      "columns": {
+        "route": "Ruta",
+        "mode": "Modo",
+        "prerendered": "Generadas en el build",
+        "js": "JS inicial (sin comprimir)"
+      },
+      "modeNames": {
+        "static": "Estática",
+        "isr": "ISR",
+        "dynamic": "Dinámica"
+      },
+      "modes": {
+        "static": "Estática",
+        "isr": "ISR cada {seconds} s",
+        "dynamic": "Dinámica"
+      },
+      "legend": {
+        "static": "HTML generado en el build y servido desde la caché.",
+        "isr": "Generada en el build y regenerada cuando vence su tiempo (`s-maxage`).",
+        "dynamic": "Se dibuja en cada petición: depende de la sesión, de cookies o de datos del momento."
+      }
+    },
+    "labs": {
+      "title": "Laboratorios con Chrome DevTools",
+      "intro": "Seis recorridos cortos para comprobar la arquitectura en el sitio publicado. Abre DevTools con F12.",
+      "goal": "Objetivo",
+      "steps": "Pasos",
+      "observe": "Qué observar",
+      "items": {
+        "ssr": {
+          "title": "HTML del servidor frente al DOM hidratado",
+          "goal": "Ver qué llega dibujado desde el servidor y qué agrega JavaScript.",
+          "steps": [
+            "Abre esta página y pulsa Ctrl+U: el diagrama y los laboratorios ya vienen en el HTML.",
+            "En Elements, busca la tabla de rutas: aparece después de cargar porque es una isla de cliente.",
+            "En Settings → Debugger, marca Disable JavaScript y recarga: el diagrama sigue funcionando; la tabla y el panel no."
+          ],
+          "observe": "Server-first: solo el panel de métricas y la tabla necesitan JavaScript."
+        },
+        "modes": {
+          "title": "Modos de renderizado",
+          "goal": "Comprobar cómo se genera cada página.",
+          "steps": [
+            "En la tabla de esta página, elige una ruta estática, una con ISR y una dinámica.",
+            "En Network, abre `/sitios` y mira `cache-control` del documento: `s-maxage=31536000`, porque es estática.",
+            "Abre `/calendario` (ISR, `s-maxage=3600`) y `/mi-viaje` (dinámica, `private, no-cache, no-store`)."
+          ],
+          "observe": "La cabecera `cache-control` delata el modo, y la tabla sale del build publicado."
+        },
+        "cache": {
+          "title": "Caché por capas",
+          "goal": "Ver qué capa respondió cada petición.",
+          "steps": [
+            "En Network, haz clic derecho en los títulos de las columnas → Response Headers y agrega `x-cache` y `cf-cache-status`.",
+            "Recarga dos veces: las fotos salen `HIT` de Cloudflare y los documentos `Hit from cloudfront`.",
+            "Abre `/api/rutas` dos veces: la segunda sale de CloudFront sin llegar a Lambda."
+          ],
+          "observe": "`age` cuenta los segundos en caché y `server-timing` muestra el tiempo del CDN."
+        },
+        "rsc": {
+          "title": "Payload RSC y navegación suave",
+          "goal": "Ver qué pide el navegador al navegar dentro del sitio.",
+          "steps": [
+            "Con Network abierto, pasa el puntero por un enlace del pie: sale una precarga con la cabecera `next-router-prefetch`.",
+            "Haz clic: la petición lleva `rsc: 1` y responde `text/x-component`, no HTML.",
+            "Abre la respuesta: son las instrucciones para reconstruir solo la parte que cambia."
+          ],
+          "observe": "La página no se recarga: el layout y el estado (tema, borrador de «Mi viaje») se conservan."
+        },
+        "vitals": {
+          "title": "Core Web Vitals",
+          "goal": "Medir LCP, INP y CLS y relacionarlos con el RUM.",
+          "steps": [
+            "Abre Performance: las métricas en vivo (LCP, CLS e INP) coinciden con el panel de esta página.",
+            "Graba una recarga con limitación (Slow 4G, CPU 4×) y abre Insights → LCP breakdown.",
+            "Haz clic en una capa del diagrama y mira el desglose del INP: retraso de entrada, procesamiento y presentación."
+          ],
+          "observe": "Al ocultar la pestaña sale el envío a `/api/rum` (filtra Network por `rum`)."
+        },
+        "state": {
+          "title": "Estado del MVVM",
+          "goal": "Encontrar dónde vive cada estado.",
+          "steps": [
+            "Con el sitio en local (`npm run dev`) y Redux DevTools, el borrador de «Mi viaje», el tema y las Web Vitals aparecen como stores de Zustand.",
+            "En React DevTools, selecciona el panel de métricas: su ViewModel, `useLiveVitalsViewModel`, lee el store compartido.",
+            "En el calendario, cambia un filtro: el estado va en la URL (nuqs); en Application → Local Storage está `viajacol:theme`."
+          ],
+          "observe": "Cada estado tiene un dueño: local, URL, store compartido o servidor."
+        }
+      }
+    }
   },
   "notFound": {
     "title": "Página no encontrada",

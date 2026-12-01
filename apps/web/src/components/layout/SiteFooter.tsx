@@ -25,6 +25,10 @@ export async function SiteFooter() {
           <IntentLink href="/calendario" className={link}>
             {tCalendar('title')}
           </IntentLink>
+          {/* «Cómo está hecho» (spec 011): en el menú principal no cabe (spec 009, research D-09). */}
+          <IntentLink href="/como-esta-hecho" className={link}>
+            {t('howBuilt')}
+          </IntentLink>
           <a
             href="https://github.com/aisergio/ViajaCol"
             className={link}
