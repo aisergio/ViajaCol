@@ -41,7 +41,9 @@
 - [X] T011 Prueba de humo: la página y el GeoJSON
 - [X] T012 Lighthouse local de `/sitios` y `/mapa` en los dos idiomas, peso del fragmento 3D, ADR y
   evidencia
-- [ ] T040 Tras publicar: quickstart §2 y §3 y SC-001 a SC-005 en producción
+- [X] T040 Tras publicar (despliegue #59, versión 16): quickstart §2 y §3, SC-002 a SC-005 y Lighthouse
+  público en producción. Lighthouse público queda por debajo de 90 con la PC cargada; en la tanda pareada,
+  `/sitios` y `/mapa` miden igual o mejor que una ficha que la 008 no toca (ver la evidencia).
 
 ## Dependencies
 
