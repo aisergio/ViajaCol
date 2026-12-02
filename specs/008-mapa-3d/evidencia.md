@@ -51,4 +51,52 @@ por debajo de los públicos (spec 005).
 
 ## Producción (T040)
 
-Pendiente del despliegue.
+Despliegue #59 del 2026-12-01 (18:53, hora de Colombia): `dffb0ab`, versión 16 de Lambda. Publicó
+juntas las specs 011 y 008 con el arreglo del paquete (PR #33): 231 MiB descomprimido de los 250 que
+acepta Lambda. La prueba de humo pasó sus 14 pasos; el 13 revisa el póster, la lista y el GeoJSON.
+
+| Comprobación | Resultado |
+|---|---|
+| Quickstart §2 (GeoJSON) | 200 con `application/geo+json` y 30 puntos |
+| Páginas | `/mapa`, `/en/mapa`, `/sitios` y `/en/sitios` responden 200. El HTML de `/mapa` trae el póster (33 departamentos; 30 marcadores y 30 filas) y no menciona three |
+| §3.1 | `/sitios` → «Caribe» → «Ver en el mapa» llega a `/mapa?region=caribe`, con 6 sitios de 30 |
+| §3.2 (SC-002) | Con la página recién cargada: 15 archivos JS (188 KB), ninguno con código de three, y `window.__THREE__` no existe |
+| §3.3 | Cartagena en la lista: su marcador queda elegido, la URL lleva `sitio=` y «Ver ficha» abre la ventana sobre el mapa. Escape vuelve al mapa con la selección |
+| §3.4 (SC-004 y SC-005) | Al pulsar «Ver en 3D» bajan 3 fragmentos: 256 KiB con gzip (241 KiB en Brotli, que es lo que recibe el navegador; 961 KiB sin comprimir). Luego `window.__THREE__ = "187"`. Un clic en el marcador de Cabo de la Vela lo elige en la lista y en la URL |
+| §3.5 | «Ver como lista» vuelve a `/sitios?region=caribe` |
+
+SC-003 lo comprueba el E2E con axe en 2D y en 3D, en verde en el PR #33 (el mismo código publicado). En
+producción, Lighthouse da accesibilidad 100 en todas las corridas.
+
+### Lighthouse móvil en producción (SC-001)
+
+Lighthouse 13.6 con limitación aplicada (`throttlingMethod: devtools`), Chrome local, una corrida por vez
+con 15 s de pausa. Durante las mediciones la PC estaba entre el 50 y el 77 % de CPU por las otras sesiones
+de trabajo.
+
+| Medición | Página | Corridas | Mediana | LCP | TBT | CLS |
+|---|---|---|---|---|---|---|
+| 1.ª tanda | `/sitios` | 78 · 86 · 77 | 78 | 2,37–2,68 s | 412–659 ms | 0 |
+| 1.ª tanda | `/mapa` | 81 · 76 · 80 | 80 | 2,29–2,50 s | 560–731 ms | 0–0,005 |
+| 1.ª tanda | `/en/sitios` | 81 · 81 · 84 | 81 | 2,43–2,74 s | 415–514 ms | 0 |
+| 1.ª tanda | `/en/mapa` | 78 · 77 · 83 | 78 | 2,22–2,32 s | 523–788 ms | 0 |
+| Pareada (control) | `/sitios/valle-de-cocora` | 59 · 85 · 83 | 83 | 2,52–4,19 s | 363–683 ms | 0 |
+| Pareada | `/sitios` | 77 · 88 · 84 | 84 | 2,53–2,63 s | 294–723 ms | 0 |
+| Pareada | `/mapa` | 90 · 86 · 87 | 87 | 1,79–2,20 s | 363–419 ms | 0 |
+
+- **El presupuesto no se cumple hoy en producción:** medianas de 78 a 87. El CLS cumple en todas las
+  corridas. El LCP cumple en `/mapa` y `/en/mapa`; en `/sitios` y `/en/sitios` la mediana queda entre
+  2,54 y 2,61 s.
+- **No lo causa la 008:** en la tanda pareada, que alterna las páginas, `/sitios` (84) y `/mapa` (87)
+  miden igual o mejor que la ficha de Cocora (83), que esta spec no toca. Esa ficha dio 91 en la tanda
+  pareada de la spec 010, y su mediana era 96 en la versión 10: la PC está más cargada que entonces. En
+  local, con la misma limitación, las cuatro páginas dieron medianas de 90 a 96.
+- **De dónde sale el tiempo:**
+  - El TBT es sobre todo la hidratación: el fragmento de React DOM ejecuta unos 1,2 s por corrida,
+    como en las specs 009 y 010.
+  - El LCP de `/sitios` es la foto de Monserrate. Tarda unos 1,35 s hasta el primer byte (red limitada
+    y Lambda en Ohio) y otros 1,2 a 1,5 s hasta pintarse.
+  - En `/mapa` el LCP es el párrafo de introducción.
+  - La corrida de 59 de la ficha tardó 2,2 s hasta el primer byte.
+- Prácticas recomendadas 92 en todas las corridas: la CSP bloquea la baliza de Cloudflare Web Analytics
+  (spec 003). SEO 92, por el `robots.txt` de la raíz del dominio.
