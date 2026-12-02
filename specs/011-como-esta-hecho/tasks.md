@@ -41,7 +41,8 @@
 - [X] T017 E2E `e2e/como-esta-hecho.spec.ts` (pie → página, diagrama con teclado, tabla, panel, beacon al
   ocultarse, API de rutas caída, inglés, axe)
 - [X] T018 Lighthouse local en español e inglés, evidencia y quickstart
-- [ ] T040 Tras publicar: quickstart §2 y §3 y SC-001 a SC-006 en producción
+- [ ] T040 Tras publicar: quickstart §2 y §3 y SC-001 a SC-006 en producción (evidencia del 2026-12-01;
+  falta CloudWatch, SC-004 y SC-005)
 
 ## Phase 6: Paquete de Lambda (despliegue #49)
 
