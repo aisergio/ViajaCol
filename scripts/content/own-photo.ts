@@ -9,7 +9,7 @@
  * los metadatos del original (EXIF, GPS) a las variantes.
  */
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
@@ -67,9 +67,20 @@ for (const [width, variant] of variants) {
   writeFileSync(join(dir, `${slug}-${hash}-${width}.webp`), variant.data);
 }
 
-const manifest = existsSync(MANIFEST)
-  ? (JSON.parse(readFileSync(MANIFEST, 'utf8')) as Record<string, unknown>)
-  : {};
+/**
+ * El manifiesto actual, o uno vacío si todavía no existe. Se lee directamente, sin comprobar antes si
+ * existe: así no queda un intervalo entre la comprobación y la escritura (CodeQL, js/file-system-race).
+ */
+function readManifest(): Record<string, unknown> {
+  try {
+    return JSON.parse(readFileSync(MANIFEST, 'utf8')) as Record<string, unknown>;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return {};
+    throw error;
+  }
+}
+
+const manifest = readManifest();
 const photo = {
   key,
   hash,
