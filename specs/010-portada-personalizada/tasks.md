@@ -48,6 +48,11 @@
   empeora (ver la evidencia).
 - [X] T041 Con la cuenta real del responsable: quickstart §4 (la franja con sesión, la cuenta regresiva y
   las fiestas en las fechas de su próximo viaje). Revisado el 2026-12-01: se ve bien (ver la evidencia).
+- [ ] T042 Pedido del responsable (2026-12-01): la foto principal de la portada pasa a ser una foto propia
+  del equipo, el Parador Turístico Sombrero Vueltiao (Santa Verónica, Juan de Acosta, Atlántico). Va en
+  `packages/content/data/portada.json`, separada de la ficha del Valle de Cocora, con las mismas tres
+  variantes WebP de ADR 0006 (`scripts/content/own-photo.ts`). El crédito no lleva fuente externa y la
+  página de créditos la nombra aparte.
 
 ## Dependencies
 

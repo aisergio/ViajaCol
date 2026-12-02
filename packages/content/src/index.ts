@@ -3,6 +3,7 @@ import fiestasData from '../data/fiestas.json';
 import mediaData from '../data/media.json';
 import noticiasData from '../data/noticias.json';
 import platosData from '../data/platos.json';
+import portadaData from '../data/portada.json';
 import regionesData from '../data/regiones.json';
 import sitiosData from '../data/sitios.json';
 import {
@@ -95,6 +96,39 @@ export function formatPlace(municipality: string, department: string): string {
 export function getRegionName(region: RegionSlug, locale: Locale): string {
   const entry = catalog.regiones.find((item) => item.slug === region);
   return entry ? entry[locale].name : region;
+}
+
+type HomePhotoText = { alt: string; place: string; author: string; license: string };
+type HomePhotoManifest = {
+  key: string;
+  hash: string;
+  width: number;
+  height: number;
+  blur: string;
+} & Record<Locale, HomePhotoText>;
+
+/** Manifiesto de la foto de la portada que genera `scripts/content/own-photo.ts`. */
+const homePhoto = portadaData as unknown as HomePhotoManifest;
+
+export type HomePhoto = { photo: Photo; place: string };
+
+/**
+ * Foto principal de la portada: es propia del equipo y no tiene ficha en el catálogo, así que no está
+ * en `media.json` ni enlaza a Wikimedia Commons (su crédito no lleva fuente).
+ */
+export function getHomePhoto(locale: Locale): HomePhoto {
+  const text = homePhoto[locale];
+  return {
+    photo: {
+      src: `media/${homePhoto.key}-${homePhoto.hash}`,
+      width: homePhoto.width,
+      height: homePhoto.height,
+      blur: homePhoto.blur,
+      alt: text.alt,
+      credit: { author: text.author, license: text.license, licenseUrl: '', page: '' },
+    },
+    place: text.place,
+  };
 }
 
 export function getPhoto(category: Category, slug: string, alt: string): Photo | null {

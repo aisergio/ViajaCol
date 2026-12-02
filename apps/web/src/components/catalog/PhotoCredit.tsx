@@ -4,7 +4,10 @@ import { useTranslations } from 'next-intl';
 
 type Props = { credit: Credit; name: string; className?: string };
 
-/** Crédito junto a la foto (FR-003): autor, licencia enlazada y fuente en Wikimedia Commons. */
+/**
+ * Crédito junto a la foto (FR-003): autor, licencia (enlazada si tiene dirección) y, si la foto viene
+ * de Wikimedia Commons, su fuente. La foto propia de la portada no tiene fuente que enlazar.
+ */
 export function PhotoCredit({ credit, name, className }: Props) {
   const t = useTranslations('catalog');
   const link = 'underline underline-offset-2 hover:text-foreground';
@@ -19,15 +22,19 @@ export function PhotoCredit({ credit, name, className }: Props) {
       ) : (
         credit.license
       )}
-      {' · '}
-      <a
-        href={credit.page}
-        rel="noopener noreferrer"
-        aria-label={t('photoSource', { name })}
-        className={link}
-      >
-        Wikimedia Commons
-      </a>
+      {credit.page ? (
+        <>
+          {' · '}
+          <a
+            href={credit.page}
+            rel="noopener noreferrer"
+            aria-label={t('photoSource', { name })}
+            className={link}
+          >
+            Wikimedia Commons
+          </a>
+        </>
+      ) : null}
     </p>
   );
 }
