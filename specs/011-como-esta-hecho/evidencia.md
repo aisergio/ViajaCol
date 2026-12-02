@@ -73,6 +73,51 @@ como en las specs 004 a 010.
   paralelo (WebGL por SwiftShader) y pasan solas; la cuarta («de la lista al mapa…») corre axe justo
   después de navegar, cuando Next deja el título vacío unos 300 ms mientras llega la metadata.
 
+## Producción (T040, 2026-12-01)
+
+- **Despliegues**, cada uno aprobado por el usuario:
+  - #59 (`dffb0ab`, 18:54): specs 008 y 011 con el arreglo de `public` (PR #33). Paquete de 231 MiB.
+  - #61 (`5033e16`, 19:46): mensajes del cliente por página (PR #35). Paquete de 203 MiB.
+  - Las dos pruebas de humo pasaron. La del #61 cubrió los 14 pasos, entre ellos el 12 («cómo está hecho:
+    página, rutas del build y RUM») y el 13 (mapa con su GeoJSON) (SC-006).
+- **Quickstart §2:**
+  - `/api/rutas` devuelve 43 rutas, las mismas plantillas que el build del #61 menos `/_not-found`, que la
+    API deja fuera (SC-003). Los modos coinciden. Por ejemplo, `/[locale]/calendario` es ISR de 3600 s
+    (el log del CI no imprime la columna de revalidación; la API la lee de `prerender-manifest.json`),
+    `/[locale]/mi-viaje/[tripId]` es dinámica y «Cómo está hecho» y el mapa son estáticas.
+  - La primera petición sale `Miss from cloudfront` y la segunda `Hit from cloudfront` (`Age: 1`).
+  - El POST vacío a `/api/rum` responde 400.
+- **Quickstart §3**, en el navegador integrado de Claude (sin `navigator.webdriver`, DNT ni GPC):
+  - La página carga con el diagrama, y «CloudFront» se despliega con un clic.
+  - El panel muestra el TTFB de la visita: 1,06 s («Mejorable»), en la primera visita tras publicar.
+  - El envío sale a `POST /api/rum` y responde 204. Con el panel del navegador oculto la página no pinta,
+    así que esa visita solo lleva TTFB.
+
+### Lighthouse móvil público (SC-001)
+
+Lighthouse 13.6, `throttlingMethod: devtools`, Chrome local, contra producción (`5033e16`), con 15 s de
+pausa entre corridas y la CPU del PC entre 40 y 100 % por otras tareas. El recomendador publicado sirve de
+referencia en la misma tanda.
+
+| Página | Rendimiento | LCP | TBT | CLS | Accesibilidad |
+|---|---|---|---|---|---|
+| `/como-esta-hecho` | 87 · 88 · 91 | 2,38–2,54 s | 229–328 ms | 0 | 100 |
+| `/en/como-esta-hecho` | 88 · 84 · 81 | 2,10–2,49 s | 368–591 ms | 0 | 100 |
+| `/recomendador` (referencia, spec 009) | 85 · 85 | 2,24–2,39 s | 415–437 ms | 0 | 100 |
+
+- CLS cumple en todas (0), y el LCP queda en 2,5 s o menos en 5 de las 6 corridas (2,54 s en una).
+- El rendimiento queda entre 81 y 91, a la par de la referencia, que en local da 91–94. En local, la
+  misma página dio 95–97 (sección «Lighthouse móvil en local»). Lo que separa las dos mediciones es la red
+  limitada de Lighthouse sobre el HTML y el JavaScript reales, y la CPU cargada, que sube el TBT. Es lo
+  mismo que pasó con el recomendador (spec 009) y la portada (spec 010).
+- Accesibilidad 100 en todas las corridas (SC-002 en producción).
+- Buenas prácticas y SEO dan 92 en todo el sitio, también en la referencia, por dos causas ajenas a la
+  spec:
+  - Cloudflare inyecta su beacon de Web Analytics (`static.cloudflareinsights.com`), la CSP del sitio lo
+    bloquea y queda un error en la consola;
+  - `aisergio.dev/robots.txt`, en la raíz del dominio y fuera de la app, responde 522.
+- Una corrida en español falló con `NO_NAVSTART` cuando la CPU estaba al 100 %, y se repitió al final.
+
 ## Pendiente (T040)
 
-- Tras publicar: quickstart §2 y §3, métricas reales en CloudWatch (SC-004) y Lighthouse público (SC-001).
+- Métricas en CloudWatch (SC-004 y SC-005): la sesión de AWS del PC venció; hay que volver a entrar.
