@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter, Space_Grotesk } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
-import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SiteHeader } from '@/components/layout/SiteHeader';
@@ -9,6 +9,7 @@ import { SkipLink } from '@/components/layout/SkipLink';
 import { TricolorStrip } from '@/components/layout/TricolorStrip';
 import { ThemeScript } from '@/features/theme/view/ThemeScript';
 import { WebVitalsReporter } from '@/features/web-vitals/view/WebVitalsReporter';
+import { layoutClientMessages } from '@/i18n/clientMessages';
 import { htmlLang, resolveLocale } from '@/i18n/locale';
 import { routing } from '@/i18n/routing';
 import '@/styles/globals.css';
@@ -59,6 +60,9 @@ export default async function LocaleLayout({ children, modal, params }: Props) {
   const locale = resolveLocale((await params).locale);
   setRequestLocale(locale);
   const t = await getTranslations('common');
+  // Solo los mensajes que usan todas las páginas: cada copia viaja en el HTML y en los .rsc de las
+  // páginas pre-renderizadas, dentro del paquete de Lambda (i18n/clientMessages).
+  const messages = layoutClientMessages(await getMessages());
 
   return (
     <html
@@ -70,7 +74,7 @@ export default async function LocaleLayout({ children, modal, params }: Props) {
         <ThemeScript />
       </head>
       <body className="min-h-dvh font-sans antialiased">
-        <NextIntlClientProvider>
+        <NextIntlClientProvider messages={messages}>
           <SkipLink label={t('skipToContent')} />
           <TricolorStrip />
           <SiteHeader />
