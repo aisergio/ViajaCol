@@ -1,4 +1,4 @@
-import { getCards, getDetail, getFeatured, REGION_CATEGORIES } from '@viajacol/content';
+import { getCards, getFeatured, getHomePhoto, REGION_CATEGORIES } from '@viajacol/content';
 import type { Metadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
@@ -22,9 +22,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { alternates: buildAlternates(locale, '/') };
 }
 
-/** Foto de la portada: el valle de Cocora, con la palma de cera, el árbol nacional. */
-const HERO = { category: 'sitios', slug: 'valle-de-cocora' } as const;
-
 /**
  * Secciones bajo el primer pantallazo: el navegador no las maqueta ni las pinta hasta que se acercan
  * (spec 004, D-11). La altura reservada se ajusta sola a la real una vez que se dibujan (`auto`).
@@ -42,7 +39,8 @@ export default async function HomePage({ params }: Props) {
   setRequestLocale(locale);
   const t = await getTranslations('home');
   const tSections = await getTranslations('sections');
-  const hero = getDetail(HERO.category, HERO.slug, locale);
+  // Foto propia del equipo: el Parador Turístico Sombrero Vueltiao, en el Atlántico.
+  const hero = getHomePhoto(locale);
   const regions = getCards('regiones', locale);
   const featured = getFeatured(locale);
   // Nombre y lugar de las 24 fiestas: el bloque personal los usa sin descargar el catálogo (D-04).
@@ -85,25 +83,24 @@ export default async function HomePage({ params }: Props) {
               </Link>
             </div>
           </div>
-          {hero?.photo ? (
-            <figure>
-              <div className="aspect-4/3 overflow-hidden rounded-xl bg-line shadow-xl">
-                {/*
-                 * En teléfonos (hasta 2×) se pide la variante de 480 px (25 KB y no 88 KB): es la
-                 * foto LCP de la portada y comparte la red con el JavaScript inicial (research D-11).
-                 */}
-                <CatalogPhoto
-                  photo={hero.photo}
-                  sizes="(min-width: 1152px) 560px, (min-width: 768px) 50vw, 240px"
-                  priority
-                  fallbackLabel={hero.name}
-                />
-              </div>
-              <figcaption className="mt-2">
-                <PhotoCredit credit={hero.photo.credit} name={hero.name} />
-              </figcaption>
-            </figure>
-          ) : null}
+          <figure>
+            <div className="aspect-4/3 overflow-hidden rounded-xl bg-line shadow-xl">
+              {/*
+               * En teléfonos (hasta 2×) se pide la variante de 480 px y no la de 960: es la foto LCP
+               * de la portada y comparte la red con el JavaScript inicial (research D-11).
+               */}
+              <CatalogPhoto
+                photo={hero.photo}
+                sizes="(min-width: 1152px) 560px, (min-width: 768px) 50vw, 240px"
+                priority
+                fallbackLabel={hero.place}
+              />
+            </div>
+            <figcaption className="mt-2">
+              <p className="text-sm text-muted">{hero.place}</p>
+              <PhotoCredit credit={hero.photo.credit} name={hero.place} />
+            </figcaption>
+          </figure>
         </section>
 
         <section aria-labelledby="para-ti" className="mx-auto max-w-6xl px-4 py-8">

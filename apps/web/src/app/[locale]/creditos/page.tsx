@@ -1,4 +1,4 @@
-import { getCredits } from '@viajacol/content';
+import { getCredits, getHomePhoto } from '@viajacol/content';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
@@ -29,6 +29,7 @@ export default async function CreditsPage({ params }: Props) {
   const tCredits = await getTranslations('credits');
   const tCatalog = await getTranslations('catalog');
   const credits = getCredits(locale);
+  const home = getHomePhoto(locale);
   // Objetivos de al menos 24 px de alto (WCAG 2.2, 2.5.8): aquí los enlaces no van dentro de una frase.
   const link =
     'inline-flex min-h-6 items-center underline underline-offset-2 hover:text-foreground';
@@ -51,6 +52,14 @@ export default async function CreditsPage({ params }: Props) {
           >
             naturalearthdata.com
           </a>
+        </p>
+        {/* Foto de la portada: es propia del equipo y no tiene ficha, así que no está en la lista. */}
+        <p className="mt-2 text-sm text-muted">
+          {tCredits('homePhoto', {
+            place: home.place,
+            author: home.photo.credit.author,
+            license: home.photo.credit.license,
+          })}
         </p>
         <ul role="list" className="mt-6 grid gap-4 md:grid-cols-2">
           {credits.map((credit) => (

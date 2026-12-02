@@ -192,7 +192,8 @@
     "source": "Fuente",
     "count": "{count} fotos",
     "resized": "Todas las fotos están redimensionadas respecto al original.",
-    "map": "El mapa de sitios usa la base cartográfica de Natural Earth, de dominio público."
+    "map": "El mapa de sitios usa la base cartográfica de Natural Earth, de dominio público.",
+    "homePhoto": "Foto de la portada: {place}. Autor: {author}. Licencia: {license}."
   },
   "search": {
     "label": "Buscar en Viaja Colombia",

@@ -192,7 +192,8 @@
     "source": "Source",
     "count": "{count} photos",
     "resized": "Every photo has been resized from the original.",
-    "map": "The sites map uses the Natural Earth base map, which is in the public domain."
+    "map": "The sites map uses the Natural Earth base map, which is in the public domain.",
+    "homePhoto": "Home page photo: {place}. Author: {author}. License: {license}."
   },
   "search": {
     "label": "Search Viaja Colombia",
