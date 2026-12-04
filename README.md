@@ -22,6 +22,8 @@ Front-End** (Politécnico Grancolombiano).
 - **Infraestructura**: AWS (Lambda, CloudFront, S3, DynamoDB, Cognito) con Terraform, detrás de un
   Cloudflare Worker.
 - **Proceso**: Spec-Driven Development con GitHub Spec Kit (`specs/`) y CI en GitHub Actions.
+- **Diagramas**: la infraestructura de AWS al cierre de la E2, la de las zonas de la E3 y el antes y
+  después, en [`docs/diagramas/`](docs/diagramas/).
 
 La documentación detallada estará en [`docs/`](docs/); las decisiones de arquitectura, en
 [`docs/adr/`](docs/adr/).
@@ -97,7 +99,7 @@ packages/content/  contenido del catálogo (JSON + Zod) y manifiesto de fotos
 specs/             especificaciones de Spec Kit (una carpeta por funcionalidad)
 infra/             Terraform (bootstrap y stacks)
 scripts/           publicación por zona (deploy/), enrutador local (dev/), infraestructura (infra/) y fotos (content/)
-docs/              ADR, guías de aprendizaje y seguridad
+docs/              ADR, diagramas, guías de aprendizaje y seguridad
 ```
 
 ## Equipo
