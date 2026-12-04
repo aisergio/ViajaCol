@@ -11,7 +11,7 @@
 import { spawn } from 'node:child_process';
 import net from 'node:net';
 import path from 'node:path';
-import { ROOT, loadZoneMap, zoneNames } from '../lib/zones.mjs';
+import { ROOT, loadZoneMap, localPort, zoneNames } from '../lib/zones.mjs';
 import { createZoneRouter } from './zone-router.mjs';
 
 const mode = process.argv[2];
@@ -53,7 +53,7 @@ process.on('SIGINT', () => stopAll(0));
 process.on('SIGTERM', () => stopAll(0));
 
 for (const zone of zoneNames(map)) {
-  const zonePort = map.zones[zone].devPort;
+  const zonePort = localPort(map.zones[zone].devPort);
   const env = { ...process.env, PORT: String(zonePort) };
   // La zona web pide las fechas de las fiestas al contrato público, aquí a través del enrutador.
   if (zone === 'web' && !env.FIESTAS_API_URL)
@@ -73,7 +73,7 @@ for (const zone of zoneNames(map)) {
   children.push(child);
 }
 
-await Promise.all(zoneNames(map).map((zone) => waitForPort(map.zones[zone].devPort)));
+await Promise.all(zoneNames(map).map((zone) => waitForPort(localPort(map.zones[zone].devPort))));
 createZoneRouter({ map }).listen(port, () => {
   console.log(
     `Zonas listas: http://localhost:${port}${map.basePath} (${zoneNames(map).join(', ')})`,

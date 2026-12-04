@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { after, before, describe, it } from 'node:test';
-import { loadZoneMap } from '../lib/zones.mjs';
+import { loadZoneMap, localPort } from '../lib/zones.mjs';
 import { createZoneRouter, targetFor } from './zone-router.mjs';
 
 const map = loadZoneMap();
@@ -25,6 +25,17 @@ describe('reparto del enrutador local (mismo mapa que CloudFront)', () => {
   it('usa el puerto del mapa o el que se le pase', () => {
     assert.equal(targetFor(map, '/ViajaCol/fiestas').port, map.zones.eventos.devPort);
     assert.equal(targetFor(map, '/ViajaCol/fiestas', { eventos: 4999 }).port, 4999);
+  });
+
+  it('solo acepta del mapa puertos locales entre 3100 y 3999', () => {
+    assert.equal(localPort(3102), 3102);
+    assert.equal(localPort('3101'), 3101);
+    for (const port of [22, 80, 3099, 4000, 'abc', undefined]) {
+      assert.throws(() => localPort(port), /fuera del rango/);
+    }
+    const edited = structuredClone(map);
+    edited.zones.eventos.devPort = 22;
+    assert.throws(() => targetFor(edited, '/ViajaCol/fiestas'), /fuera del rango/);
   });
 });
 

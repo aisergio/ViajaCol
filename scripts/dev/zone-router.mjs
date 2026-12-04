@@ -9,12 +9,15 @@
  */
 import http from 'node:http';
 import net from 'node:net';
-import { loadZoneMap, zoneForPath } from '../lib/zones.mjs';
+import { loadZoneMap, localPort, zoneForPath } from '../lib/zones.mjs';
 
-/** Zona y puerto de una ruta. Las rutas fuera del sitio van a la zona por defecto (su 404). */
+/**
+ * Zona y puerto de una ruta. Las rutas fuera del sitio van a la zona por defecto (su 404). El puerto del
+ * mapa solo se acepta en el rango local (3100-3999); `ports` permite fijarlo en las pruebas.
+ */
 export function targetFor(map, url, ports = {}) {
   const zone = zoneForPath(map, url ?? '/') ?? map.defaultZone;
-  return { zone, port: ports[zone] ?? map.zones[zone].devPort };
+  return { zone, port: ports[zone] ?? localPort(map.zones[zone].devPort) };
 }
 
 export function createZoneRouter({ map = loadZoneMap(), ports = {}, host = '127.0.0.1' } = {}) {

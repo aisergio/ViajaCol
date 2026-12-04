@@ -15,6 +15,19 @@ export function loadZoneMap(file = path.join(ROOT, 'packages/contracts/zones.jso
 
 export const zoneNames = (map) => Object.keys(map.zones);
 
+/** Puertos que pueden usar las apps de las zonas en el PC (enrutador y lanzador locales). */
+const LOCAL_PORTS = Array.from({ length: 900 }, (_, index) => 3100 + index);
+
+/**
+ * Puerto local de una zona, solo si está entre 3100 y 3999. El valor devuelto sale de la lista fija y no
+ * del archivo: el enrutador nunca se conecta a otro puerto aunque alguien edite el mapa de zonas.
+ */
+export function localPort(value) {
+  const port = LOCAL_PORTS.find((candidate) => candidate === Number(value));
+  if (port === undefined) throw new Error(`Puerto local fuera del rango 3100-3999: ${value}`);
+  return port;
+}
+
 /** Zona de una ruta pública con basePath (regla de prefijo, como los patrones `r*` de CloudFront). */
 export function zoneForPath(map, pathname) {
   const pathOnly = pathname.split(/[?#]/, 1)[0] ?? '';

@@ -22,3 +22,4 @@ export function rumPath(map: ZoneMap, zone: string): string;
 export function routesPath(map: ZoneMap, zone: string): string;
 export function staticKeyPrefix(map: ZoneMap, zone: string): string;
 export function zonesForFiles(map: ZoneMap, files: readonly string[]): string[];
+export function localPort(value: unknown): number;
