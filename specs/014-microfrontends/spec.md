@@ -18,6 +18,31 @@ para agregar desde otra zona, RUM), una sola sesión compartida (cookie en /Viaj
 con <a> y Speculation Rules para que la recarga se sienta inmediata, RUM con la dimensión de zona y
 cabecera de zona para DevTools. OpenTelemetry queda fuera (recorte 2 del plan)."
 
+## Clarifications
+
+### Session 2026-12-04
+
+El usuario delegó las decisiones con un valor por defecto razonable: cada respuesta es la recomendación
+aplicada y queda para su revisión en el PR.
+
+- Q: ¿Cómo se cambia un contrato entre zonas sin romper a quien lo consume? → A: los cambios compatibles
+  (campos nuevos opcionales) entran en la misma versión; un cambio incompatible publica una versión nueva
+  al lado de la anterior, y la anterior se retira cuando ninguna zona la usa. Las pruebas del contrato
+  viven en el paquete de contratos y en cada zona consumidora.
+- Q: ¿Quién es dueño del contenido de las fiestas (textos y fotos), que también usan el buscador, la
+  portada y «Mi viaje»? → A: un paquete de contenido compartido, de solo lectura y versionado con el
+  repositorio, con un único dueño (el equipo de contenido). La zona de eventos es dueña de las ediciones
+  (fechas) y de su API. Un cambio en el contenido publica todas las zonas.
+- Q: ¿Se sigue abriendo la foto de una fiesta en ventana cuando se llega desde una página de la zona web?
+  → A: no. Desde otra zona se abre la ficha completa; la ventana solo aparece al navegar dentro de la zona
+  de eventos (desde la lista o el calendario). Es un ajuste visible que se documenta en la entrega.
+- Q: ¿Cuándo se prepara por adelantado la página de otra zona? → A: con intención moderada: el puntero
+  detenido sobre el enlace (unos 200 ms), el foco del teclado o el inicio del toque. Solo páginas públicas
+  y nunca al cargar la página, para no gastar peticiones que nadie usa.
+- Q: ¿Qué se acepta si una zona se restaura a una versión con un shell anterior? → A: una diferencia
+  temporal en la cabecera o el pie de esa zona hasta su siguiente publicación. Los cambios del shell se
+  publican en todas las zonas a la vez y una restauración nunca toca las demás zonas.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Recorrer el sitio sin notar la división (Priority: P1)
@@ -51,6 +76,8 @@ queda marcado; volver con «Sitios» y ver la zona `web`.
    sin recargar el documento, y la foto se abre en ventana como antes.
 7. **Given** el tema oscuro elegido en una zona, **When** pasa a la otra, **Then** la página pinta con el
    tema oscuro desde el primer cuadro.
+8. **Given** una página de la zona web (la portada o un resultado del buscador), **When** abre una fiesta,
+   **Then** carga la ficha completa de la zona de eventos, sin ventana.
 
 ---
 
@@ -216,6 +243,10 @@ eventos; abrir la portada y ver la zona web.
 - Un navegador sin reglas de precarga navega con normalidad (mejora progresiva).
 - Al cerrar sesión en la zona web, la otra zona deja de mostrar la cuenta en su siguiente carga.
 - La cabecera de zona no expone direcciones internas: solo el nombre de la zona.
+- Una zona restaurada a una versión con un shell anterior puede mostrar por un tiempo una cabecera o un pie
+  algo distintos de los de las otras zonas; se corrige con su siguiente publicación.
+- Un cambio incompatible en un contrato nunca reemplaza la versión vigente: la nueva convive con ella
+  hasta que ninguna zona la use.
 
 ## Requirements *(mandatory)*
 
@@ -248,9 +279,12 @@ eventos; abrir la portada y ver la zona web.
   compartido y con los mismos tokens de diseño.
 - **FR-008**: Un enlace a una ruta de otra zona MUST cargar el documento completo; un enlace dentro de la
   misma zona MUST conservar la navegación interna, sin recargar.
+- **FR-008a**: La foto de una fiesta MUST abrirse en ventana solo al navegar dentro de la zona de eventos;
+  desde otra zona se abre la ficha completa.
 - **FR-009**: En los navegadores que lo soportan, las páginas MUST declarar reglas para preparar por
-  adelantado las páginas de otras zonas cuando hay intención (puntero encima o al empezar a pulsar),
-  excluyendo «Entrar», «Salir», «Mi cuenta» y las páginas de los viajes.
+  adelantado las páginas de otras zonas con intención moderada (el puntero detenido unos 200 ms sobre el
+  enlace, el foco del teclado o el inicio del toque), nunca al cargar la página y nunca para «Entrar»,
+  «Salir», «Mi cuenta» ni las páginas de los viajes.
 - **FR-010**: El menú MUST marcar la sección activa en todas las zonas (Fiestas en las páginas de eventos).
 - **FR-011**: El idioma MUST conservarse entre zonas (español sin prefijo, inglés bajo `/en/`) y el
   selector de idioma MUST funcionar en todas.
@@ -275,7 +309,11 @@ eventos; abrir la portada y ver la zona web.
   comparación por mes de hoy si la API no responde.
 - **FR-017**: Los contratos (mapa de zonas, API de fiestas, interfaz de viajes, sesión y envío de métricas)
   MUST estar versionados (v1), validarse en tiempo de ejecución en las fronteras y tener pruebas que fallen
-  en cada zona consumidora si el contrato se rompe.
+  en cada zona consumidora si el contrato se rompe. Un cambio compatible (campos nuevos opcionales) entra en
+  la misma versión; uno incompatible MUST publicarse como versión nueva al lado de la vigente.
+- **FR-017a**: El contenido del catálogo (textos y fotos de sitios, fiestas, platos y experiencias) MUST
+  seguir en un paquete compartido de solo lectura con un único dueño; la zona de eventos MUST ser dueña de
+  las ediciones de las fiestas y de su API. Un cambio en ese paquete MUST publicar todas las zonas.
 
 **Publicación**
 
@@ -318,6 +356,9 @@ eventos; abrir la portada y ver la zona web.
 - **Versión publicada**: identificador inmutable del código de una zona (el commit) al que apunta el alias
   estable. Es la base de la restauración.
 - **Envío de métricas**: las métricas de una navegación, con la zona que la sirvió.
+- **Contenido del catálogo**: textos y fotos de las fichas, compartidos por todas las zonas en solo
+  lectura, con un único dueño. Es distinto de las ediciones de las fiestas (fechas), que son de la zona de
+  eventos.
 
 ## Success Criteria *(mandatory)*
 
@@ -346,9 +387,8 @@ eventos; abrir la portada y ver la zona web.
 
 - El dominio y la ruta base no cambian (`aisergio.dev/ViajaCol`). El Worker de Cloudflare sigue
   reenviando todo a la misma distribución, que es la que reparte por ruta.
-- Las fotos del catálogo son un recurso estático compartido (servido desde el almacenamiento de
-  estáticos) y no pertenecen a ninguna zona; las vistas previas para redes siguen siendo un servicio de la
-  zona web que las páginas de eventos referencian.
+- Las fotos del catálogo se sirven desde el almacenamiento de estáticos compartido (FR-017a); las vistas
+  previas para redes siguen siendo un servicio de la zona web que las páginas de eventos referencian.
 - La aprobación de producción sigue siendo un único entorno: una aprobación por ejecución cubre las zonas
   que publica. Un entorno por zona con sus propios revisores queda como opción de gobernanza en el
   documento.
