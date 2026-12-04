@@ -14,6 +14,11 @@ Front-End** (Politécnico Grancolombiano).
 
 - **Front-end y backend**: Next.js 16 (App Router, React Server Components, Server Actions) sobre Node.
 - **Patrón**: MVVM con store compartido.
+- **Microfrontends (E3)**: dos zonas Next.js que se publican por separado y que CloudFront reparte
+  por ruta. `web` atiende la portada, el contenido, Mi viaje y la cuenta; `eventos` atiende fiestas,
+  calendario y `/api/fiestas`. El mapa de zonas (`packages/contracts/zones.json`) es la fuente única
+  ([ADR 0015](docs/adr/0015-microfrontends-por-zonas-en-el-borde.md) y
+  [guía](docs/aprendizaje/microfrontends-por-zonas.md)).
 - **Infraestructura**: AWS (Lambda, CloudFront, S3, DynamoDB, Cognito) con Terraform, detrás de un
   Cloudflare Worker.
 - **Proceso**: Spec-Driven Development con GitHub Spec Kit (`specs/`) y CI en GitHub Actions.
@@ -64,7 +69,8 @@ Requisitos: Node.js 22.13 o superior y npm 11.
 
 ```bash
 npm install
-npm run dev            # http://localhost:3030/ViajaCol
+npm run dev            # solo la zona web: http://localhost:3030/ViajaCol
+npm run dev:zones      # las dos zonas detrás del enrutador local: http://localhost:3000/ViajaCol
 ```
 
 | Comando | Qué hace |
@@ -72,19 +78,25 @@ npm run dev            # http://localhost:3030/ViajaCol
 | `npm run lint` | ESLint (reglas de Next.js y TypeScript) |
 | `npm run typecheck` | TypeScript estricto |
 | `npm run test:coverage` | Vitest: ViewModels, modelos, catálogo de textos (cobertura ≥ 80 %) y validación del contenido |
-| `npm run build` | Build de producción (las páginas se prerenderizan) |
-| `npm run e2e` | Playwright + axe sobre el build de producción |
+| `npm run build:zones` | Build de producción de las dos zonas (las páginas se prerenderizan) |
+| `npm run start:zones` | Las dos zonas compiladas detrás del enrutador local (puerto 3000) |
+| `npm run test:scripts` | Pruebas del pipeline por zona y del enrutador local |
+| `npm run e2e` | Playwright + axe sobre el sitio compuesto (las dos zonas y el enrutador) |
 
 ## Estructura
 
 ```
-apps/web/          aplicación Next.js (rutas en src/app/[locale], funcionalidades en src/features)
+apps/web/          zona web (por defecto): rutas en src/app/[locale], funcionalidades en src/features
+apps/eventos/      zona eventos: fiestas, calendario y /api/fiestas (spec 014)
+packages/contracts/ mapa de zonas y contratos v1 entre zonas (Zod)
+packages/shell/    shell compartido: cabecera, pie, navegación, i18n, tema, Web Vitals y RUM
+packages/catalog/  catálogo compartido: listas, fichas, filtros y «Agregar a Mi viaje»
 packages/ui/       tokens de diseño (OKLCH) y componentes base (también la ventana)
 packages/i18n/     catálogo de textos ES/EN
 packages/content/  contenido del catálogo (JSON + Zod) y manifiesto de fotos
 specs/             especificaciones de Spec Kit (una carpeta por funcionalidad)
 infra/             Terraform (bootstrap y stacks)
-scripts/           publicación (deploy/), infraestructura (infra/) y fotos del catálogo (content/)
+scripts/           publicación por zona (deploy/), enrutador local (dev/), infraestructura (infra/) y fotos (content/)
 docs/              ADR, guías de aprendizaje y seguridad
 ```
 

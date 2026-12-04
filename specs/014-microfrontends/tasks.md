@@ -302,11 +302,11 @@ no coincide responde 400.
 **Independent Test**: la tabla muestra el calendario como ISR de `eventos` y las fichas de sitios como
 estáticas de `web`; sin eventos, avisa y muestra web.
 
-- [ ] T042 [P] [US6] Escribir primero la prueba del ViewModel de rutas con zonas en
+- [X] T042 [P] [US6] Escribir primero la prueba del ViewModel de rutas con zonas en
   `apps/web/src/features/route-modes/viewmodel/` (combinación, orden y falla parcial).
-- [ ] T043 [US6] Implementar la consulta combinada (`/api/rutas` + `/api/eventos/rutas`), la columna
+- [X] T043 [US6] Implementar la consulta combinada (`/api/rutas` + `/api/eventos/rutas`), la columna
   «Zona» y el aviso de falla parcial en `apps/web/src/features/route-modes/`.
-- [ ] T044 [US6] Agregar la capa de zonas al diagrama en `apps/web/src/components/how-built/
+- [X] T044 [US6] Agregar la capa de zonas al diagrama en `apps/web/src/components/how-built/
   ArchitectureDiagram.tsx`, con los textos ES/EN en `packages/i18n/messages/{es,en}.json`.
 
 ---
@@ -318,14 +318,14 @@ compuesto.
 
 **Independent Test**: `npm run start:zones` y `http://localhost:3000/ViajaCol/fiestas` sirven eventos.
 
-- [ ] T045 [P] [US7] Escribir primero `scripts/dev/zone-router.test.mjs`: el reparto de rutas de página,
+- [X] T045 [P] [US7] Escribir primero `scripts/dev/zone-router.test.mjs`: el reparto de rutas de página,
   API, recursos e inglés con `zones.json`.
-- [ ] T046 [US7] Implementar:
+- [X] T046 [US7] Implementar:
   - `scripts/dev/zone-router.mjs`: proxy con `node:http`, que pasa `Host`, transmite el cuerpo, soporta
     `upgrade` para HMR y agrega `x-viajacol-router: local`;
   - `scripts/dev/zones.mjs dev|start --port`, que arranca las apps y el enrutador y cierra todo con
     Ctrl+C.
-- [ ] T047 [US7] Hacer que `apps/web/playwright.config.ts` arranque las dos apps y el enrutador en el puerto
+- [X] T047 [US7] Hacer que `apps/web/playwright.config.ts` arranque las dos apps y el enrutador en el puerto
   3100. Escribir `apps/web/e2e/zonas.spec.ts`, que cubre:
   - la cabecera de zona por sección y el prefijo de recursos;
   - web → eventos → web con documentos nuevos, y fiesta en ventana solo dentro de eventos;
@@ -336,7 +336,7 @@ compuesto.
   - el borrador compartido;
   - el 403 de la interfaz de viajes desde otro sitio;
   - axe.
-- [ ] T048 [US7] Pasar Lighthouse CI a las dos zonas con `apps/web/lighthouserc.json`, contra el
+- [X] T048 [US7] Pasar Lighthouse CI a las dos zonas con `apps/web/lighthouserc.json`, contra el
   enrutador (URLs de web y de eventos). En `.github/workflows/ci.yml`:
   - el build de las dos apps;
   - las pruebas de todos los workspaces;
@@ -347,13 +347,13 @@ compuesto.
 
 ## Phase 10: Polish & Cross-Cutting Concerns
 
-- [ ] T049 [P] Escribir el ADR `docs/adr/0013-multi-zones.md` (o el siguiente número libre): zonas en el
+- [X] T049 [P] Escribir el ADR `docs/adr/0013-multi-zones.md` (o el siguiente número libre): zonas en el
   borde frente a cliente e iframe (Tabla 2 y §4.3 de la U4), con las consecuencias y la evolución.
-- [ ] T050 [P] Escribir la guía `docs/aprendizaje/multi-zones.md`: zonas, mapa, contratos, sesión, precarga,
+- [X] T050 [P] Escribir la guía `docs/aprendizaje/multi-zones.md`: zonas, mapa, contratos, sesión, precarga,
   despliegue y restauración, con diagramas Mermaid.
-- [ ] T051 [P] Agregar el laboratorio 11 («Microfrontends en la red») a la guía de DevTools en
+- [X] T051 [P] Agregar el laboratorio 11 («Microfrontends en la red») a la guía de DevTools en
   `docs/devtools/`: cabecera de zona, documentos, prefijo de recursos, Speculative loads y RUM por zona.
-- [ ] T052 [P] Actualizar `README.md` (zonas, scripts, estructura) y `CLAUDE.md` (comandos de zonas).
+- [X] T052 [P] Actualizar `README.md` (zonas, scripts, estructura) y `CLAUDE.md` (comandos de zonas).
 - [ ] T053 Verificación completa, con la evidencia en `specs/014-microfrontends/evidencia.md`:
   - lint, tipos, pruebas con cobertura, builds de las dos zonas, E2E y Lighthouse;
   - los pasos locales de `quickstart.md`.

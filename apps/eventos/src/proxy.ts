@@ -10,5 +10,5 @@ export default createMiddleware(routing);
 export const config = {
   // Con basePath la raíz se declara aparte; el resto: todas las rutas excepto la API, los recursos
   // internos de Next y los archivos con extensión.
-  matcher: ['/', '/((?!api|_next|_vercel|eventos-static|.*\..*).*)'],
+  matcher: ['/', '/((?!api|_next|_vercel|eventos-static|.*\\..*).*)'],
 };

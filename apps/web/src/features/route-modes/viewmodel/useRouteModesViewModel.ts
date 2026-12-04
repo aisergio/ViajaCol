@@ -1,19 +1,24 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import type { ZoneName } from '@viajacol/contracts/zones';
 import { type RouteModeRow, routeModesQuery } from '../model/routeModesQuery';
 
 const KINDS = ['page', 'intercepted', 'handler'] as const;
-export type RouteKindGroup = { kind: (typeof KINDS)[number]; routes: RouteModeRow[] };
+export type ZonedRouteRow = RouteModeRow & { zone: ZoneName };
+export type RouteKindGroup = { kind: (typeof KINDS)[number]; routes: ZonedRouteRow[] };
 
 /**
- * ViewModel de la tabla de rutas (spec 011, US2): estado de la consulta, rutas agrupadas por tipo y
- * cuántas hay de cada modo (estado derivado). La vista avisa cuándo la tabla está cerca de la pantalla:
- * antes no se pide ni se dibuja nada, así la carga de la página no paga las ~45 filas (SC-001).
+ * ViewModel de la tabla de rutas (spec 011, US2; spec 014, US6): estado de la consulta, las rutas de
+ * todas las zonas con su zona, agrupadas por tipo, y cuántas hay de cada modo (estado derivado). La vista
+ * avisa cuándo la tabla está cerca de la pantalla: antes no se pide ni se dibuja nada (SC-001).
  */
 export function useRouteModesViewModel({ enabled }: { enabled: boolean }) {
   const query = useQuery({ ...routeModesQuery, enabled });
-  const routes = query.data?.routes ?? [];
+  const zones = query.data?.zones ?? [];
+  const routes: ZonedRouteRow[] = zones.flatMap((zone) =>
+    zone.routes.map((route) => ({ ...route, zone: zone.zone })),
+  );
 
   const groups: RouteKindGroup[] = KINDS.map((kind) => ({
     kind,
@@ -32,7 +37,8 @@ export function useRouteModesViewModel({ enabled }: { enabled: boolean }) {
           : query.isError
             ? 'error'
             : 'ready',
-    version: query.data?.version ?? null,
+    versions: zones.map(({ zone, version }) => ({ zone, version })),
+    missing: query.data?.missing ?? [],
     groups,
     counts,
   } as const;

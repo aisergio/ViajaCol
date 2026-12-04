@@ -1,14 +1,17 @@
 {
   "ci": {
     "collect": {
-      "startServerCommand": "npx next start --port 3030",
-      "startServerReadyPattern": "Ready in",
+      "startServerCommand": "node ../../scripts/dev/zones.mjs start --port 3030",
+      "startServerReadyPattern": "Zonas listas",
       "url": [
         "http://localhost:3030/ViajaCol",
         "http://localhost:3030/ViajaCol/sitios",
         "http://localhost:3030/ViajaCol/mapa",
         "http://localhost:3030/ViajaCol/sitios/valle-de-cocora",
-        "http://localhost:3030/ViajaCol/en"
+        "http://localhost:3030/ViajaCol/en",
+        "http://localhost:3030/ViajaCol/fiestas",
+        "http://localhost:3030/ViajaCol/calendario",
+        "http://localhost:3030/ViajaCol/fiestas/carnaval-de-barranquilla"
       ],
       "numberOfRuns": 3,
       "settings": {

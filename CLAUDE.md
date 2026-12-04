@@ -24,11 +24,11 @@ ES/EN publicado en https://aisergio.dev/ViajaCol. Repositorio público `aisergio
   No activar funciones avanzadas de AWS. No Lambda@Edge.
 - Presupuesto AWS: US$10/mes. Toda función de IA con cuotas y throttling.
 
-## Estructura (prevista)
+## Estructura
 
 ```
-apps/      aplicaciones Next.js (E2: web; E3: una por zona)
-packages/  ui, i18n, auth, contracts, content, stores, config
+apps/      una app Next.js por zona: web (por defecto) y eventos (spec 014); guias llega en la 015
+packages/  contracts (mapa de zonas y contratos v1), shell, catalog, ui, i18n, content
 infra/     bootstrap/, live/, modules/
 specs/     Spec Kit
 docs/      aprendizaje/, adr/, seguridad/, devtools/, entregas/, wireframes/, diagramas/
@@ -120,3 +120,13 @@ Constraints for each level:
 - MUST flag best practices and explain trade-offs
 - MUST still execute the user's choice if they disagree with a suggestion
 <!-- END AWS Agent Toolkit rules -->
+
+## Zonas (spec 014)
+
+- Las rutas de cada zona salen de `packages/contracts/zones.json`; no se repiten en otro lugar.
+- Entre zonas se navega con documento completo: usa el `Link` de `@viajacol/shell/i18n/navigation`
+  (distingue zonas) y nunca `next/link` directo para rutas de otra zona.
+- Un módulo nuevo en `packages/shell` o `packages/catalog` necesita `node scripts/dev/package-exports.mjs`.
+- Local: `npm run dev:zones` (enrutador en 3000) o `npm run build:zones && npm run start:zones`.
+- Infra: el reparto de una zona nueva se activa con `routed_zones` después de publicarla (quickstart de
+  la spec 014, §5).

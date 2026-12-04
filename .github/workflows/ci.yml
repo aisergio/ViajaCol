@@ -45,28 +45,27 @@ jobs:
       - name: Tipos (TypeScript)
         run: npm run typecheck
 
-      - name: Pruebas unitarias con cobertura (Vitest)
+      - name: Pruebas unitarias con cobertura (Vitest, todas las zonas y paquetes)
         run: npm run test:coverage
+
+      - name: Pruebas de los scripts (pipeline por zona y enrutador local)
+        run: npm run test:scripts
+
+      - name: Mapa de exportaciones de los paquetes al día
+        run: node scripts/dev/package-exports.mjs --check
 
       - name: Resumen de cobertura
         if: always()
-        run: |
-          node -e '
-            const fs = require("fs");
-            const file = "apps/web/coverage/coverage-summary.json";
-            if (!fs.existsSync(file)) process.exit(0);
-            const total = JSON.parse(fs.readFileSync(file, "utf8")).total;
-            const rows = ["statements", "branches", "functions", "lines"].map((k) => `| ${k} | ${total[k].pct} % |`);
-            const md = ["### Cobertura de modelos y ViewModels", "", "| Métrica | Valor |", "|---|---|", ...rows].join("\n");
-            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md + "\n");
-          '
+        run: node scripts/dev/coverage-summary.mjs
 
       - name: Guardar reporte de cobertura
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: cobertura
-          path: apps/web/coverage/
+          path: |
+            apps/*/coverage/
+            packages/*/coverage/
           retention-days: 14
           if-no-files-found: ignore
 
@@ -89,18 +88,19 @@ jobs:
       - name: Instalar dependencias
         run: npm ci
 
-      - name: Build de producción
-        run: npm run build
+      - name: Build de producción de las zonas
+        run: npm run build:zones
 
       - name: Instalar Chromium de Playwright
         working-directory: apps/web
         run: npx playwright install --with-deps chromium
 
-      - name: Pruebas de extremo a extremo (Playwright + axe)
+      - name: Pruebas de extremo a extremo del sitio compuesto (Playwright + axe)
         run: npm run e2e
         env:
           # Configuración de prueba de la cuenta (spec 006): no hay un Cognito real detrás y la clave
           # solo firma sesiones de esta corrida. Nada de esto es un secreto.
+          # El enrutador local reparte las dos zonas en este puerto, como CloudFront (spec 014).
           AUTH_ORIGIN: http://localhost:3100
           AUTH_SECRET: e2e-solo-pruebas-e2e-solo-pruebas-e2e-solo-pruebas
           COGNITO_USER_POOL_ID: us-east-2_e2e
@@ -118,7 +118,7 @@ jobs:
           path: apps/web/playwright-report/
           retention-days: 14
 
-      - name: Lighthouse CI (presupuestos de la constitución)
+      - name: Lighthouse CI (presupuestos de la constitución en las dos zonas)
         working-directory: apps/web
         run: |
           # No hay Chrome oficial para Linux ARM64: se usa el Chromium que instaló Playwright.
