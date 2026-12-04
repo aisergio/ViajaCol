@@ -261,10 +261,10 @@ menos de 1 min y no cambia web.
 **Independent Test**: romper un campo del contrato hace fallar las pruebas de las dos zonas; el rol de web
 no tiene la tabla de eventos.
 
-- [ ] T037 [P] [US4] Agregar pruebas de contrato del lado consumidor en `apps/web/tests/contracts.test.ts`
+- [X] T037 [P] [US4] Agregar pruebas de contrato del lado consumidor en `apps/web/tests/contracts.test.ts`
   (fiestas, cuenta y RUM) y `apps/eventos/tests/contracts.test.ts` (fiestas desde la semilla, mi-viaje y
   RUM): validan datos reales con los esquemas importados del paquete.
-- [ ] T038 [US4] Documentar en `packages/contracts/README.md`:
+- [X] T038 [US4] Documentar en `packages/contracts/README.md`:
   - la regla de versiones (los cambios compatibles entran en v1; los incompatibles crean v2 al lado);
   - el dueño de cada contrato;
   - la revisión obligatoria.
