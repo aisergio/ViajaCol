@@ -27,7 +27,7 @@
     "@viajacol/i18n": "*",
     "@viajacol/ui": "*",
     "better-auth": "1.7.28",
-    "lucide-react": "1.79.0",
+    "lucide-react": "1.85.0",
     "next": "16.4.6",
     "next-intl": "4.15.3",
     "nuqs": "2.10.3",
