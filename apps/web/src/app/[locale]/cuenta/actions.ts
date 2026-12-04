@@ -1,7 +1,7 @@
 'use server';
 
 import { cookies } from 'next/headers';
-import { redirect } from '@/i18n/navigation';
+import { redirect } from '@viajacol/shell/i18n/navigation';
 import { getAccountServices } from '@/server/account-services';
 import { deleteAccount, updateDisplayName } from '@/server/application/account/use-cases';
 import { getAuthConfig } from '@/server/auth/auth';

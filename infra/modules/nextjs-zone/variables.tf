@@ -13,6 +13,12 @@ variable "base_path" {
   type        = string
 }
 
+variable "readiness_path" {
+  description = "Ruta de salud de la zona, sin basePath: el Lambda Web Adapter espera que responda antes de atender (spec 014)."
+  type        = string
+  default     = "/api/health"
+}
+
 variable "layer_arns" {
   description = "ARN de las capas, empezando por la del Lambda Web Adapter."
   type        = list(string)

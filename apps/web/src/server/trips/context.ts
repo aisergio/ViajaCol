@@ -1,7 +1,11 @@
 import { getCards, getDetail } from '@viajacol/content';
-import { type EditionsResponse, type PublicEdition, overlapsTrip } from '@/domain/festival-edition';
+import {
+  type EditionsResponse,
+  type PublicEdition,
+  overlapsTrip,
+} from '@viajacol/contracts/fiestas';
 import { type FestivalSuggestion, type TripView, dayCount, dayDate } from '@/domain/trip';
-import { formatDateRange, monthsLabel } from '@/lib/dates';
+import { formatDateRange, monthsLabel } from '@viajacol/shell/lib/dates';
 
 /** Meses (1 a 12) que toca el viaje, en orden. */
 export function tripMonths(startDate: string, endDate: string): number[] {

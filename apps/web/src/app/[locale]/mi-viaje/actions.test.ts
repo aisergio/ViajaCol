@@ -24,7 +24,7 @@ let repo = createMemoryTripsRepository();
 
 vi.mock('@/server/auth/session', () => ({ getSessionUser: () => getSessionUser() }));
 vi.mock('@/server/account-services', () => ({ getAccountServices: async () => ({ trips: repo }) }));
-vi.mock('@/i18n/navigation', () => ({ redirect: (arg: unknown) => redirect(arg) }));
+vi.mock('@viajacol/shell/i18n/navigation', () => ({ redirect: (arg: unknown) => redirect(arg) }));
 
 const ana = { sub: 'sub-ana', email: 'ana@example.com', name: 'Ana' };
 const beto = { sub: 'sub-beto', email: 'beto@example.com', name: 'Beto' };

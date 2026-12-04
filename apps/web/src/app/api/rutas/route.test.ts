@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const loadRouteModes = vi.fn();
-vi.mock('@/server/route-modes/routeModes', () => ({ loadRouteModes }));
+vi.mock('@viajacol/shell/server/route-modes/routeModes', () => ({ loadRouteModes }));
 
 const { GET } = await import('./route');
 
@@ -28,7 +28,7 @@ describe('GET /api/rutas', () => {
     const response = await GET();
     expect(response.status).toBe(200);
     expect(response.headers.get('cache-control')).toBe('public, max-age=300, s-maxage=31536000');
-    await expect(response.json()).resolves.toEqual({ version: 'abc1234', routes });
+    await expect(response.json()).resolves.toEqual({ version: 'abc1234', zone: 'web', routes });
   });
 
   it('sin manifiestos responde 503 sin caché', async () => {

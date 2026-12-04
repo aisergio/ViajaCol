@@ -1,9 +1,9 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { AddToTripButton } from '@/features/add-to-trip/view/AddToTripButton';
-import { Link } from '@/i18n/navigation';
-import { formatDateRange, formatEditionRange } from '@/lib/dates';
+import { AddToTripButton } from '@viajacol/catalog/features/add-to-trip/view/AddToTripButton';
+import { Link } from '@viajacol/shell/i18n/navigation';
+import { formatDateRange, formatEditionRange } from '@viajacol/shell/lib/dates';
 import type { Recommendation, RegionSuggestion } from '../model/recommend';
 import type { ClimateStatus } from '../viewmodel/useRecommenderViewModel';
 import { CreateTripFromRecommendation } from './CreateTripFromRecommendation';

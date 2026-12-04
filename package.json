@@ -13,14 +13,18 @@
   },
   "scripts": {
     "dev": "npm run dev -w @viajacol/web",
+    "dev:zones": "node scripts/dev/zones.mjs dev",
     "build": "npm run build -w @viajacol/web",
+    "build:zones": "npm run build -w @viajacol/web && npm run build -w @viajacol/eventos",
     "start": "npm run start -w @viajacol/web",
+    "start:zones": "node scripts/dev/zones.mjs start",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "typecheck": "npm run typecheck -w @viajacol/web",
-    "test": "npm run test -w @viajacol/web && npm run test -w @viajacol/content",
-    "test:coverage": "npm run test:coverage -w @viajacol/web && npm run test -w @viajacol/content",
+    "typecheck": "npm run typecheck -w @viajacol/web -w @viajacol/eventos",
+    "test": "npm run test --workspaces --if-present",
+    "test:coverage": "npm run test:coverage --workspaces --if-present && npm run test -w @viajacol/content",
+    "test:scripts": "node --test scripts/deploy/*.test.mjs scripts/dev/*.test.mjs",
     "e2e": "npm run e2e -w @viajacol/web"
   },
   "devDependencies": {

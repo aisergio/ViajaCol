@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { resolveLocale } from '@/i18n/locale';
-import { Link } from '@/i18n/navigation';
+import { resolveLocale } from '@viajacol/shell/i18n/locale';
+import { Link } from '@viajacol/shell/i18n/navigation';
 import { homeFor } from '@/server/auth/return-path';
 
 type Props = { params: Promise<{ locale: string }> };

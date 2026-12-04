@@ -2,7 +2,10 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { type DraftItem, useDraftStore } from '../model/draftStore';
+import {
+  type DraftItem,
+  useDraftStore,
+} from '@viajacol/catalog/features/trip-draft/model/draftStore';
 
 export type MigrationAction = (
   language: string,

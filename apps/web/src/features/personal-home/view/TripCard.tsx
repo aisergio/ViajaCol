@@ -2,10 +2,10 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 // Precarga solo con intención, como las tarjetas del catálogo (spec 004, D-11).
-import { IntentLink as Link } from '@/components/IntentLink';
+import { IntentLink as Link } from '@viajacol/shell/components/IntentLink';
 import { ITEM_KINDS, type ItemKind } from '@/domain/trip';
-import { CountdownText } from '@/features/festival-countdown/view/CountdownText';
-import { formatDateRange } from '@/lib/dates';
+import { CountdownText } from '@viajacol/shell/features/countdown/view/CountdownText';
+import { formatDateRange } from '@viajacol/shell/lib/dates';
 import type { TripCardState } from '../viewmodel/usePersonalHomeViewModel';
 import { PRIMARY_LINK, PersonalCard, SkeletonLines, TEXT_LINK, TRIP_CARD_ID } from './PersonalCard';
 import { TripInvite } from './PersonalInvites';

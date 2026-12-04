@@ -13,12 +13,16 @@ describe('/api/health', () => {
 
     expect(response.status).toBe(200);
     expect(response.headers.get('cache-control')).toBe('no-store');
-    await expect(response.json()).resolves.toEqual({ status: 'ok', version: 'abc1234' });
+    await expect(response.json()).resolves.toEqual({
+      status: 'ok',
+      zone: 'web',
+      version: 'abc1234',
+    });
   });
 
   it('informa «dev» cuando no hay commit de compilación', async () => {
     vi.stubEnv('APP_VERSION', undefined);
-    await expect(GET().json()).resolves.toEqual({ status: 'ok', version: 'dev' });
+    await expect(GET().json()).resolves.toEqual({ status: 'ok', zone: 'web', version: 'dev' });
   });
 
   it('el POST devuelve el tamaño exacto del cuerpo recibido', async () => {

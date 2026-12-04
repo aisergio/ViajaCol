@@ -2,7 +2,16 @@ import { getTranslations } from 'next-intl/server';
 import { withCode } from './withCode';
 
 /** Capas en el orden en que las recorre una petición (spec 011, FR-003). */
-const LAYERS = ['browser', 'worker', 'cloudfront', 's3', 'lambda', 'data', 'cloudwatch'] as const;
+const LAYERS = [
+  'browser',
+  'worker',
+  'cloudfront',
+  'zones',
+  's3',
+  'lambda',
+  'data',
+  'cloudwatch',
+] as const;
 
 /**
  * Diagrama de capas: componente del servidor con `<details>`, así que se despliega con teclado y sin

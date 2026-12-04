@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { TRIP_LIMITS, dayCount, dayDate } from '@/domain/trip';
-import { signInHref } from '@/features/account/model/session';
+import { signInHref } from '@viajacol/shell/features/account/model/session';
 import { DraftMigrator } from '@/features/trip-draft/view/DraftMigrator';
 import { DraftView } from '@/features/trip-draft/view/DraftView';
 import { CreateTripForm } from '@/features/trip-list/view/CreateTripForm';
-import { resolveLocale } from '@/i18n/locale';
-import { Link } from '@/i18n/navigation';
-import { formatDateRange } from '@/lib/dates';
+import { resolveLocale } from '@viajacol/shell/i18n/locale';
+import { Link } from '@viajacol/shell/i18n/navigation';
+import { formatDateRange } from '@viajacol/shell/lib/dates';
 import { getAccountServices } from '@/server/account-services';
 import { listTrips, todayInColombia } from '@/server/application/trips/use-cases';
 import { homeFor } from '@/server/auth/return-path';

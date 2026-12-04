@@ -2,14 +2,14 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import { type ReactNode, createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { EditionsResponse } from '@/domain/festival-edition';
-import { useAccountStore } from '@/features/account/model/accountStore';
-import { useDraftStore } from '@/features/trip-draft/model/draftStore';
+import type { EditionsResponse } from '@viajacol/contracts/fiestas';
+import { useAccountStore } from '@viajacol/shell/features/account/model/accountStore';
+import { useDraftStore } from '@viajacol/catalog/features/trip-draft/model/draftStore';
 import { usePersonalHomeViewModel } from './usePersonalHomeViewModel';
 
 // 30 de noviembre de 2026, 10:00 en Colombia.
 const NOW = new Date('2026-11-30T15:00:00Z').getTime();
-vi.mock('@/features/festival-countdown/viewmodel/useNow', () => ({ useNow: () => NOW }));
+vi.mock('@viajacol/shell/features/countdown/viewmodel/useNow', () => ({ useNow: () => NOW }));
 
 const summary = {
   tripId: 'v1',

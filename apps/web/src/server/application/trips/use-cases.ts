@@ -12,7 +12,7 @@ import {
   summarizeTrip,
   tripDetailsSchema,
 } from '@/domain/trip';
-import { todayInColombia } from '@/lib/dates';
+import { todayInColombia } from '@viajacol/shell/lib/dates';
 import { ConflictError, type TripsRepository } from './ports';
 
 /** Identidad mínima; sale siempre de la sesión. */

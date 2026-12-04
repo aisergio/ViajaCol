@@ -62,7 +62,8 @@ resource "aws_dynamodb_table_item" "festival_edition" {
   })
 }
 
-# La función solo lee: la API pública no escribe nada (constitución V).
+# Solo la función de la zona eventos lee la tabla (spec 014, FR-016): la zona web consume la API pública.
+# Y solo lee: la API pública no escribe nada (constitución V).
 data "aws_iam_policy_document" "events" {
   statement {
     sid       = "EventsTable"
@@ -71,13 +72,23 @@ data "aws_iam_policy_document" "events" {
   }
 }
 
-resource "aws_iam_role_policy" "web_events" {
+resource "aws_iam_role_policy" "eventos_events" {
   name   = "events"
-  role   = module.web.role_name
+  role   = module.zone["eventos"].role_name
   policy = data.aws_iam_policy_document.events.json
 }
 
 output "events_table" {
   description = "Tabla de las ediciones de las fiestas."
   value       = aws_dynamodb_table.events.name
+}
+
+# Transición (spec 014, quickstart §5): mientras eventos no recibe tráfico, la versión publicada de web
+# todavía sirve el calendario y /api/fiestas con la tabla. El permiso se va con el corte.
+resource "aws_iam_role_policy" "web_events" {
+  count = contains(var.routed_zones, "eventos") ? 0 : 1
+
+  name   = "events"
+  role   = module.web.role_name
+  policy = data.aws_iam_policy_document.events.json
 }

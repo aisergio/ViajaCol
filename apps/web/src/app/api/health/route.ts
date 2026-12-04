@@ -6,7 +6,8 @@ const noStore = { 'Cache-Control': 'no-store' };
 
 export function GET() {
   return NextResponse.json(
-    { status: 'ok', version: process.env.APP_VERSION ?? 'dev' },
+    // `zone` es un campo nuevo y opcional (spec 014): compatible con quien ya leía la versión.
+    { status: 'ok', zone: process.env.ZONE ?? 'web', version: process.env.APP_VERSION ?? 'dev' },
     { headers: noStore },
   );
 }

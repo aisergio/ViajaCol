@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { TripReadOnly } from '@/components/trips/TripReadOnly';
-import { resolveLocale } from '@/i18n/locale';
-import { Link } from '@/i18n/navigation';
+import { resolveLocale } from '@viajacol/shell/i18n/locale';
+import { Link } from '@viajacol/shell/i18n/navigation';
 import { catalogRefs } from '@/server/trips/catalog';
 import { loadSharedTrip } from '@/server/trips/shared';
 

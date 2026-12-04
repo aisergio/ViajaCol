@@ -2,17 +2,17 @@ import { getCards, getFeatured, getHomePhoto, REGION_CATEGORIES } from '@viajaco
 import type { Metadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { CatalogGrid } from '@/components/catalog/CatalogGrid';
-import { CatalogPhoto } from '@/components/catalog/CatalogPhoto';
-import { PageTransition } from '@/components/catalog/PageTransition';
-import { PhotoCredit } from '@/components/catalog/PhotoCredit';
-import { signInHref } from '@/features/account/model/session';
+import { CatalogGrid } from '@viajacol/catalog/components/catalog/CatalogGrid';
+import { CatalogPhoto } from '@viajacol/catalog/components/catalog/CatalogPhoto';
+import { PageTransition } from '@viajacol/catalog/components/catalog/PageTransition';
+import { PhotoCredit } from '@viajacol/catalog/components/catalog/PhotoCredit';
+import { signInHref } from '@viajacol/shell/features/account/model/session';
 import { NewsBadge, NewsNotice } from '@/features/personal-home/view/NewsMarks';
 import { PersonalHome } from '@/features/personal-home/view/PersonalHome';
 import { PersonalInvites } from '@/features/personal-home/view/PersonalInvites';
-import { resolveLocale } from '@/i18n/locale';
-import { buildAlternates } from '@/i18n/metadata';
-import { Link } from '@/i18n/navigation';
+import { resolveLocale } from '@viajacol/shell/i18n/locale';
+import { buildAlternates } from '@viajacol/shell/i18n/metadata';
+import { Link } from '@viajacol/shell/i18n/navigation';
 import { homeFor } from '@/server/auth/return-path';
 
 type Props = { params: Promise<{ locale: string }> };

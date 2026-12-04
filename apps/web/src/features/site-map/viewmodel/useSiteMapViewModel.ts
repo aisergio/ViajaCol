@@ -9,8 +9,8 @@ import {
   MAX_QUERY_LENGTH,
   sanitizeFilters,
   type CatalogFilters,
-} from '@/features/catalog-filters/model/filters';
-import { CATALOG_FILTER_PARSERS } from '@/features/catalog-filters/viewmodel/useCatalogFiltersViewModel';
+} from '@viajacol/catalog/features/catalog-filters/model/filters';
+import { CATALOG_FILTER_PARSERS } from '@viajacol/catalog/features/catalog-filters/viewmodel/useCatalogFiltersViewModel';
 import { filtersHref, toPins, type MapPin, type MapSite } from '../model/siteMap';
 
 /** 2D (póster) → cargando → 3D; sin WebGL o con una falla se queda en 2D con su aviso. */

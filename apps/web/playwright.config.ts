@@ -1,5 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
+// El sitio compuesto (spec 014): las dos zonas detrás del enrutador local, que reparte como CloudFront.
+// Antes hay que compilarlas (npm run build:zones).
 const PORT = 3100;
 const isCI = Boolean(process.env.CI);
 
@@ -21,9 +23,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `npx next start --port ${PORT}`,
+    command: `node ../../scripts/dev/zones.mjs start --port ${PORT}`,
     url: `http://localhost:${PORT}/ViajaCol`,
     reuseExistingServer: !isCI,
-    timeout: 120_000,
+    timeout: 180_000,
   },
 });

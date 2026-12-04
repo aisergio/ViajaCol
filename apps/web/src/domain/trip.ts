@@ -1,3 +1,4 @@
+import { CATALOG_KINDS, tripDayDate } from '@viajacol/contracts/mi-viaje';
 import { z } from 'zod';
 
 /** Límites del viaje (spec 007, Assumptions). */
@@ -12,7 +13,8 @@ export const TRIP_LIMITS = {
   text: 500,
 } as const;
 
-export const CATALOG_KINDS = ['sitio', 'fiesta', 'plato', 'experiencia'] as const;
+/** Los tipos de elemento son parte del contrato `mi-viaje` v1 (spec 014). */
+export { CATALOG_KINDS };
 export const ITEM_KINDS = [...CATALOG_KINDS, 'nota'] as const;
 export type CatalogKind = (typeof CATALOG_KINDS)[number];
 export type ItemKind = (typeof ITEM_KINDS)[number];
@@ -118,9 +120,8 @@ export function dayCount(startDate: string, endDate: string): number {
 }
 
 /** Fecha `AAAA-MM-DD` del día `day` del viaje. */
-export function dayDate(startDate: string, day: number): string {
-  return toIso(fromIso(startDate) + day * DAY_MS);
-}
+/** Fecha de un día del viaje: la regla es del contrato `mi-viaje` v1 (spec 014). */
+export const dayDate = tripDayDate;
 
 function fromIso(value: string): number {
   return Date.parse(`${value}T00:00:00Z`);

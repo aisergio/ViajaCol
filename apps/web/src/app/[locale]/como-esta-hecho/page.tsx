@@ -1,15 +1,15 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { PageTransition } from '@/components/catalog/PageTransition';
-import type { LocaleProps } from '@/components/catalog/pages';
+import { PageTransition } from '@viajacol/catalog/components/catalog/PageTransition';
+import type { LocaleProps } from '@viajacol/catalog/components/catalog/pages';
 import { ArchitectureDiagram } from '@/components/how-built/ArchitectureDiagram';
 import { DevToolsLabs } from '@/components/how-built/DevToolsLabs';
 import { withCode } from '@/components/how-built/withCode';
-import { SectionIntro } from '@/components/layout/SectionIntro';
+import { SectionIntro } from '@viajacol/shell/components/layout/SectionIntro';
 import { RouteModesTable } from '@/features/route-modes/view/RouteModesTable';
-import { LiveVitals } from '@/features/web-vitals/view/LiveVitals';
-import { resolveLocale } from '@/i18n/locale';
-import { buildAlternates } from '@/i18n/metadata';
+import { LiveVitals } from '@viajacol/shell/features/web-vitals/view/LiveVitals';
+import { resolveLocale } from '@viajacol/shell/i18n/locale';
+import { buildAlternates } from '@viajacol/shell/i18n/metadata';
 
 export async function generateMetadata({ params }: LocaleProps): Promise<Metadata> {
   const locale = resolveLocale((await params).locale);

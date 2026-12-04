@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og';
 import { getTranslations } from 'next-intl/server';
 import { dayCount } from '@/domain/trip';
-import { formatDateRange } from '@/lib/dates';
+import { formatDateRange } from '@viajacol/shell/lib/dates';
 import { loadSharedTrip } from '@/server/trips/shared';
 
 type Context = { params: Promise<{ shareId: string }> };

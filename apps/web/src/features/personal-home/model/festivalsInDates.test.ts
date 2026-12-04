@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { EditionsResponse, PublicEdition } from '@/domain/festival-edition';
+import type { EditionsResponse, PublicEdition } from '@viajacol/contracts/fiestas';
 import { FESTIVALS_SHOWN, festivalsInDates } from './festivalsInDates';
 
 const edition = (

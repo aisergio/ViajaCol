@@ -1,8 +1,10 @@
 @import 'tailwindcss';
 @import '@viajacol/ui/tokens.css';
 
-/* Tailwind solo escanea esta app: las clases de los componentes de packages/ui se declaran aquí. */
+/* Tailwind solo escanea esta app: las clases de los paquetes compartidos se declaran aquí (spec 014). */
 @source '../../../../packages/ui/src';
+@source '../../../../packages/shell/src';
+@source '../../../../packages/catalog/src';
 
 @custom-variant dark (&:where(.dark, .dark *));
 

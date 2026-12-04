@@ -21,7 +21,7 @@ import {
   applyDetails,
   toTripView,
 } from '@/domain/trip';
-import { redirect } from '@/i18n/navigation';
+import { redirect } from '@viajacol/shell/i18n/navigation';
 import { getAccountServices } from '@/server/account-services';
 import {
   type TripDeps,
@@ -34,7 +34,9 @@ import {
   mutateTrip,
 } from '@/server/application/trips/use-cases';
 import { getSessionUser } from '@/server/auth/session';
+import type { TripSummary } from '@viajacol/contracts/mi-viaje';
 import { catalogTitle } from '@/server/trips/catalog';
+import { toTripSummary } from '@/server/trips/summary';
 
 export type { TripView };
 export type TripActionError = TripResultError | 'sin-sesion' | 'no-disponible';
@@ -279,13 +281,8 @@ export async function dejarDeCompartir(tripId: string, expected: number) {
 
 // --- Desde el catálogo (US2) y el borrador (US5) ------------------------------------------------------
 
-export interface TripSummary {
-  tripId: string;
-  name: string;
-  startDate: string;
-  endDate: string;
-  count: number;
-}
+/** El resumen de un viaje es parte del contrato `mi-viaje` v1 (spec 014). */
+export type { TripSummary };
 
 export async function listarMisViajes(): Promise<
   { ok: true; trips: TripSummary[] } | { ok: false; error: TripActionError }
@@ -295,16 +292,7 @@ export async function listarMisViajes(): Promise<
   try {
     const { trips } = await getAccountServices();
     const list = await listTrips(trips, { sub: user.sub });
-    return {
-      ok: true,
-      trips: list.map((trip) => ({
-        tripId: trip.tripId,
-        name: trip.name,
-        startDate: trip.startDate,
-        endDate: trip.endDate,
-        count: trip.items.length,
-      })),
-    };
+    return { ok: true, trips: list.map(toTripSummary) };
   } catch {
     return { ok: false, error: 'no-disponible' };
   }

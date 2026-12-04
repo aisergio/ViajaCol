@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { getFormatter, getTranslations, setRequestLocale } from 'next-intl/server';
 import { DeleteAccountForm } from '@/features/account/view/DeleteAccountForm';
 import { ProfileForm } from '@/features/account/view/ProfileForm';
-import { resolveLocale } from '@/i18n/locale';
+import { resolveLocale } from '@viajacol/shell/i18n/locale';
 import { getAccountServices } from '@/server/account-services';
 import { ensureProfile } from '@/server/application/account/use-cases';
 import { homeFor } from '@/server/auth/return-path';

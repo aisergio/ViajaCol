@@ -1,14 +1,14 @@
 import { type Category, getCards, getDetail } from '@viajacol/content';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { PageTransition } from '@/components/catalog/PageTransition';
-import type { LocaleProps } from '@/components/catalog/pages';
-import { SectionIntro } from '@/components/layout/SectionIntro';
-import { QueryProvider } from '@/components/providers/QueryProvider';
+import { PageTransition } from '@viajacol/catalog/components/catalog/PageTransition';
+import type { LocaleProps } from '@viajacol/catalog/components/catalog/pages';
+import { SectionIntro } from '@viajacol/shell/components/layout/SectionIntro';
+import { QueryProvider } from '@viajacol/shell/components/providers/QueryProvider';
 import type { RecommenderCatalog, RecommenderPlace } from '@/features/recommender/model/recommend';
 import { Recommender } from '@/features/recommender/view/Recommender';
-import { resolveLocale } from '@/i18n/locale';
-import { buildAlternates } from '@/i18n/metadata';
+import { resolveLocale } from '@viajacol/shell/i18n/locale';
+import { buildAlternates } from '@viajacol/shell/i18n/metadata';
 
 export async function generateMetadata({ params }: LocaleProps): Promise<Metadata> {
   const locale = resolveLocale((await params).locale);

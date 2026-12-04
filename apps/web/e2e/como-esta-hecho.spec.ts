@@ -40,9 +40,10 @@ test.describe('cómo está hecho', () => {
     await expect(page.getByText('La tabla se carga cuando te acercas a ella.')).toBeAttached();
     await scrollToRoutes(page);
     const pages = page.getByRole('region', { name: 'Páginas' });
-    await expect(pages.getByRole('row', { name: /\/\[locale\]\/calendario / })).toContainText(
-      'ISR cada 3600 s',
-    );
+    // El calendario es de la zona eventos y las fichas de sitios, de web (spec 014, US6).
+    const calendar = pages.getByRole('row', { name: /\/\[locale\]\/calendario / });
+    await expect(calendar).toContainText('ISR cada 3600 s');
+    await expect(calendar).toContainText('eventos');
     await expect(pages.getByRole('row', { name: /\/\[locale\]\/sitios\/\[slug\] / })).toContainText(
       'Estática',
     );
@@ -54,8 +55,29 @@ test.describe('cómo está hecho', () => {
     await expect(page.getByText(/\d+ estáticas · \d+ con ISR · \d+ dinámicas/)).toBeVisible();
   });
 
-  test('sin la API de rutas, la tabla lo dice y el resto sigue (US2)', async ({ page }) => {
-    await page.route('**/ViajaCol/api/rutas', (route) =>
+  test('con la zona eventos caída, la tabla muestra web y dice qué zona falta (spec 014, US6)', async ({
+    page,
+  }) => {
+    await page.route('**/ViajaCol/api/eventos/rutas', (route) =>
+      route.fulfill({ status: 503, json: { error: 'unavailable' } }),
+    );
+    await page.goto('como-esta-hecho');
+    await scrollToRoutes(page);
+    await expect(
+      page.getByText('No llegaron las rutas de la zona eventos', { exact: false }),
+    ).toBeVisible({
+      timeout: 10_000,
+    });
+    const pages = page.getByRole('region', { name: 'Páginas' });
+    await expect(pages.getByRole('row', { name: /\/\[locale\]\/sitios\/\[slug\] / })).toContainText(
+      'web',
+    );
+  });
+
+  test('sin la API de rutas de ninguna zona, la tabla lo dice y el resto sigue (US2)', async ({
+    page,
+  }) => {
+    await page.route(/\/ViajaCol\/api\/(eventos\/)?rutas$/, (route) =>
       route.fulfill({ status: 503, json: { error: 'unavailable' } }),
     );
     await page.goto('como-esta-hecho');

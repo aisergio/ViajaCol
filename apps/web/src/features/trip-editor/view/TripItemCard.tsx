@@ -7,7 +7,7 @@ import { ArrowDown, ArrowUp, GripVertical, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { TRIP_LIMITS, type CatalogRef, type TripItem } from '@/domain/trip';
-import { Link } from '@/i18n/navigation';
+import { Link } from '@viajacol/shell/i18n/navigation';
 import { type BoardGroup, groupId } from '../model/board';
 import type { TripEditorViewModel } from '../viewmodel/useTripEditorViewModel';
 import { NoteForm } from './NoteForm';

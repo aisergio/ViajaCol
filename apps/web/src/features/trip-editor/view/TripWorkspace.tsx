@@ -12,7 +12,7 @@ import {
   dayCount,
   dayDate,
 } from '@/domain/trip';
-import { formatDateRange, formatTripDay } from '@/lib/dates';
+import { formatDateRange, formatTripDay } from '@viajacol/shell/lib/dates';
 import type { BoardGroup } from '../model/board';
 import {
   type EditorNotice,

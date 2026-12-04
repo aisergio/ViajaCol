@@ -1,4 +1,4 @@
-import { todayInColombia } from '@/lib/dates';
+import { todayInColombia } from '@viajacol/shell/lib/dates';
 import { getAccountServices } from '@/server/account-services';
 import { nextTripSummary } from '@/server/application/trips/use-cases';
 import { getAuthConfig } from '@/server/auth/auth';

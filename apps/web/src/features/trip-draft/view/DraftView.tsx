@@ -3,8 +3,8 @@
 import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useSyncExternalStore } from 'react';
-import { Link } from '@/i18n/navigation';
-import { useDraftStore } from '../model/draftStore';
+import { Link } from '@viajacol/shell/i18n/navigation';
+import { useDraftStore } from '@viajacol/catalog/features/trip-draft/model/draftStore';
 
 const KIND_PATH = {
   sitio: '/sitios',

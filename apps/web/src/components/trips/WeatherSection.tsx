@@ -1,5 +1,5 @@
 import { getTranslations } from 'next-intl/server';
-import { formatTripDay, monthName } from '@/lib/dates';
+import { formatTripDay, monthName } from '@viajacol/shell/lib/dates';
 import type { TripWeather } from '@/server/trips/weather';
 
 type Props = { weather: TripWeather; locale: 'es' | 'en' };

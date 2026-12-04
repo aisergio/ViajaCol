@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { signInHref } from '@/features/account/model/session';
+import { signInHref } from '@viajacol/shell/features/account/model/session';
 import { ConfirmAccountForm } from '@/features/account/view/ConfirmAccountForm';
-import { resolveLocale } from '@/i18n/locale';
+import { resolveLocale } from '@viajacol/shell/i18n/locale';
 import { confirmarCuenta } from './actions';
 
 type Props = { params: Promise<{ locale: string }> };

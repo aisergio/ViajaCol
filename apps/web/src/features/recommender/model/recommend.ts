@@ -1,5 +1,5 @@
 import type { RegionSlug } from '@viajacol/content/constants';
-import type { PublicEdition } from '@/domain/festival-edition';
+import type { PublicEdition } from '@viajacol/contracts/fiestas';
 import { dayDate } from '@/domain/trip';
 import type { ClimateData, PlaceClimate } from './climateQuery';
 

@@ -1,6 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 import { catalogKey, toTripView } from '@/domain/trip';
-import { resolveLocale } from '@/i18n/locale';
+import { resolveLocale } from '@viajacol/shell/i18n/locale';
 import { getAccountServices } from '@/server/account-services';
 import { getTrip } from '@/server/application/trips/use-cases';
 import { homeFor } from '@/server/auth/return-path';

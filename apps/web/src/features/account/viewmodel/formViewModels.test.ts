@@ -1,6 +1,6 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { useAccountStore } from '../model/accountStore';
+import { useAccountStore } from '@viajacol/shell/features/account/model/accountStore';
 import { useDeleteAccountViewModel } from './useDeleteAccountViewModel';
 import { useProfileViewModel } from './useProfileViewModel';
 

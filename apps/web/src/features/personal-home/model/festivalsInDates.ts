@@ -3,7 +3,7 @@ import {
   type PublicEdition,
   overlapsTrip,
   suggestedTripDay,
-} from '@/domain/festival-edition';
+} from '@viajacol/contracts/fiestas';
 
 /** Cuántas fiestas caben en la tarjeta; las demás quedan en el calendario. */
 export const FESTIVALS_SHOWN = 4;

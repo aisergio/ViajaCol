@@ -6,15 +6,15 @@ import { WeatherSection } from '@/components/trips/WeatherSection';
 import { toTripView } from '@/domain/trip';
 import { TripWorkspace } from '@/features/trip-editor/view/TripWorkspace';
 import { DeleteTripForm } from '@/features/trip-list/view/DeleteTripForm';
-import { resolveLocale } from '@/i18n/locale';
-import { Link } from '@/i18n/navigation';
+import { resolveLocale } from '@viajacol/shell/i18n/locale';
+import { Link } from '@viajacol/shell/i18n/navigation';
 import { getAccountServices } from '@/server/account-services';
 import { getTrip } from '@/server/application/trips/use-cases';
 import { getAuthConfig } from '@/server/auth/auth';
 import { homeFor } from '@/server/auth/return-path';
 import { getSessionUser } from '@/server/auth/session';
 import { catalogRefs } from '@/server/trips/catalog';
-import { loadEditions } from '@/server/festival-services';
+import { loadEditions } from '@/server/fiestas-client';
 import { festivalsForTrip } from '@/server/trips/context';
 import { weatherForTrip } from '@/server/trips/weather';
 import {

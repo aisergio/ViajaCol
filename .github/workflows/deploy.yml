@@ -1,13 +1,19 @@
 name: Despliegue
 
-# PR: solo compila el paquete de Lambda (evidencia de que se puede publicar).
-# main: compila en GitHub (arm64) y publica en un runner de CodeBuild con aprobación de `production`.
-# Manual: publicar de nuevo o restaurar una versión anterior sin recompilar.
+# Microfrontends (spec 014): una matriz por zona. El job `zonas` decide qué zonas cambiaron con el mapa de
+# zonas (packages/contracts/zones.json): un cambio solo en apps/<zona> publica esa zona; el código
+# compartido (packages, dependencias) y la publicación misma publican todas.
+#
+# PR: solo compila los paquetes de las zonas que cambian (evidencia de que se pueden publicar).
+# main: compila en GitHub (arm64) y publica en runners de CodeBuild, con una sola aprobación de
+# `production` para las zonas de la ejecución.
+# Manual: publicar una zona (o todas) o restaurar una versión anterior de una zona sin recompilar.
 #
 # La aprobación va en su propio job, en un runner de GitHub. Así los jobs de CodeBuild se crean ya
 # aprobados: si el job de CodeBuild esperara la aprobación, su runner (máximo 15 minutos) podría
 # arrancar antes y apagarse sin trabajo (ADR 0005). Por eso los secretos DEPLOY_* son del
-# repositorio y no del entorno.
+# repositorio y no del entorno. Las funciones de las zonas se derivan de DEPLOY_FUNCTION_NAME
+# (viajacol-web → viajacol-<zona>): no hay secretos nuevos.
 on:
   pull_request:
     paths:
@@ -16,6 +22,7 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - 'scripts/deploy/**'
+      - 'scripts/lib/**'
       - '.github/workflows/deploy.yml'
   push:
     branches: [main]
@@ -25,6 +32,7 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - 'scripts/deploy/**'
+      - 'scripts/lib/**'
       - '.github/workflows/deploy.yml'
   workflow_dispatch:
     inputs:
@@ -33,6 +41,11 @@ on:
         type: choice
         options: [publicar, restaurar]
         default: publicar
+      zona:
+        description: 'Zona (todas = las de packages/contracts/zones.json)'
+        type: choice
+        options: [todas, web, eventos]
+        default: todas
       version:
         description: 'Versión de Lambda a restaurar (vacío = la anterior a la actual)'
         type: string
@@ -50,11 +63,52 @@ env:
   PUBLIC_URL: https://aisergio.dev/ViajaCol
 
 jobs:
+  zonas:
+    name: Zonas que cambian
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    outputs:
+      zonas: ${{ steps.calcular.outputs.zonas }}
+      hay: ${{ steps.calcular.outputs.hay }}
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      - name: Calcular las zonas
+        id: calcular
+        env:
+          EVENTO: ${{ github.event_name }}
+          BASE_PR: ${{ github.event.pull_request.base.sha }}
+          ANTES: ${{ github.event.before }}
+          ZONA: ${{ inputs.zona }}
+        run: |
+          case "$EVENTO" in
+            workflow_dispatch) zonas=$(node scripts/deploy/changed-zones.mjs --zone "${ZONA:-todas}") ;;
+            pull_request) zonas=$(node scripts/deploy/changed-zones.mjs "$BASE_PR" "$GITHUB_SHA") ;;
+            *) zonas=$(node scripts/deploy/changed-zones.mjs "$ANTES" "$GITHUB_SHA") ;;
+          esac
+          echo "zonas=$zonas" >> "$GITHUB_OUTPUT"
+          if [ "$zonas" = "[]" ]; then echo "hay=false" >> "$GITHUB_OUTPUT"; else echo "hay=true" >> "$GITHUB_OUTPUT"; fi
+          echo "### Zonas de esta ejecución: \`$zonas\`" >> "$GITHUB_STEP_SUMMARY"
+
   paquete:
-    name: Paquete de Lambda (standalone)
-    if: github.event_name != 'workflow_dispatch' || inputs.accion == 'publicar'
+    name: Paquete de ${{ matrix.zona }} (standalone)
+    needs: zonas
+    if: needs.zonas.outputs.hay == 'true' && (github.event_name != 'workflow_dispatch' || inputs.accion == 'publicar')
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        zona: ${{ fromJSON(needs.zonas.outputs.zonas) }}
     steps:
       - name: Descargar el código
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -71,21 +125,23 @@ jobs:
         run: npm ci
 
       - name: Compilar y empaquetar
-        run: bash scripts/deploy/build-web.sh
+        run: bash scripts/deploy/build-zone.sh "$ZONA"
         env:
+          ZONA: ${{ matrix.zona }}
           APP_VERSION: ${{ github.sha }}
 
       - name: Guardar el paquete
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: web-${{ github.sha }}
-          path: dist/web
+          name: ${{ matrix.zona }}-${{ github.sha }}
+          path: dist/${{ matrix.zona }}
           retention-days: 7
           if-no-files-found: error
 
   aprobar:
     name: Aprobación de producción
-    if: github.event_name != 'pull_request'
+    needs: zonas
+    if: github.event_name != 'pull_request' && needs.zonas.outputs.hay == 'true'
     runs-on: ubuntu-24.04-arm
     environment:
       name: production
@@ -93,16 +149,23 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Registrar la aprobación
-        run: echo "Aprobado ($GITHUB_EVENT_NAME) para el commit $GITHUB_SHA"
+        env:
+          ZONAS: ${{ needs.zonas.outputs.zonas }}
+        run: echo "Aprobado ($GITHUB_EVENT_NAME) para el commit $GITHUB_SHA y las zonas $ZONAS"
 
   publicar:
-    name: Publicar en producción
-    needs: [paquete, aprobar]
+    name: Publicar ${{ matrix.zona }}
+    needs: [zonas, paquete, aprobar]
     if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.accion == 'publicar')
+    strategy:
+      # Una zona que falla no cancela las demás: cada una conserva o cambia su versión sola (FR-021).
+      fail-fast: false
+      matrix:
+        zona: ${{ fromJSON(needs.zonas.outputs.zonas) }}
     # Runner de CodeBuild (infra/live/deploy.tf): solo acepta jobs de la cuenta del responsable.
     runs-on:
       - codebuild-viajacol-deploy-${{ github.run_id }}-${{ github.run_attempt }}
-      - publicar
+      - publicar-${{ matrix.zona }}
     timeout-minutes: 15
     steps:
       - name: Descargar el código
@@ -113,31 +176,38 @@ jobs:
       - name: Traer el paquete
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: web-${{ github.sha }}
-          path: dist/web
+          name: ${{ matrix.zona }}-${{ github.sha }}
+          path: dist/${{ matrix.zona }}
 
       - name: Publicar
-        run: bash scripts/deploy/publish-web.sh
+        run: bash scripts/deploy/publish-zone.sh "$ZONA"
         env:
+          ZONA: ${{ matrix.zona }}
           STATIC_BUCKET: ${{ secrets.DEPLOY_STATIC_BUCKET }}
           ARTIFACTS_BUCKET: ${{ secrets.DEPLOY_ARTIFACTS_BUCKET }}
-          FUNCTION_NAME: ${{ secrets.DEPLOY_FUNCTION_NAME }}
+          WEB_FUNCTION_NAME: ${{ secrets.DEPLOY_FUNCTION_NAME }}
           DISTRIBUTION_ID: ${{ secrets.DEPLOY_DISTRIBUTION_ID }}
 
       - name: Prueba de humo
-        run: bash scripts/deploy/smoke.sh
+        run: bash scripts/deploy/smoke.sh "$ZONA"
         env:
+          ZONA: ${{ matrix.zona }}
           EXPECTED_VERSION: ${{ github.sha }}
+          WEB_FUNCTION_NAME: ${{ secrets.DEPLOY_FUNCTION_NAME }}
           CF_DOMAIN: ${{ secrets.DEPLOY_CF_DOMAIN }}
-          FUNCTION_URL: ${{ secrets.DEPLOY_FUNCTION_URL }}
+          FUNCTION_URL: ${{ matrix.zona == 'web' && secrets.DEPLOY_FUNCTION_URL || '' }}
 
   restaurar:
-    name: Restaurar versión
-    needs: aprobar
+    name: Restaurar ${{ matrix.zona }}
+    needs: [zonas, aprobar]
     if: github.event_name == 'workflow_dispatch' && inputs.accion == 'restaurar'
+    strategy:
+      fail-fast: false
+      matrix:
+        zona: ${{ fromJSON(needs.zonas.outputs.zonas) }}
     runs-on:
       - codebuild-viajacol-deploy-${{ github.run_id }}-${{ github.run_attempt }}
-      - restaurar
+      - restaurar-${{ matrix.zona }}
     timeout-minutes: 10
     steps:
       - name: Descargar el código
@@ -146,14 +216,17 @@ jobs:
           persist-credentials: false
 
       - name: Mover el alias live
-        run: bash scripts/deploy/rollback.sh
+        run: bash scripts/deploy/rollback.sh "$ZONA"
         env:
-          FUNCTION_NAME: ${{ secrets.DEPLOY_FUNCTION_NAME }}
+          ZONA: ${{ matrix.zona }}
+          WEB_FUNCTION_NAME: ${{ secrets.DEPLOY_FUNCTION_NAME }}
           DISTRIBUTION_ID: ${{ secrets.DEPLOY_DISTRIBUTION_ID }}
           TARGET_VERSION: ${{ inputs.version }}
 
       - name: Prueba de humo
-        run: bash scripts/deploy/smoke.sh
+        run: bash scripts/deploy/smoke.sh "$ZONA"
         env:
+          ZONA: ${{ matrix.zona }}
+          WEB_FUNCTION_NAME: ${{ secrets.DEPLOY_FUNCTION_NAME }}
           CF_DOMAIN: ${{ secrets.DEPLOY_CF_DOMAIN }}
-          FUNCTION_URL: ${{ secrets.DEPLOY_FUNCTION_URL }}
+          FUNCTION_URL: ${{ matrix.zona == 'web' && secrets.DEPLOY_FUNCTION_URL || '' }}

@@ -120,3 +120,15 @@ variable "web_memory_mb" {
   type        = number
   default     = 1024
 }
+
+variable "routed_zones" {
+  description = "Zonas (de packages/contracts/zones.json) cuyo reparto está activo en CloudFront. Una zona se crea y se publica antes de recibir tráfico; se agrega aquí para el corte (spec 014, quickstart §5)."
+  type        = list(string)
+  default     = ["eventos"]
+}
+
+variable "zone_memory_mb" {
+  description = "Memoria de las funciones de las zonas distintas de web."
+  type        = number
+  default     = 1024
+}

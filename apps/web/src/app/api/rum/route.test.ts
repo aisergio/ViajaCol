@@ -2,10 +2,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const loadPageTemplates = vi.fn();
-vi.mock('@/server/route-modes/routeModes', () => ({ loadPageTemplates }));
+vi.mock('@viajacol/shell/server/route-modes/routeModes', () => ({ loadPageTemplates }));
 
 const { POST } = await import('./route');
-const { resetRumQuota } = await import('@/server/rum/throttle');
+const { resetRumQuota } = await import('@viajacol/shell/server/rum/throttle');
 
 const valid = {
   v: 1,

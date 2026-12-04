@@ -1,5 +1,4 @@
 import type { RegionSlug } from '@viajacol/content/constants';
-import type { CatalogFilters } from '@/features/catalog-filters/model/filters';
 
 /**
  * Modelo del mapa de sitios (spec 008): funciones puras que usan el ViewModel, el póster y la escena 3D.
@@ -62,16 +61,5 @@ export function toPins(
 /** GeoJSON de los sitios que genera `scripts/geo/build-map.ts` (FR-010), con el basePath del sitio. */
 export const SITES_GEOJSON_URL = '/ViajaCol/geo/sitios.geojson';
 
-/** Ruta con los filtros de Sitios (`?region=&q=`) y, si se pide, el sitio elegido (FR-005). */
-export function filtersHref(
-  pathname: '/sitios' | '/mapa',
-  filters: Pick<CatalogFilters, 'region' | 'query'>,
-  selected?: string | null,
-): string {
-  const params = new URLSearchParams();
-  if (filters.region) params.set('region', filters.region);
-  if (filters.query.trim()) params.set('q', filters.query.trim());
-  if (selected) params.set('sitio', selected);
-  const query = params.toString();
-  return query ? `${pathname}?${query}` : pathname;
-}
+/** Ruta con los filtros de Sitios: vive en el catálogo compartido (spec 014). */
+export { filtersHref } from '@viajacol/catalog/features/catalog-filters/model/filters';

@@ -1,4 +1,4 @@
-import { resolveLocale } from '@/i18n/locale';
+import { resolveLocale } from '@viajacol/shell/i18n/locale';
 import { getAuth, getAuthConfig } from '@/server/auth/auth';
 import { clearSessionCookies } from '@/server/auth/cookies';
 import { homeFor } from '@/server/auth/return-path';

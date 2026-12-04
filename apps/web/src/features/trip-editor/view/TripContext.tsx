@@ -3,7 +3,7 @@
 import { Check, Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { CatalogRef, FestivalSuggestion, TripItem, TripView } from '@/domain/trip';
-import { Link } from '@/i18n/navigation';
+import { Link } from '@viajacol/shell/i18n/navigation';
 import type { BoardGroup } from '../model/board';
 
 type FestivalsProps = {

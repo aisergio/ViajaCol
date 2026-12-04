@@ -243,6 +243,12 @@
         "what": "Rejects anything without the Worker's secret, caches according to Next.js's `Cache-Control`, signs requests to Lambda and S3 with OAC (SigV4) and adds the security headers.",
         "devtools": "`x-cache` (Hit or Miss from cloudfront), `age`, `x-amz-cf-pop` and `server-timing` with CDN timings; also `content-security-policy` and `strict-transport-security`."
       },
+      "zones": {
+        "name": "Zones (micro-frontends)",
+        "tech": "web and eventos · Next.js Multi-Zones · one zone map",
+        "what": "CloudFront routes by path: `/fiestas`, `/calendario` and `/api/fiestas` go to the eventos zone and everything else to the web zone. Each zone is a Next.js app with its own function, version and asset prefix, and is published without touching the other. They cooperate through versioned contracts, never by sharing server code.",
+        "devtools": "Each document carries `x-viajacol-zone` (web or eventos) and the eventos scripts come from `/ViajaCol/eventos-static/`. Changing zones loads a new document, prepared ahead by the Speculation Rules (Application → Speculative loads)."
+      },
       "s3": {
         "name": "S3",
         "tech": "Static files: CloudFront answers without Lambda",
@@ -251,9 +257,9 @@
       },
       "lambda": {
         "name": "Lambda with Next.js",
-        "tech": "Node 24 arm64 · standalone server · Lambda Web Adapter with streaming",
-        "what": "Renders the server components, serves the Route Handlers (`/api/...`) and the Server Actions with Zod and session checks, and streams the HTML in chunks. The `live` alias points to the published version.",
-        "devtools": "The document's `cache-control` header tells whether the page is static, ISR or dynamic; `/api/health` shows the published commit and `/api/rutas` each route's mode."
+        "tech": "One function per zone · Node 24 arm64 · standalone server · Lambda Web Adapter with streaming",
+        "what": "Renders the server components, serves the Route Handlers (`/api/...`) and the Server Actions with Zod and session checks, and streams the HTML in chunks. Each zone's `live` alias points to its published version: restoring a zone means moving its alias.",
+        "devtools": "The document's `cache-control` header tells whether the page is static, ISR or dynamic; `/api/health` and `/api/eventos/health` show each zone's commit, and the table below each route's mode."
       },
       "data": {
         "name": "Data and services",
@@ -264,7 +270,7 @@
       "cloudwatch": {
         "name": "CloudWatch",
         "tech": "Logs · RUM metrics with EMF · alarms · dashboard",
-        "what": "Receives the function's logs. Each request to `/api/rum` writes an EMF line, from which CloudWatch extracts LCP, INP, CLS, FCP and TTFB in the `ViajaCol/RUM` namespace; a dashboard shows the p75.",
+        "what": "Receives each function's logs. Each zone's RUM route writes an EMF line with the `Zone` dimension, from which CloudWatch extracts LCP, INP, CLS, FCP and TTFB in the `ViajaCol/RUM` namespace; a dashboard compares the zones' p75.",
         "devtools": "In Network, filter by `rum`: the request leaves when the tab is hidden (type `ping`) and answers 204."
       }
     },
@@ -309,11 +315,12 @@
     },
     "routes": {
       "title": "How each route is generated",
-      "intro": "The table comes from the manifests of the build serving this page (`/api/rutas`), not from a hand-written list: when a spec adds a route, it shows up here once published.",
+      "intro": "The table combines the build manifests of each zone (`/api/rutas` in web and `/api/eventos/rutas` in eventos), not a hand-written list: when a spec adds a route, it shows up here once its zone is published.",
       "deferred": "The table loads as you get close to it.",
       "loading": "Reading the build's routes…",
       "error": "The build's routes aren't available right now. The rest of the page works.",
-      "version": "Build {version}",
+      "zoneVersion": "{zone}: build {version}",
+      "missing": "The routes of the {zones} zone did not arrive: the table shows the others. Each zone is published and responds on its own.",
       "summary": "{static} static · {isr} with ISR · {dynamic} dynamic",
       "kinds": {
         "page": "Pages",
@@ -322,6 +329,7 @@
       },
       "columns": {
         "route": "Route",
+        "zone": "Zone",
         "mode": "Mode",
         "prerendered": "Generated at build",
         "js": "Initial JS (uncompressed)"

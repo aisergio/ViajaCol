@@ -1,7 +1,7 @@
 import { queryOptions } from '@tanstack/react-query';
 import { z } from 'zod';
 import type { NextTripSummary } from '@/domain/trip';
-import { BASE_PATH } from '@/features/account/model/session';
+import { BASE_PATH } from '@viajacol/shell/features/account/model/session';
 
 /**
  * Servicio de cliente del próximo viaje (spec 010, contracts/api.md). Estado de servidor: la fuente de
