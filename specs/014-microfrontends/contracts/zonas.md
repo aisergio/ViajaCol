@@ -30,7 +30,8 @@ Entrada: la ruta pública con `basePath` (por ejemplo `/ViajaCol/en/fiestas/carn
    la ruta es de esa zona.
 3. Si el resto es `/en` o empieza por `/en/`, se quita el prefijo de idioma para comparar las páginas
    (las rutas de API nunca llevan idioma).
-4. Una ruta `r` de página o de API reclama la ruta si es exactamente `r` o si empieza por `r/`.
+4. Una ruta `r` de página o de API reclama la ruta si el resto **empieza por** `r` (la misma regla que el
+   patrón `r*` de CloudFront: `/fiestasx` también es de eventos y responde su 404).
 5. Si ninguna zona la reclama, es de la zona por defecto.
 
 ## Patrones de CloudFront (derivados en Terraform, en este orden)
@@ -38,9 +39,11 @@ Entrada: la ruta pública con `basePath` (por ejemplo `/ViajaCol/en/fiestas/carn
 | Para | Patrones | Origen |
 |---|---|---|
 | Prefijo de recursos `p` | `/ViajaCol{p}/_next/static/*` | Bucket de estáticos, caché inmutable |
-| Página `r` | `/ViajaCol{r}`, `/ViajaCol{r}/*`, `/ViajaCol/en{r}`, `/ViajaCol/en{r}/*` | Function URL de la zona |
-| API `a` | `/ViajaCol{a}`, `/ViajaCol{a}/*` | Function URL de la zona |
-| El resto | comportamiento por defecto y los cuatro de la E2 (`_next/static`, `media`, `_next/image`) | Zona web y bucket |
+| Página `r` | `/ViajaCol{r}*` y `/ViajaCol/en{r}*` | Function URL de la zona |
+| API `a` | `/ViajaCol{a}*` | Function URL de la zona |
+| El resto | comportamiento por defecto y los tres de la E2 (`_next/static`, `media`, `_next/image`) | Zona web y bucket |
+
+Eventos agrega 7 comportamientos (11 en total, de 25 posibles); la zona de guías llegará a 15.
 
 Todos usan la función `origin-guard` (secreto del Worker), la política de cabeceras de seguridad y la
 política de caché dinámica de la E2, que respeta el `Cache-Control` de cada zona.
@@ -56,7 +59,7 @@ Las reglas incluyen las rutas de página de las **otras** zonas, con y sin `/en`
     {
       "where": {
         "and": [
-          { "or": [{ "href_matches": "/ViajaCol/fiestas" }, { "href_matches": "/ViajaCol/fiestas/*" }, "…"] },
+          { "or": [{ "href_matches": "/ViajaCol/fiestas*" }, { "href_matches": "/ViajaCol/en/fiestas*" }, "…"] },
           { "not": { "or": [{ "href_matches": "/ViajaCol/entrar*" }, "…"] } }
         ]
       },

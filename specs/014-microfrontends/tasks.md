@@ -41,8 +41,9 @@ escriben antes que su implementación.
   MapaDeZonas.zones.owner, MapaDeZonas.zones.assetPrefix, MapaDeZonas.zones.pages, MapaDeZonas.zones.api,
   MapaDeZonas.zones.devPort).
 - [ ] T002 [P] Crear `packages/shell/` y `packages/catalog/` con `package.json` (peer dependencies de
-  next, react, next-intl, nuqs, TanStack Query, Zustand y lucide-react), `vitest.config.ts` (jsdom, React y
-  el stub de `server-only`) y `vitest.setup.ts`.
+  next, react, next-intl, nuqs, TanStack Query, Zustand y lucide-react), `vitest.config.ts` (jsdom, React,
+  el stub de `server-only` y umbrales de cobertura del 80 % en `model/`, `viewmodel/`, `domain/` y
+  `server/`) y `vitest.setup.ts`. En `packages/contracts`, el umbral cubre todo `src/`.
 - [ ] T003 [P] Crear `apps/eventos/` con:
   - `package.json` (`@viajacol/eventos`; dev y start en 3102);
   - `next.config.ts`: `basePath` `/ViajaCol`, `assetPrefix` `/ViajaCol/eventos-static`,
@@ -234,7 +235,8 @@ menos de 1 min y no cambia web.
 - [ ] T034 [US3] Reescribir `.github/workflows/deploy.yml`:
   - job `zonas`, con matriz y filtros de ruta;
   - `paquete` por zona y una sola `aprobar`;
-  - `publicar` por zona;
+  - `publicar` por zona, con `fail-fast: false` para que la falla de una zona no cancele las demás
+    (FR-021);
   - `workflow_dispatch` con `zona` (`web`, `eventos` o `todas`) para publicar o restaurar.
 - [ ] T035 [US3] Terraform:
   - `infra/live/zones.tf`: lee `zones.json`, instancia `module "zone"` para cada zona distinta de la por
@@ -327,6 +329,9 @@ compuesto.
   3100. Escribir `apps/web/e2e/zonas.spec.ts`, que cubre:
   - la cabecera de zona por sección y el prefijo de recursos;
   - web → eventos → web con documentos nuevos, y fiesta en ventana solo dentro de eventos;
+  - «Fiestas» marcado en el menú de eventos (FR-010) y el selector de idioma en eventos (FR-011);
+  - la sesión reconocida en eventos: cookie indicadora y `/api/cuenta/yo` interceptado, como en
+    `cuenta.spec.ts` (FR-012, SC-005);
   - las reglas de precarga presentes;
   - el borrador compartido;
   - el 403 de la interfaz de viajes desde otro sitio;

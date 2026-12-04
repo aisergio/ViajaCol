@@ -65,14 +65,15 @@ del Worker de Cloudflare en `aisergio.dev/ViajaCol*`.
 - Costo ≤ US$10/mes: la segunda función entra en el nivel gratuito.
 - Paquete de Lambda < 250 MiB por zona.
 - Sin secretos nuevos en GitHub: los nombres de las funciones se derivan del secreto existente.
-- CloudFront admite 25 comportamientos por distribución; se usan 4 hoy y unos 10 con eventos.
+- CloudFront admite 25 comportamientos por distribución. Hoy hay 4 (el de por defecto y 3 ordenados);
+  con eventos serán 11 y con guías, 15 (patrones de prefijo, research D-04).
 
 **Scale/Scope**:
 
 - 2 zonas; la tercera llega con la spec 015.
 - Unas 100 piezas de código movidas a paquetes (~6.000 líneas, sobre todo movimientos sin cambios).
 - 4 contratos v1.
-- 6 comportamientos de CloudFront nuevos.
+- 7 comportamientos de CloudFront nuevos.
 
 ## Constitution Check
 

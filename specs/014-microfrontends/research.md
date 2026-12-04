@@ -51,16 +51,24 @@ actual de `apps/web`.
 
 ## D-04 · Patrones de ruta y prefijo de recursos
 
-- **Decision**: para cada ruta de página `r` se generan `/ViajaCol{r}`, `/ViajaCol{r}/*`, `/ViajaCol/en{r}`
-  y `/ViajaCol/en{r}/*`. Para cada ruta de API `a` se generan `/ViajaCol{a}` y `/ViajaCol{a}/*`. El
-  prefijo de eventos es `/ViajaCol/eventos-static` y su comportamiento apunta al bucket de estáticos
-  (`/ViajaCol/eventos-static/_next/static/*`), con caché inmutable como el de web. En Next.js,
-  `assetPrefix: '/ViajaCol/eventos-static'`, porque el prefijo reemplaza al `basePath` en los recursos.
-- **Rationale**: los patrones exactos (sin `*` pegado al nombre) evitan que `/fiestasx` vaya a eventos.
-  Los recursos con hash no chocan entre zonas porque viven bajo prefijos distintos, y quedan en S3 entre
-  publicaciones: las restauraciones y las pestañas abiertas los siguen encontrando (FR-005).
-- **Alternatives considered**: servir los recursos desde la Lambda de cada zona (más invocaciones y
-  arranques en frío por cada script); un bucket por zona (más recursos sin beneficio).
+- **Decision**: patrones de prefijo, la misma regla en CloudFront y en `zoneForPath`:
+  - por cada ruta de página `r`: `/ViajaCol{r}*` y `/ViajaCol/en{r}*`;
+  - por cada ruta de API `a`: `/ViajaCol{a}*`;
+  - el prefijo de eventos (`/ViajaCol/eventos-static`) tiene un comportamiento hacia el bucket de
+    estáticos (`/ViajaCol/eventos-static/_next/static/*`), con caché inmutable como el de web.
+
+  En Next.js, `assetPrefix: '/ViajaCol/eventos-static'`, porque el prefijo reemplaza al `basePath` en los
+  recursos.
+- **Rationale**:
+  - CloudFront admite 25 comportamientos por distribución. Con prefijos, eventos agrega 7 (11 en total)
+    y guías llegará a 15; con patrones exactos (`{r}` y `{r}/*` por separado) serían 17 y 24.
+  - El costo aceptado es que una ruta inexistente como `/fiestasx` la responde eventos con su 404, que
+    tiene el mismo aspecto del sitio.
+  - Los recursos con hash no chocan entre zonas porque viven bajo prefijos distintos, y quedan en S3
+    entre publicaciones: las restauraciones y las pestañas abiertas los siguen encontrando (FR-005).
+- **Alternatives considered**: patrones exactos (casi agotan el límite con la tercera zona); servir los
+  recursos desde la Lambda de cada zona (más invocaciones y arranques en frío por cada script); un bucket
+  por zona (más recursos sin beneficio).
 
 ## D-05 · Paquetes compartidos: shell, catálogo y contratos
 
