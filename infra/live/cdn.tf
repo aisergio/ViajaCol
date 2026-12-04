@@ -262,6 +262,26 @@ resource "aws_cloudfront_distribution" "web" {
     origin_access_control_id = aws_cloudfront_origin_access_control.s3.id
   }
 
+  # Un origen por zona distinta de la por defecto (spec 014, zones.tf): su Function URL con OAC.
+  dynamic "origin" {
+    for_each = module.zone
+
+    content {
+      origin_id                = origin.key
+      domain_name              = origin.value.function_url_host
+      origin_access_control_id = aws_cloudfront_origin_access_control.lambda.id
+
+      custom_origin_config {
+        http_port                = 80
+        https_port               = 443
+        origin_protocol_policy   = "https-only"
+        origin_ssl_protocols     = ["TLSv1.2"]
+        origin_read_timeout      = 30
+        origin_keepalive_timeout = 5
+      }
+    }
+  }
+
   # Todo lo demás (incluido /ViajaCol sin barra final) va a Next.js.
   default_cache_behavior {
     target_origin_id           = "web"
@@ -326,6 +346,50 @@ resource "aws_cloudfront_distribution" "web" {
     function_association {
       event_type   = "viewer-request"
       function_arn = aws_cloudfront_function.origin_guard.arn
+    }
+  }
+
+  # Recursos con hash de cada zona, bajo su prefijo (assetPrefix): caché inmutable desde S3 (spec 014).
+  dynamic "ordered_cache_behavior" {
+    for_each = local.zone_asset_behaviors
+
+    content {
+      path_pattern               = ordered_cache_behavior.value
+      target_origin_id           = "static"
+      viewer_protocol_policy     = "https-only"
+      allowed_methods            = local.cached_methods
+      cached_methods             = local.cached_methods
+      compress                   = true
+      cache_policy_id            = data.aws_cloudfront_cache_policy.caching_optimized.id
+      response_headers_policy_id = aws_cloudfront_response_headers_policy.security.id
+
+      function_association {
+        event_type   = "viewer-request"
+        function_arn = aws_cloudfront_function.origin_guard.arn
+      }
+    }
+  }
+
+  # Reparto por ruta (Multi-Zones, spec 014): las páginas y la API de cada zona van a su función, con las
+  # mismas políticas que la zona web. Solo para las zonas de var.routed_zones.
+  dynamic "ordered_cache_behavior" {
+    for_each = local.zone_route_behaviors
+
+    content {
+      path_pattern               = ordered_cache_behavior.value.pattern
+      target_origin_id           = ordered_cache_behavior.value.zone
+      viewer_protocol_policy     = "https-only"
+      allowed_methods            = local.all_methods
+      cached_methods             = local.cached_methods
+      compress                   = true
+      cache_policy_id            = aws_cloudfront_cache_policy.dynamic.id
+      origin_request_policy_id   = data.aws_cloudfront_origin_request_policy.all_viewer_except_host.id
+      response_headers_policy_id = aws_cloudfront_response_headers_policy.security.id
+
+      function_association {
+        event_type   = "viewer-request"
+        function_arn = aws_cloudfront_function.origin_guard.arn
+      }
     }
   }
 

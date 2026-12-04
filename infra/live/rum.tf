@@ -1,17 +1,20 @@
-# RUM (spec 011): `/api/rum` escribe una línea EMF por navegación en el registro de la función y
+# RUM (spec 011; distribuido por zona en la spec 014): la ruta RUM de cada zona escribe una línea EMF por navegación en el registro de la función y
 # CloudWatch Logs extrae las métricas del namespace ViajaCol/RUM (research D-01). No hace falta ningún
 # permiso nuevo: la función ya escribe en su grupo de registros. Aquí van el tablero (los tres primeros
 # son gratis) y una consulta guardada de Logs Insights con el p75 por ruta.
 
 locals {
   rum_namespace = "ViajaCol/RUM"
-  rum_metric    = { for name in ["LCP", "INP", "CLS", "FCP", "TTFB"] : name => [local.rum_namespace, name, "Zone", "web"] }
+  # RUM distribuido (spec 014, contracts/rum.md): cada zona escribe sus líneas EMF con la dimensión Zone en
+  # su propio grupo de registros. Cada gráfico muestra una serie por zona.
+  rum_series     = { for name in ["LCP", "INP", "CLS", "FCP", "TTFB"] : name => [for zone in local.zone_names : [local.rum_namespace, name, "Zone", zone]] }
+  rum_log_groups = concat([module.web.log_group_name], [for name, zone in module.zone : zone.log_group_name])
 
   # p75 por ruta: la ruta, el idioma y el tipo de navegación van como propiedades de la línea EMF, no como
   # dimensiones (research D-02), así que se calculan aquí sin crear métricas.
   rum_by_route_query = <<-EOT
     filter event = "rum"
-    | stats count(*) as navegaciones, pct(LCP, 75) as LCP_p75, pct(INP, 75) as INP_p75, pct(CLS, 75) as CLS_p75, pct(TTFB, 75) as TTFB_p75 by route
+    | stats count(*) as navegaciones, pct(LCP, 75) as LCP_p75, pct(INP, 75) as INP_p75, pct(CLS, 75) as CLS_p75, pct(TTFB, 75) as TTFB_p75 by Zone, route
     | sort navegaciones desc
   EOT
 }
@@ -32,7 +35,7 @@ resource "aws_cloudwatch_dashboard" "rum" {
           view    = "timeSeries"
           stat    = "p75"
           period  = 3600
-          metrics = [local.rum_metric.LCP, local.rum_metric.FCP, local.rum_metric.TTFB]
+          metrics = concat(local.rum_series.LCP, local.rum_series.FCP, local.rum_series.TTFB)
           yAxis   = { left = { min = 0 } }
           annotations = {
             horizontal = [{ label = "LCP bueno (2,5 s)", value = 2500 }]
@@ -51,7 +54,7 @@ resource "aws_cloudwatch_dashboard" "rum" {
           view    = "timeSeries"
           stat    = "p75"
           period  = 3600
-          metrics = [local.rum_metric.INP]
+          metrics = local.rum_series.INP
           yAxis   = { left = { min = 0 } }
           annotations = {
             horizontal = [{ label = "Bueno (200 ms)", value = 200 }]
@@ -70,7 +73,7 @@ resource "aws_cloudwatch_dashboard" "rum" {
           view    = "timeSeries"
           stat    = "p75"
           period  = 3600
-          metrics = [local.rum_metric.CLS]
+          metrics = local.rum_series.CLS
           yAxis   = { left = { min = 0 } }
           annotations = {
             horizontal = [{ label = "Bueno (0,1)", value = 0.1 }]
@@ -89,7 +92,7 @@ resource "aws_cloudwatch_dashboard" "rum" {
           view    = "timeSeries"
           stat    = "SampleCount"
           period  = 3600
-          metrics = [for name in ["LCP", "INP", "CLS", "FCP", "TTFB"] : local.rum_metric[name]]
+          metrics = flatten([for name in ["LCP", "INP", "CLS", "FCP", "TTFB"] : local.rum_series[name]])
         }
       },
       {
@@ -99,10 +102,10 @@ resource "aws_cloudwatch_dashboard" "rum" {
         width  = 12
         height = 6
         properties = {
-          title  = "p75 por ruta (Logs Insights)"
+          title  = "p75 por zona y ruta (Logs Insights)"
           region = var.region
           view   = "table"
-          query  = "SOURCE '${module.web.log_group_name}' | ${trimspace(local.rum_by_route_query)}"
+          query  = "${join(" | ", [for group in local.rum_log_groups : "SOURCE '${group}'"])} | ${trimspace(local.rum_by_route_query)}"
         }
       },
     ]

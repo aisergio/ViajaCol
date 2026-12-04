@@ -1,4 +1,4 @@
-# Zona web (E2): una sola app Next.js. En la E3 este bloque se repite por dominio (Multi-Zones).
+# Zona web: la zona por defecto (spec 014). Las demás zonas salen del mapa de zonas en zones.tf.
 
 locals {
   lwa_layer_zip = "${path.module}/.build/lambda-adapter-arm64-${var.lwa_version}.zip"
@@ -38,7 +38,8 @@ module "web" {
     COGNITO_DOMAIN       = local.cognito_host
     USERS_TABLE          = aws_dynamodb_table.users.name
     TRIPS_TABLE          = aws_dynamodb_table.trips.name
-    EVENTS_TABLE         = aws_dynamodb_table.events.name
+    # Las fechas de las fiestas son de la zona eventos: web las pide a su API pública (spec 014, D-09).
+    FIESTAS_API_URL = "${local.site_origin}/${var.base_path}/api/fiestas"
   }
 }
 

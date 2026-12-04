@@ -1,11 +1,17 @@
 #!/usr/bin/env bash
-# Restaura el alias live a una versión ya publicada, sin recompilar (US3). Sin TARGET_VERSION usa la
-# versión inmediatamente anterior a la actual. Los estáticos de esa versión siguen en S3 (FR-016).
+# Restaura el alias live de una zona a una versión ya publicada, sin recompilar (spec 003 US3; spec 014
+# FR-018). Sin TARGET_VERSION usa la versión inmediatamente anterior a la actual. Los estáticos de esa
+# versión siguen en S3 (FR-005) y las demás zonas no cambian.
+#
+# Uso: bash scripts/deploy/rollback.sh <zona>
 set -euo pipefail
 
-: "${FUNCTION_NAME:?Falta FUNCTION_NAME}" "${DISTRIBUTION_ID:?Falta DISTRIBUTION_ID}"
+ZONE="${1:?Uso: rollback.sh <zona>}"
+: "${WEB_FUNCTION_NAME:?Falta WEB_FUNCTION_NAME}" "${DISTRIBUTION_ID:?Falta DISTRIBUTION_ID}"
 export AWS_REGION="${AWS_REGION:-us-east-2}"
-BASE_PATH="ViajaCol"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+FUNCTION_NAME="${WEB_FUNCTION_NAME%-web}-$ZONE"
+mapfile -t PATHS < <(node "$ROOT/scripts/deploy/zone-info.mjs" "$ZONE" invalidation)
 START=$(date +%s)
 
 CURRENT=$(aws lambda get-alias --function-name "$FUNCTION_NAME" --name live --query FunctionVersion --output text)
@@ -16,7 +22,7 @@ if [ -z "$TARGET" ]; then
     tr '\t' '\n' | sort -n | awk -v current="$CURRENT" '$1 < current' | tail -n 1)
 fi
 if ! [[ "$TARGET" =~ ^[0-9]+$ ]]; then
-  echo "::error::No hay una versión válida para restaurar (actual: $CURRENT, pedida: ${TARGET:-ninguna})"
+  echo "::error::No hay una versión válida para restaurar en $ZONE (actual: $CURRENT, pedida: ${TARGET:-ninguna})"
   exit 1
 fi
 
@@ -24,13 +30,14 @@ COMMIT=$(aws lambda get-function-configuration --function-name "$FUNCTION_NAME" 
   --query Description --output text)
 aws lambda update-alias --function-name "$FUNCTION_NAME" --name live --function-version "$TARGET" \
   --query FunctionVersion --output text
-echo "Alias live: $CURRENT → $TARGET (commit $COMMIT) en $(($(date +%s) - START)) s"
+echo "Zona $ZONE · alias live: $CURRENT → $TARGET (commit $COMMIT) en $(($(date +%s) - START)) s"
 
 INVALIDATION=$(aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" \
-  --paths "/$BASE_PATH*" --query Invalidation.Id --output text)
+  --paths "${PATHS[@]}" --query Invalidation.Id --output text)
 aws cloudfront wait invalidation-completed --distribution-id "$DISTRIBUTION_ID" --id "$INVALIDATION"
+echo "Zona $ZONE restaurada y caché invalidada en $(($(date +%s) - START)) s"
 
 if [ -n "${GITHUB_ENV:-}" ]; then echo "EXPECTED_VERSION=$COMMIT" >> "$GITHUB_ENV"; fi
 if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
-  echo "### Restauración: versión $CURRENT → $TARGET (commit \`$COMMIT\`)" >> "$GITHUB_STEP_SUMMARY"
+  echo "### Restauración de la zona $ZONE: versión $CURRENT → $TARGET (commit \`$COMMIT\`)" >> "$GITHUB_STEP_SUMMARY"
 fi

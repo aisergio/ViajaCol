@@ -36,7 +36,8 @@ resource "aws_iam_role" "deploy_runner" {
 }
 
 locals {
-  web_function_arn = module.web.function_arn
+  # Funciones que publica el runner: la de web y una por zona (spec 014).
+  zone_function_arns = concat([module.web.function_arn], [for name, zone in module.zone : zone.function_arn])
 }
 
 data "aws_iam_policy_document" "deploy_runner" {
@@ -71,24 +72,25 @@ data "aws_iam_policy_document" "deploy_runner" {
   statement {
     sid     = "WriteStaticAssets"
     actions = ["s3:PutObject", "s3:GetObject"]
-    resources = [
-      "${aws_s3_bucket.this["static"].arn}/${var.base_path}/*",
-      "${aws_s3_bucket.this["artifacts"].arn}/web/*",
-    ]
+    resources = concat(
+      ["${aws_s3_bucket.this["static"].arn}/${var.base_path}/*"],
+      [for name in local.zone_names : "${aws_s3_bucket.this["artifacts"].arn}/${name}/*"],
+    )
   }
 
   statement {
-    sid = "PublishWebFunction"
+    sid = "PublishZoneFunctions"
     actions = [
       "lambda:GetAlias",
       "lambda:GetFunction",
       "lambda:GetFunctionConfiguration",
+      "lambda:GetFunctionUrlConfig",
       "lambda:ListVersionsByFunction",
       "lambda:PublishVersion",
       "lambda:UpdateAlias",
       "lambda:UpdateFunctionCode",
     ]
-    resources = [local.web_function_arn, "${local.web_function_arn}:*"]
+    resources = flatten([for arn in local.zone_function_arns : [arn, "${arn}:*"]])
   }
 
   statement {

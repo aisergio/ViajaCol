@@ -86,7 +86,7 @@ resource "aws_lambda_function" "this" {
       AWS_LWA_INVOKE_MODE          = "response_stream"
       AWS_LWA_PORT                 = "8080"
       PORT                         = "8080"
-      AWS_LWA_READINESS_CHECK_PATH = "${var.base_path}/api/health"
+      AWS_LWA_READINESS_CHECK_PATH = "${var.base_path}${var.readiness_path}"
       NEXT_TELEMETRY_DISABLED      = "1"
     }, var.environment)
   }

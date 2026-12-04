@@ -211,34 +211,34 @@ menos de 1 min y no cambia web.
 
 ### Tests for User Story 3
 
-- [ ] T029 [P] [US3] Escribir primero `scripts/deploy/changed-zones.test.mjs` (`node:test`) con las reglas
+- [X] T029 [P] [US3] Escribir primero `scripts/deploy/changed-zones.test.mjs` (`node:test`) con las reglas
   de `contracts/zonas.md` § Pipeline: una app, paquetes, lockfile, scripts, workflow y archivos que no
   publican nada.
 
 ### Implementation for User Story 3
 
-- [ ] T030 [US3] Implementar `scripts/deploy/changed-zones.mjs` (salida JSON para la matriz) y
+- [X] T030 [US3] Implementar `scripts/deploy/changed-zones.mjs` (salida JSON para la matriz) y
   `scripts/deploy/zone-info.mjs`: función, prefijo, rutas a invalidar y URL de salud de una zona, leídos
   de `zones.json`.
-- [ ] T031 [US3] Generalizar la compilación en `scripts/deploy/build-zone.sh <zona>`. Los estáticos van
+- [X] T031 [US3] Generalizar la compilación en `scripts/deploy/build-zone.sh <zona>`. Los estáticos van
   bajo el prefijo de la zona y las fotos solo con web. Se conservan la medición del paquete y el resumen.
   Borrar `build-web.sh`.
-- [ ] T032 [US3] Generalizar la publicación en `scripts/deploy/publish-zone.sh <zona>`:
+- [X] T032 [US3] Generalizar la publicación en `scripts/deploy/publish-zone.sh <zona>`:
   - la función se deriva del secreto existente;
   - artefacto `<zona>/<commit>.zip`;
   - invalidación de las rutas de la zona.
   Borrar `publish-web.sh` y hacer que `scripts/deploy/rollback.sh` reciba la zona.
-- [ ] T033 [US3] Dividir la prueba de humo en `scripts/deploy/smoke.sh <zona>`:
+- [X] T033 [US3] Dividir la prueba de humo en `scripts/deploy/smoke.sh <zona>`:
   - las comprobaciones de fiestas y calendario pasan a eventos;
   - cada zona comprueba su versión, su cabecera `x-viajacol-zone` y el 403 de su Function URL directa
     (obtenida con `get-function-url-config`, sin imprimirla).
-- [ ] T034 [US3] Reescribir `.github/workflows/deploy.yml`:
+- [X] T034 [US3] Reescribir `.github/workflows/deploy.yml`:
   - job `zonas`, con matriz y filtros de ruta;
   - `paquete` por zona y una sola `aprobar`;
   - `publicar` por zona, con `fail-fast: false` para que la falla de una zona no cancele las demás
     (FR-021);
   - `workflow_dispatch` con `zona` (`web`, `eventos` o `todas`) para publicar o restaurar.
-- [ ] T035 [US3] Terraform:
+- [X] T035 [US3] Terraform:
   - `infra/live/zones.tf`: lee `zones.json`, instancia `module "zone"` para cada zona distinta de la por
     defecto y define los permisos de CloudFront;
   - `infra/live/cdn.tf`: orígenes y comportamientos dinámicos por zona;
@@ -247,7 +247,7 @@ menos de 1 min y no cambia web.
   - `infra/live/deploy.tf`: el runner publica todas las funciones de zona, con `GetFunctionUrlConfig` y
     artefactos por zona;
   - `infra/live/outputs.tf`: salidas por zona.
-- [ ] T036 [US3] `terraform fmt -recursive` y `terraform validate` en `infra/live`; TFLint y Checkov si
+- [X] T036 [US3] `terraform fmt -recursive` y `terraform validate` en `infra/live`; TFLint y Checkov si
   están instalados.
 
 **Checkpoint**: `tf.ps1 live plan` muestra solo lo esperado y el pipeline sabe publicar cada zona.
