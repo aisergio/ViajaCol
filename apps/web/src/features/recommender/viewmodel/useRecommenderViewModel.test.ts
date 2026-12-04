@@ -15,7 +15,7 @@ import {
 
 // 30 de noviembre de 2026 en Colombia.
 const NOW = new Date('2026-11-30T15:00:00Z').getTime();
-vi.mock('@/features/festival-countdown/viewmodel/useNow', () => ({ useNow: () => NOW }));
+vi.mock('@viajacol/shell/features/countdown/viewmodel/useNow', () => ({ useNow: () => NOW }));
 
 const catalog: RecommenderCatalog = {
   places: [

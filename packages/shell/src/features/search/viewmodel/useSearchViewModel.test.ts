@@ -107,6 +107,19 @@ describe('useSearchViewModel (US4)', () => {
     expect(result.current.query).toBe('');
   });
 
+  it('una sugerencia de otra zona carga el documento completo (spec 014)', async () => {
+    vi.stubEnv('ZONE', 'web');
+    const loader = vi.fn(async () => index);
+    const openDocument = vi.fn();
+    const { result } = renderHook(() => useSearchViewModel(loader, '', openDocument));
+    act(() => result.current.setQuery('carnaval'));
+    await waitFor(() => expect(result.current.count).toBe(1));
+    act(() => result.current.open(result.current.groups[0]!.items[0]!));
+    expect(openDocument).toHaveBeenCalledWith('/ViajaCol/fiestas/carnaval-de-barranquilla');
+    expect(push).not.toHaveBeenCalled();
+    vi.unstubAllEnvs();
+  });
+
   it('arma la dirección sin idioma', () => {
     expect(searchItemHref(index.items[1]!)).toBe('/fiestas/carnaval-de-barranquilla');
   });

@@ -14,7 +14,7 @@ import { getAuthConfig } from '@/server/auth/auth';
 import { homeFor } from '@/server/auth/return-path';
 import { getSessionUser } from '@/server/auth/session';
 import { catalogRefs } from '@/server/trips/catalog';
-import { loadEditions } from '@/server/festival-services';
+import { loadEditions } from '@/server/fiestas-client';
 import { festivalsForTrip } from '@/server/trips/context';
 import { weatherForTrip } from '@/server/trips/weather';
 import {

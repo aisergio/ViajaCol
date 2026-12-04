@@ -120,13 +120,13 @@ sesión y la precarga entre zonas.
 
 ### Tests for User Story 1
 
-- [ ] T014 [P] [US1] Escribir primero `packages/shell/src/components/ZoneLink.test.tsx`:
+- [X] T014 [P] [US1] Escribir primero `packages/shell/src/components/ZoneLink.test.tsx`:
   - en la misma zona, enlace de next-intl;
   - en otra zona, `<a>` con `basePath` y `/en`;
   - `IntentLink` hacia otra zona, `<a>` sin precarga de Next.
-- [ ] T015 [P] [US1] Escribir primero `packages/shell/src/components/SpeculationRules.test.tsx`: el JSON de
+- [X] T015 [P] [US1] Escribir primero `packages/shell/src/components/SpeculationRules.test.tsx`: el JSON de
   cada zona, `moderate` y las exclusiones de `/entrar`, `/salir`, `/cuenta` y `/mi-viaje`.
-- [ ] T016 [P] [US1] Escribir primero `apps/web/src/server/fiestas-client.test.ts`:
+- [X] T016 [P] [US1] Escribir primero `apps/web/src/server/fiestas-client.test.ts`:
   - caché de una hora;
   - espera máxima de 3 s;
   - `null` si la API falla o la respuesta no cumple el contrato `fiestas` v1;
@@ -134,10 +134,10 @@ sesión y la precarga entre zonas.
 
 ### Implementation for User Story 1
 
-- [ ] T017 [US1] Implementar `ZoneLink` y `SpeculationRules`. Hacer que `IntentLink` sea consciente de la
+- [X] T017 [US1] Implementar `ZoneLink` y `SpeculationRules`. Hacer que `IntentLink` sea consciente de la
   zona y usar `ZoneLink` en `MainNav`, `MobileNav`, `SiteFooter` y el buscador (`packages/shell/src/…`).
   Montar `SpeculationRules` en el layout de cada zona.
-- [ ] T018 [US1] Mover a `apps/eventos/src/` con `git mv`:
+- [X] T018 [US1] Mover a `apps/eventos/src/` con `git mv`:
   - las páginas `[locale]/fiestas`, `[locale]/fiestas/[slug]`, `[locale]/calendario`,
     `[locale]/@modal/(.)fiestas/[slug]` y `api/fiestas`;
   - `features/festival-calendar` y `features/festival-countdown`;
@@ -145,23 +145,23 @@ sesión y la precarga entre zonas.
     festival-editions-repository*`, `server/infrastructure/seed/festival-editions-seed-repository.ts` y
     `server/festival-services*`).
   Ajustar las importaciones al shell, al catálogo y a los contratos.
-- [ ] T019 [US1] Crear el armazón de eventos en `apps/eventos/src/`:
+- [X] T019 [US1] Crear el armazón de eventos en `apps/eventos/src/`:
   - `app/layout.tsx`, `app/[locale]/layout.tsx` (shell, fuentes, `SpeculationRules` y
     `WebVitalsReporter`), `app/[locale]/@modal/default.tsx`, `app/[locale]/@modal/[...rest]/page.tsx`,
     `app/[locale]/[...rest]/page.tsx`, `not-found.tsx`, `error.tsx` y `app/icon.svg`;
   - `proxy.ts` (solo idioma), `i18n/request.ts` e `i18n/clientMessages` (desde el shell).
-- [ ] T020 [US1] Crear `apps/eventos/src/app/api/eventos/health/route.ts` (GET y POST con `received`) y
+- [X] T020 [US1] Crear `apps/eventos/src/app/api/eventos/health/route.ts` (GET y POST con `received`) y
   agregar `zone` a `apps/web/src/app/api/health/route.ts`, según `contracts/api-eventos.md`.
-- [ ] T021 [US1] En web, quitar lo que se movió:
+- [X] T021 [US1] En web, quitar lo que se movió:
   - borrar `@modal/(.)fiestas`;
   - pasar `server/trips/context.ts` y `app/[locale]/mi-viaje/[tripId]/page.tsx` a
     `server/fiestas-client.ts` (implementarlo hasta que pase T016);
   - definir `editionsQuery` de la portada y del recomendador sobre `fetchEditions` en
     `apps/web/src/features/fiestas-data/editionsQuery.ts`.
-- [ ] T022 [US1] Revisar todos los enlaces de web a `/fiestas` y `/calendario`, y de eventos a rutas de
+- [X] T022 [US1] Revisar todos los enlaces de web a `/fiestas` y `/calendario`, y de eventos a rutas de
   web: `IntentLink`, `Link`, el buscador, las tarjetas, el pie y la portada. Ninguno debe usar navegación
   interna entre zonas (`grep` documentado en la evidencia).
-- [ ] T023 [US1] `npm run build -w @viajacol/eventos` y `npm run build -w @viajacol/web` en verde: las
+- [X] T023 [US1] `npm run build -w @viajacol/eventos` y `npm run build -w @viajacol/web` en verde: las
   pruebas unitarias movidas pasan en eventos y el build de web ya no trae las rutas de fiestas.
 
 **Checkpoint**: las dos zonas compilan y, detrás del enrutador (US7), el sitio se recorre igual.
@@ -179,20 +179,20 @@ sesión y la precarga entre zonas.
 
 ### Tests for User Story 2
 
-- [ ] T024 [P] [US2] Escribir primero `apps/web/src/app/api/mi-viaje/viajes/route.test.ts` y
+- [X] T024 [P] [US2] Escribir primero `apps/web/src/app/api/mi-viaje/viajes/route.test.ts` y
   `apps/web/src/app/api/mi-viaje/viajes/[tripId]/elementos/route.test.ts`. Cubren:
   - otro sitio → 403, sin sesión → 401 (borra el indicador), cuerpo inválido o > 1 KB → 400;
   - viaje ajeno → 404, duplicado o límite → 409, agregado → 201, falla → 503;
   - el usuario sale de la sesión, nunca del cuerpo (data-model.md: AgregarElemento.locale,
     AgregarElemento.kind, AgregarElemento.slug, AgregarElemento.day; TripSummary.count).
-- [ ] T025 [P] [US2] Escribir primero `apps/eventos/src/features/trips-http/httpTripActions.test.ts`: la
+- [X] T025 [P] [US2] Escribir primero `apps/eventos/src/features/trips-http/httpTripActions.test.ts`: la
   traducción de 200, 201, 401, 404, 409, 503 y fallas de red a los `TripActionError` del puerto.
 
 ### Implementation for User Story 2
 
-- [ ] T026 [US2] Implementar las dos rutas de web según `contracts/api-mi-viaje.md`, reutilizando
+- [X] T026 [US2] Implementar las dos rutas de web según `contracts/api-mi-viaje.md`, reutilizando
   `listTrips` y `addFromCatalog` y el guardián de mismo sitio en `apps/web/src/server/same-site.ts`.
-- [ ] T027 [US2] Implementar `createHttpTripActions` en
+- [X] T027 [US2] Implementar `createHttpTripActions` en
   `apps/eventos/src/features/trips-http/httpTripActions.ts` y proveerlo en el layout de eventos con
   `TripActionsProvider`.
 - [ ] T028 [US2] Verificar que el borrador (`viajacol:mi-viaje-borrador`) y la cookie indicadora se leen

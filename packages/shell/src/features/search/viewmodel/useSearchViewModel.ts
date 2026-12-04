@@ -3,6 +3,7 @@
 import type { SearchIndex, SearchItem } from '@viajacol/content/search-types';
 import { useLocale } from 'next-intl';
 import { useDeferredValue, useMemo, useState } from 'react';
+import { crossZoneHref, isCrossZoneRoute } from '../../../components/zone';
 import { useRouter } from '../../../i18n/navigation';
 import { isSearchable, rankSearchResults, type SearchGroup } from '../model/rank';
 import { loadSearchIndex } from '../model/searchIndex';
@@ -33,8 +34,13 @@ export type SearchViewModel = {
  * ViewModel del buscador (US4). El texto es estado local; el índice es remoto y lo carga el modelo
  * la primera vez que se usa el buscador; las sugerencias son estado derivado.
  * `initialQuery` es lo que alcanzó a escribirse en el campo simple antes de cargar el combobox.
+ * `openDocument` carga una sugerencia de otra zona como documento completo (spec 014, FR-008).
  */
-export function useSearchViewModel(loader = loadSearchIndex, initialQuery = ''): SearchViewModel {
+export function useSearchViewModel(
+  loader = loadSearchIndex,
+  initialQuery = '',
+  openDocument: (url: string) => void = (url) => window.location.assign(url),
+): SearchViewModel {
   const locale = useLocale();
   const router = useRouter();
   const [query, setQueryState] = useState(initialQuery);
@@ -73,7 +79,10 @@ export function useSearchViewModel(loader = loadSearchIndex, initialQuery = ''):
     load,
     open: (item) => {
       setQueryState('');
-      router.push(searchItemHref(item));
+      const href = searchItemHref(item);
+      // Una ficha de otra zona no se puede abrir sin recargar: su build es otro (spec 014).
+      if (isCrossZoneRoute(href)) openDocument(crossZoneHref(href, locale));
+      else router.push(href);
     },
   };
 }

@@ -9,8 +9,8 @@ import {
   useLayoutEffect,
   useState,
 } from 'react';
-import { countdown } from '@/features/festival-countdown/model/countdown';
-import { CountdownText } from '@/features/festival-countdown/view/CountdownText';
+import { countdown } from '@viajacol/shell/features/countdown/model/countdown';
+import { CountdownText } from '@viajacol/shell/features/countdown/view/CountdownText';
 import { Link } from '@viajacol/shell/i18n/navigation';
 import { formatEditionRange } from '@viajacol/shell/lib/dates';
 import type { CalendarFestival } from '../model/calendar';

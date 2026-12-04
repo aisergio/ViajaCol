@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { useNow } from '@/features/festival-countdown/viewmodel/useNow';
+import { useNow } from '@viajacol/shell/features/countdown/viewmodel/useNow';
 import { todayInColombia } from '@viajacol/shell/lib/dates';
 import {
   type Calendar,

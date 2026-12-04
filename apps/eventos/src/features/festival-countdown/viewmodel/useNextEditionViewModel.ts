@@ -4,8 +4,8 @@ import { useQuery } from '@tanstack/react-query';
 import { type PublicEdition, nextEdition } from '@viajacol/contracts/fiestas';
 import { editionsQuery } from '@/features/festival-calendar/model/editionsQuery';
 import { todayInColombia } from '@viajacol/shell/lib/dates';
-import { type Countdown, countdown } from '../model/countdown';
-import { useNow } from './useNow';
+import { type Countdown, countdown } from '@viajacol/shell/features/countdown/model/countdown';
+import { useNow } from '@viajacol/shell/features/countdown/viewmodel/useNow';
 
 export type NextEditionViewModel =
   | { status: 'pending' }

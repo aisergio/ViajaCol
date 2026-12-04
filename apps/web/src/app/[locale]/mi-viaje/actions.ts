@@ -36,6 +36,7 @@ import {
 import { getSessionUser } from '@/server/auth/session';
 import type { TripSummary } from '@viajacol/contracts/mi-viaje';
 import { catalogTitle } from '@/server/trips/catalog';
+import { toTripSummary } from '@/server/trips/summary';
 
 export type { TripView };
 export type TripActionError = TripResultError | 'sin-sesion' | 'no-disponible';
@@ -291,16 +292,7 @@ export async function listarMisViajes(): Promise<
   try {
     const { trips } = await getAccountServices();
     const list = await listTrips(trips, { sub: user.sub });
-    return {
-      ok: true,
-      trips: list.map((trip) => ({
-        tripId: trip.tripId,
-        name: trip.name,
-        startDate: trip.startDate,
-        endDate: trip.endDate,
-        count: trip.items.length,
-      })),
-    };
+    return { ok: true, trips: list.map(toTripSummary) };
   } catch {
     return { ok: false, error: 'no-disponible' };
   }

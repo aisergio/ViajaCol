@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { formatDateRange } from '@viajacol/shell/lib/dates';
 import { useNextEditionViewModel } from '../viewmodel/useNextEditionViewModel';
-import { CountdownText } from './CountdownText';
+import { CountdownText } from '@viajacol/shell/features/countdown/view/CountdownText';
 
 /**
  * Próxima edición en la ficha de una fiesta (spec 005, US3). La línea tiene altura reservada: cuando

@@ -3,9 +3,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { type ItemKind, type NextTripSummary, dayCount } from '@/domain/trip';
 import { useAccountStore } from '@viajacol/shell/features/account/model/accountStore';
-import { editionsQuery } from '@/features/festival-calendar/model/editionsQuery';
-import { type Countdown, countdown } from '@/features/festival-countdown/model/countdown';
-import { useNow } from '@/features/festival-countdown/viewmodel/useNow';
+import { editionsQuery } from '@/features/fiestas-data/editionsQuery';
+import { type Countdown, countdown } from '@viajacol/shell/features/countdown/model/countdown';
+import { useNow } from '@viajacol/shell/features/countdown/viewmodel/useNow';
 import { useDraftStore } from '@viajacol/catalog/features/trip-draft/model/draftStore';
 import {
   type FestivalInDates,

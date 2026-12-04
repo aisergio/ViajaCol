@@ -3,8 +3,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { useReducer } from 'react';
 import { dayDate } from '@/domain/trip';
-import { editionsQuery } from '@/features/festival-calendar/model/editionsQuery';
-import { useNow } from '@/features/festival-countdown/viewmodel/useNow';
+import { editionsQuery } from '@/features/fiestas-data/editionsQuery';
+import { useNow } from '@viajacol/shell/features/countdown/viewmodel/useNow';
 import { todayInColombia } from '@viajacol/shell/lib/dates';
 import { climateQuery } from '../model/climateQuery';
 import {
