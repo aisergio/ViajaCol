@@ -3,18 +3,18 @@
 La spec no crea tablas. Define el mapa de zonas, cuatro contratos entre zonas y el estado que las zonas
 comparten por vivir en el mismo origen.
 
-## 1. Mapa de zonas (`packages/contracts/zones.json`, versión 1)
+## 1. Mapa de zonas: `MapaDeZonas` (`packages/contracts/zones.json`, versión 1)
 
 | Campo | Tipo | Regla |
 |---|---|---|
 | `version` | `1` | Cambia solo con un cambio incompatible (FR-017) |
 | `basePath` | `"/ViajaCol"` | Igual para todas las zonas |
 | `defaultZone` | nombre de zona | La zona que atiende lo que no reclama ninguna otra (`web`) |
-| `zones.<nombre>.owner` | texto | Equipo responsable (gobernanza; no es un dato personal) |
-| `zones.<nombre>.assetPrefix` | `string \| null` | Prefijo de recursos sin `basePath`; `null` para la zona por defecto. Único |
-| `zones.<nombre>.pages` | `string[]` | Rutas de página sin idioma ni `basePath`; empiezan con `/`, sin `/` final ni comodines |
-| `zones.<nombre>.api` | `string[]` | Rutas de API sin `basePath` |
-| `zones.<nombre>.devPort` | número | Puerto de la app en el enrutador local |
+| `zones.owner` (por zona) | texto | Equipo responsable (gobernanza; no es un dato personal) |
+| `zones.assetPrefix` (por zona) | `string \| null` | Prefijo de recursos sin `basePath`; `null` para la zona por defecto. Único |
+| `zones.pages` (por zona) | `string[]` | Rutas de página sin idioma ni `basePath`; empiezan con `/`, sin `/` final ni comodines |
+| `zones.api` (por zona) | `string[]` | Rutas de API sin `basePath` |
+| `zones.devPort` (por zona) | número | Puerto de la app en el enrutador local |
 
 **Validaciones** (prueba de `zones.ts`):
 
@@ -51,8 +51,10 @@ comparten por vivir en el mismo origen.
 **`TripSummary`** (v1): `tripId` (id), `name` (1–60), `startDate`, `endDate` (`AAAA-MM-DD`) y `count`
 (entero ≥ 0).
 
-**Agregar elemento** (v1): `locale` (`es`|`en`), `kind` (`sitio`|`fiesta`|`plato`|`experiencia`), `slug`
+**`AgregarElemento`** (v1): `locale` (`es`|`en`), `kind` (`sitio`|`fiesta`|`plato`|`experiencia`), `slug`
 (kebab, ≤ 80) y `day` (entero 0–29 o `null`, opcional).
+
+**`BeaconRum`** (v1): `v` (1), `zone` (opcional; una zona del mapa e igual a la que recibe el envío) y `navs` (1–10), según [contracts/rum.md](./contracts/rum.md).
 
 **Errores** (v1): `invalido` (400), `sin-sesion` (401), `origen` (403), `no-encontrado` (404),
 `duplicado` · `limite` · `conflicto` (409) y `no-disponible` (503). El adaptador HTTP los traduce a los
