@@ -1,0 +1,219 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1195" viewBox="0 0 1800 1195" font-family="'Segoe UI', Arial, sans-serif">
+<defs><marker id="flecha-tinta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#232F3E"/></marker><marker id="flecha-roja" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#DD344C"/></marker><marker id="flecha-gris" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6B7785"/></marker></defs>
+<rect width="1800" height="1195" fill="#FFFFFF"/>
+<text x="40" y="52" font-size="26" font-weight="700" fill="#232F3E">Viaja Colombia · infraestructura en AWS al cierre de la Entrega 2</text>
+<text x="40" y="82" font-size="14" fill="#6B7785">Etiqueta e2 (commit fdee168, 1 de diciembre de 2026): una sola app Next.js en Lambda, detrás de CloudFront y de un Worker de Cloudflare. Todo en Terraform.</text>
+<line x1="1330" y1="36" x2="1376" y2="36" stroke="#232F3E" stroke-width="2"/>
+<text x="1386" y="40.5" font-size="12.5" fill="#232F3E">Tráfico de los visitantes</text>
+<line x1="1330" y1="58" x2="1376" y2="58" stroke="#DD344C" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round"/>
+<text x="1386" y="62.5" font-size="12.5" fill="#232F3E">Inicio de sesión</text>
+<line x1="1330" y1="80" x2="1376" y2="80" stroke="#6B7785" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="1386" y="84.5" font-size="12.5" fill="#232F3E">Operación y publicación</text>
+<rect x="570" y="110" width="970" height="930" rx="14" fill="#F7F9FA" stroke="#232F3E" stroke-width="1.5"/>
+<text x="586" y="137" font-size="14" font-weight="700" fill="#232F3E">AWS · cuenta del proyecto ViajaCol</text>
+<rect x="590" y="335" width="930" height="685" rx="12" fill="#FFFFFF" fill-opacity="0.55" stroke="#147EBA" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="1505" y="372" font-size="13.5" font-weight="700" fill="#147EBA" text-anchor="end">Región us-east-2 (Ohio)</text>
+<text x="612" y="819" font-size="12" font-weight="700" fill="#6B7785" letter-spacing="0.6">PUBLICACIÓN, ESTADO Y COSTOS</text>
+<rect x="40" y="140" width="240" height="96" rx="10" fill="#FFFFFF" stroke="#C9D1D9"/>
+<rect x="40" y="140" width="240" height="30" rx="10" fill="#5A6B7B"/>
+<rect x="40" y="156" width="240" height="14" fill="#5A6B7B"/>
+<text x="52" y="160" font-size="13.5" font-weight="700" fill="#FFFFFF">Navegador</text>
+<text x="52" y="190" font-size="12.5" fill="#232F3E">Visitantes en español e inglés</text>
+<text x="52" y="207" font-size="12.5" fill="#232F3E">https://aisergio.dev/ViajaCol</text>
+<rect x="310" y="120" width="230" height="232" rx="10" fill="#FFFFFF" stroke="#C9D1D9"/>
+<rect x="310" y="120" width="230" height="30" rx="10" fill="#F38020"/>
+<rect x="310" y="136" width="230" height="14" fill="#F38020"/>
+<text x="322" y="140" font-size="13.5" font-weight="700" fill="#FFFFFF">Cloudflare</text>
+<text x="322" y="170" font-size="12.5" fill="#232F3E" font-weight="700">Worker viajacol-edge</text>
+<text x="322" y="187" font-size="12.5" fill="#232F3E">Ruta aisergio.dev/ViajaCol*</text>
+<text x="322" y="204" font-size="12.5" fill="#232F3E">Variantes /viajacol → 301</text>
+<text x="322" y="221" font-size="12.5" fill="#232F3E">Límite: 150 peticiones / 10 s</text>
+<text x="322" y="238" font-size="12.5" fill="#232F3E">por IP (regla gratuita)</text>
+<text x="322" y="255" font-size="12.5" fill="#232F3E">Agrega el secreto de origen</text>
+<text x="322" y="272" font-size="12.5" fill="#232F3E">y X-Forwarded-Host</text>
+<text x="322" y="289" font-size="12.5" fill="#232F3E">Calcula el hash del cuerpo de</text>
+<text x="322" y="306" font-size="12.5" fill="#232F3E">los POST (lo exige OAC)</text>
+<text x="322" y="323" font-size="12.5" fill="#232F3E">DNS del dominio fuera de AWS</text>
+<rect x="40" y="828" width="240" height="162" rx="10" fill="#FFFFFF" stroke="#C9D1D9"/>
+<rect x="40" y="828" width="240" height="30" rx="10" fill="#24292F"/>
+<rect x="40" y="844" width="240" height="14" fill="#24292F"/>
+<text x="52" y="848" font-size="13.5" font-weight="700" fill="#FFFFFF">GitHub</text>
+<text x="52" y="878" font-size="12.5" fill="#232F3E">Repositorio público</text>
+<text x="52" y="895" font-size="12.5" fill="#232F3E">aisergio/ViajaCol</text>
+<text x="52" y="912" font-size="12.5" fill="#232F3E">Actions: CI en ubuntu-24.04-arm</text>
+<text x="52" y="929" font-size="12.5" fill="#232F3E">(lint, pruebas, build, E2E con</text>
+<text x="52" y="946" font-size="12.5" fill="#232F3E">axe, Lighthouse y escaneos)</text>
+<text x="52" y="963" font-size="12.5" fill="#232F3E">Entorno production con aprobación</text>
+<rect x="1570" y="470" width="190" height="86" rx="10" fill="#FFFFFF" stroke="#C9D1D9"/>
+<rect x="1570" y="470" width="190" height="30" rx="10" fill="#3F8624"/>
+<rect x="1570" y="486" width="190" height="14" fill="#3F8624"/>
+<text x="1582" y="490" font-size="13.5" font-weight="700" fill="#FFFFFF">Open-Meteo</text>
+<text x="1582" y="520" font-size="12.5" fill="#232F3E">Pronóstico y clima típico</text>
+<text x="1582" y="537" font-size="12.5" fill="#232F3E">(API pública, sin clave)</text>
+<rect x="1570" y="620" width="190" height="104" rx="10" fill="#FFFFFF" stroke="#C9D1D9"/>
+<rect x="1570" y="620" width="190" height="30" rx="10" fill="#5A6B7B"/>
+<rect x="1570" y="636" width="190" height="14" fill="#5A6B7B"/>
+<text x="1582" y="640" font-size="13.5" font-weight="700" fill="#FFFFFF">Correo del responsable</text>
+<text x="1582" y="670" font-size="12.5" fill="#232F3E">Alarmas de la función</text>
+<text x="1582" y="687" font-size="12.5" fill="#232F3E">y alertas del presupuesto</text>
+<text x="1582" y="704" font-size="12.5" fill="#232F3E">(fuera del repositorio)</text>
+<rect x="590" y="165" width="930" height="150" rx="10" fill="#FFFFFF" stroke="#C9D1D9"/>
+<rect x="590" y="165" width="930" height="30" rx="10" fill="#8C4FFF"/>
+<rect x="590" y="181" width="930" height="14" fill="#8C4FFF"/>
+<text x="602" y="185" font-size="13.5" font-weight="700" fill="#FFFFFF">Amazon CloudFront · distribución global (PriceClass_100, HTTP/2 y HTTP/3)</text>
+<text x="602" y="215" font-size="12.5" fill="#232F3E">CloudFront Function origin-guard con KeyValueStore: rechaza</text>
+<text x="602" y="232" font-size="12.5" fill="#232F3E">lo que no trae el secreto del Worker (403)</text>
+<text x="602" y="249" font-size="12.5" fill="#232F3E">OAC con firma SigV4 hacia Lambda y S3</text>
+<text x="602" y="266" font-size="12.5" fill="#232F3E">Caché dinámica (separa HTML y RSC), de imágenes e inmutable</text>
+<text x="602" y="283" font-size="12.5" fill="#232F3E">Cabeceras: HSTS, CSP, Permissions-Policy, Server-Timing</text>
+<text x="1062" y="215" font-size="12.5" fill="#232F3E" font-weight="700">Comportamientos por ruta</text>
+<text x="1062" y="232" font-size="12.5" fill="#232F3E">/ViajaCol/_next/static/*  →  S3 (caché inmutable)</text>
+<text x="1062" y="249" font-size="12.5" fill="#232F3E">/ViajaCol/media/*  →  S3 (caché inmutable)</text>
+<text x="1062" y="266" font-size="12.5" fill="#232F3E">/ViajaCol/_next/image*  →  Lambda</text>
+<text x="1062" y="283" font-size="12.5" fill="#232F3E">Todo lo demás (páginas, API, Server Actions)  →  Lambda</text>
+<rect x="610" y="380" width="280" height="160" rx="10" fill="#FFFFFF" stroke="#C9D1D9"/>
+<rect x="610" y="380" width="280" height="30" rx="10" fill="#7AA116"/>
+<rect x="610" y="396" width="280" height="14" fill="#7AA116"/>
+<text x="622" y="400" font-size="13.5" font-weight="700" fill="#FFFFFF">Amazon S3 · estáticos</text>
+<text x="622" y="430" font-size="12.5" fill="#232F3E" font-weight="700">viajacol-static-…</text>
+<text x="622" y="447" font-size="12.5" fill="#232F3E">/_next/static: JS, CSS y fuentes</text>
+<text x="622" y="464" font-size="12.5" fill="#232F3E">/media: fotos WebP del catálogo</text>
+<text x="622" y="481" font-size="12.5" fill="#232F3E">Privado: solo lo lee CloudFront</text>
+<text x="622" y="498" font-size="12.5" fill="#232F3E">Versionado y cifrado (SSE-S3)</text>
+<rect x="910" y="380" width="280" height="160" rx="10" fill="#FFFFFF" stroke="#C9D1D9"/>
+<rect x="910" y="380" width="280" height="30" rx="10" fill="#ED7100"/>
+<rect x="910" y="396" width="280" height="14" fill="#ED7100"/>
+<text x="922" y="400" font-size="13.5" font-weight="700" fill="#FFFFFF">AWS Lambda · viajacol-web</text>
+<text x="922" y="430" font-size="12.5" fill="#232F3E">Next.js 16 standalone, Node 24 arm64</text>
+<text x="922" y="447" font-size="12.5" fill="#232F3E">Capa propia: Lambda Web Adapter 1.1</text>
+<text x="922" y="464" font-size="12.5" fill="#232F3E">Alias live sobre versiones publicadas</text>
+<text x="922" y="481" font-size="12.5" fill="#232F3E">Function URL: IAM y streaming</text>
+<text x="922" y="498" font-size="12.5" fill="#232F3E">1 GB de memoria · X-Ray activo</text>
+<rect x="1210" y="380" width="290" height="160" rx="10" fill="#FFFFFF" stroke="#C9D1D9"/>
+<rect x="1210" y="380" width="290" height="30" rx="10" fill="#DD344C"/>
+<rect x="1210" y="396" width="290" height="14" fill="#DD344C"/>
+<text x="1222" y="400" font-size="13.5" font-weight="700" fill="#FFFFFF">AWS IAM</text>
+<text x="1222" y="430" font-size="12.5" fill="#232F3E">Un rol por función con mínimo</text>
+<text x="1222" y="447" font-size="12.5" fill="#232F3E">privilegio (tablas, SSM, Cognito)</text>
+<text x="1222" y="464" font-size="12.5" fill="#232F3E">Rol del runner: solo publicar</text>
+<text x="1222" y="481" font-size="12.5" fill="#232F3E">Sin llaves de larga duración</text>
+<text x="1222" y="498" font-size="12.5" fill="#232F3E">(la SCP del proyecto bloquea OIDC)</text>
+<rect x="610" y="590" width="280" height="104" rx="10" fill="#FFFFFF" stroke="#C9D1D9"/>
+<rect x="610" y="590" width="280" height="30" rx="10" fill="#DD344C"/>
+<rect x="610" y="606" width="280" height="14" fill="#DD344C"/>
+<text x="622" y="610" font-size="13.5" font-weight="700" fill="#FFFFFF">Amazon Cognito</text>
+<text x="622" y="640" font-size="12.5" fill="#232F3E">Grupo viajacol-users (Essentials)</text>
+<text x="622" y="657" font-size="12.5" fill="#232F3E">Managed login v2 con la marca</text>
+<text x="622" y="674" font-size="12.5" fill="#232F3E">Cliente confidencial viajacol-web</text>
+<rect x="610" y="704" width="280" height="86" rx="10" fill="#FFFFFF" stroke="#C9D1D9"/>
+<rect x="610" y="704" width="280" height="30" rx="10" fill="#E7157B"/>
+<rect x="610" y="720" width="280" height="14" fill="#E7157B"/>
+<text x="622" y="724" font-size="13.5" font-weight="700" fill="#FFFFFF">SSM Parameter Store</text>
+<text x="622" y="754" font-size="12.5" fill="#232F3E">SecureString: secreto de Better Auth</text>
+<text x="622" y="771" font-size="12.5" fill="#232F3E">y secreto del cliente de Cognito</text>
+<rect x="910" y="590" width="280" height="200" rx="10" fill="#FFFFFF" stroke="#C9D1D9"/>
+<rect x="910" y="590" width="280" height="30" rx="10" fill="#C925D1"/>
+<rect x="910" y="606" width="280" height="14" fill="#C925D1"/>
+<text x="922" y="610" font-size="13.5" font-weight="700" fill="#FFFFFF">Amazon DynamoDB (bajo demanda)</text>
+<text x="922" y="640" font-size="12.5" fill="#232F3E" font-weight="700">viajacol-users</text>
+<text x="922" y="657" font-size="12.5" fill="#232F3E">perfiles de la cuenta</text>
+<text x="922" y="674" font-size="12.5" fill="#232F3E" font-weight="700">viajacol-trips</text>
+<text x="922" y="691" font-size="12.5" fill="#232F3E">viajes con versión e índice shareId</text>
+<text x="922" y="708" font-size="12.5" fill="#232F3E" font-weight="700">viajacol-events</text>
+<text x="922" y="725" font-size="12.5" fill="#232F3E">ediciones de fiestas (semilla en</text>
+<text x="922" y="742" font-size="12.5" fill="#232F3E">Terraform)</text>
+<rect x="1210" y="590" width="290" height="200" rx="10" fill="#FFFFFF" stroke="#C9D1D9"/>
+<rect x="1210" y="590" width="290" height="30" rx="10" fill="#E7157B"/>
+<rect x="1210" y="606" width="290" height="14" fill="#E7157B"/>
+<text x="1222" y="610" font-size="13.5" font-weight="700" fill="#FFFFFF">CloudWatch · SNS · X-Ray</text>
+<text x="1222" y="640" font-size="12.5" fill="#232F3E">Registros de la función (14 días)</text>
+<text x="1222" y="657" font-size="12.5" fill="#232F3E">RUM por EMF: ViajaCol/RUM, Zone=web</text>
+<text x="1222" y="674" font-size="12.5" fill="#232F3E">Tablero viajacol-rum y consulta</text>
+<text x="1222" y="691" font-size="12.5" fill="#232F3E">del p75 por ruta</text>
+<text x="1222" y="708" font-size="12.5" fill="#232F3E">Alarmas: errores, estrangulamiento</text>
+<text x="1222" y="725" font-size="12.5" fill="#232F3E">y respuestas 5xx</text>
+<text x="1222" y="742" font-size="12.5" fill="#232F3E">→ SNS viajacol-alertas</text>
+<rect x="610" y="828" width="280" height="172" rx="10" fill="#FFFFFF" stroke="#C9D1D9"/>
+<rect x="610" y="828" width="280" height="30" rx="10" fill="#3B48CC"/>
+<rect x="610" y="844" width="280" height="14" fill="#3B48CC"/>
+<text x="622" y="848" font-size="13.5" font-weight="700" fill="#FFFFFF">AWS CodeBuild · viajacol-deploy</text>
+<text x="622" y="878" font-size="12.5" fill="#232F3E">Runner de GitHub Actions (solo</text>
+<text x="622" y="895" font-size="12.5" fill="#232F3E">jobs de la cuenta del responsable)</text>
+<text x="622" y="912" font-size="12.5" fill="#232F3E">Publica: estáticos en S3, código y</text>
+<text x="622" y="929" font-size="12.5" fill="#232F3E">versión de Lambda, alias live e</text>
+<text x="622" y="946" font-size="12.5" fill="#232F3E">invalidación de CloudFront</text>
+<text x="622" y="963" font-size="12.5" fill="#232F3E">CodeConnections viajacol-github</text>
+<rect x="910" y="828" width="280" height="172" rx="10" fill="#FFFFFF" stroke="#C9D1D9"/>
+<rect x="910" y="828" width="280" height="30" rx="10" fill="#7AA116"/>
+<rect x="910" y="844" width="280" height="14" fill="#7AA116"/>
+<text x="922" y="848" font-size="13.5" font-weight="700" fill="#FFFFFF">Amazon S3 · publicación y estado</text>
+<text x="922" y="878" font-size="12.5" fill="#232F3E" font-weight="700">viajacol-artifacts-…</text>
+<text x="922" y="895" font-size="12.5" fill="#232F3E">paquetes de Lambda (30 días)</text>
+<text x="922" y="912" font-size="12.5" fill="#232F3E" font-weight="700">viajacol-tfstate-…</text>
+<text x="922" y="929" font-size="12.5" fill="#232F3E">estado de Terraform con bloqueo</text>
+<text x="922" y="946" font-size="12.5" fill="#232F3E">nativo (stack bootstrap)</text>
+<rect x="1210" y="828" width="290" height="172" rx="10" fill="#FFFFFF" stroke="#C9D1D9"/>
+<rect x="1210" y="828" width="290" height="30" rx="10" fill="#7AA116"/>
+<rect x="1210" y="844" width="290" height="14" fill="#7AA116"/>
+<text x="1222" y="848" font-size="13.5" font-weight="700" fill="#FFFFFF">AWS Budgets</text>
+<text x="1222" y="878" font-size="12.5" fill="#232F3E" font-weight="700">viajacol-monthly: US$10 al mes</text>
+<text x="1222" y="895" font-size="12.5" fill="#232F3E">Alertas reales al 60, 80 y 100 %</text>
+<text x="1222" y="912" font-size="12.5" fill="#232F3E">y previsión al 100 %</text>
+<text x="1222" y="929" font-size="12.5" fill="#232F3E">Proyecto sin funciones avanzadas</text>
+<text x="1222" y="946" font-size="12.5" fill="#232F3E">de AWS</text>
+<path d="M280,190 H306" fill="none" stroke="#232F3E" stroke-width="2" marker-end="url(#flecha-tinta)"/>
+<circle cx="295" cy="170" r="11" fill="#FFFFFF" stroke="#232F3E" stroke-width="2"/>
+<text x="295" y="174.5" font-size="12" font-weight="700" fill="#232F3E" text-anchor="middle">1</text>
+<path d="M540,240 H586" fill="none" stroke="#232F3E" stroke-width="2" marker-end="url(#flecha-tinta)"/>
+<circle cx="563" cy="222" r="11" fill="#FFFFFF" stroke="#232F3E" stroke-width="2"/>
+<text x="563" y="226.5" font-size="12" font-weight="700" fill="#232F3E" text-anchor="middle">2</text>
+<path d="M750,315 V376" fill="none" stroke="#232F3E" stroke-width="2" marker-end="url(#flecha-tinta)"/>
+<circle cx="750" cy="330" r="11" fill="#FFFFFF" stroke="#232F3E" stroke-width="2"/>
+<text x="750" y="334.5" font-size="12" font-weight="700" fill="#232F3E" text-anchor="middle">3</text>
+<path d="M1050,315 V376" fill="none" stroke="#232F3E" stroke-width="2" marker-end="url(#flecha-tinta)"/>
+<circle cx="1050" cy="330" r="11" fill="#FFFFFF" stroke="#232F3E" stroke-width="2"/>
+<text x="1050" y="334.5" font-size="12" font-weight="700" fill="#232F3E" text-anchor="middle">4</text>
+<path d="M1050,540 V586" fill="none" stroke="#232F3E" stroke-width="2" marker-end="url(#flecha-tinta)"/>
+<circle cx="1050" cy="563" r="11" fill="#FFFFFF" stroke="#232F3E" stroke-width="2"/>
+<text x="1050" y="567.5" font-size="12" font-weight="700" fill="#232F3E" text-anchor="middle">5</text>
+<path d="M910,500 H900 V642 H894" fill="none" stroke="#232F3E" stroke-width="2" marker-end="url(#flecha-tinta)"/>
+<circle cx="900" cy="567" r="11" fill="#FFFFFF" stroke="#232F3E" stroke-width="2"/>
+<text x="900" y="571.5" font-size="12" font-weight="700" fill="#232F3E" text-anchor="middle">6</text>
+<path d="M900,642 V747 H894" fill="none" stroke="#232F3E" stroke-width="2" marker-end="url(#flecha-tinta)"/>
+<path d="M1150,376 V350 H1610 V466" fill="none" stroke="#232F3E" stroke-width="2" marker-end="url(#flecha-tinta)"/>
+<circle cx="1380" cy="350" r="11" fill="#FFFFFF" stroke="#232F3E" stroke-width="2"/>
+<text x="1380" y="354.5" font-size="12" font-weight="700" fill="#232F3E" text-anchor="middle">7</text>
+<path d="M160,236 V642 H606" fill="none" stroke="#DD344C" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round" marker-end="url(#flecha-roja)"/>
+<circle cx="330" cy="642" r="11" fill="#FFFFFF" stroke="#DD344C" stroke-width="2"/>
+<text x="330" y="646.5" font-size="12" font-weight="700" fill="#DD344C" text-anchor="middle">8</text>
+<path d="M1190,520 H1200 V690 H1206" fill="none" stroke="#6B7785" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#flecha-gris)"/>
+<circle cx="1200" cy="567" r="11" fill="#FFFFFF" stroke="#6B7785" stroke-width="2"/>
+<text x="1200" y="571.5" font-size="12" font-weight="700" fill="#6B7785" text-anchor="middle">9</text>
+<path d="M1500,672 H1566" fill="none" stroke="#6B7785" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#flecha-gris)"/>
+<path d="M1500,914 H1665 V728" fill="none" stroke="#6B7785" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#flecha-gris)"/>
+<path d="M280,914 H606" fill="none" stroke="#6B7785" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#flecha-gris)"/>
+<circle cx="445" cy="914" r="11" fill="#FFFFFF" stroke="#6B7785" stroke-width="2"/>
+<text x="445" y="918.5" font-size="12" font-weight="700" fill="#6B7785" text-anchor="middle">10</text>
+<path d="M890,914 H906" fill="none" stroke="#6B7785" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#flecha-gris)"/>
+<circle cx="51" cy="1074" r="11" fill="#FFFFFF" stroke="#232F3E" stroke-width="2"/>
+<text x="51" y="1078.5" font-size="12" font-weight="700" fill="#232F3E" text-anchor="middle">1</text><text x="70" y="1078" font-size="12.5" fill="#232F3E">El visitante entra por https://aisergio.dev/ViajaCol y lo atiende el Worker de Cloudflare.</text>
+<circle cx="51" cy="1095" r="11" fill="#FFFFFF" stroke="#232F3E" stroke-width="2"/>
+<text x="51" y="1099.5" font-size="12" font-weight="700" fill="#232F3E" text-anchor="middle">2</text><text x="70" y="1099" font-size="12.5" fill="#232F3E">El Worker reenvía a CloudFront con el secreto de origen, X-Forwarded-Host y el hash del cuerpo.</text>
+<circle cx="51" cy="1116" r="11" fill="#FFFFFF" stroke="#232F3E" stroke-width="2"/>
+<text x="51" y="1120.5" font-size="12" font-weight="700" fill="#232F3E" text-anchor="middle">3</text><text x="70" y="1120" font-size="12.5" fill="#232F3E">Los JS, CSS, fuentes y fotos salen de S3 con caché inmutable (OAC).</text>
+<circle cx="51" cy="1137" r="11" fill="#FFFFFF" stroke="#232F3E" stroke-width="2"/>
+<text x="51" y="1141.5" font-size="12" font-weight="700" fill="#232F3E" text-anchor="middle">4</text><text x="70" y="1141" font-size="12.5" fill="#232F3E">Páginas, API y Server Actions van a la Function URL del alias live (OAC SigV4, streaming).</text>
+<circle cx="51" cy="1158" r="11" fill="#FFFFFF" stroke="#232F3E" stroke-width="2"/>
+<text x="51" y="1162.5" font-size="12" font-weight="700" fill="#232F3E" text-anchor="middle">5</text><text x="70" y="1162" font-size="12.5" fill="#232F3E">La función guarda perfiles y viajes, y lee las ediciones de las fiestas en DynamoDB.</text>
+<circle cx="931" cy="1074" r="11" fill="#FFFFFF" stroke="#232F3E" stroke-width="2"/>
+<text x="931" y="1078.5" font-size="12" font-weight="700" fill="#232F3E" text-anchor="middle">6</text><text x="950" y="1078" font-size="12.5" fill="#232F3E">Valida la sesión y administra la cuenta con Cognito; lee los secretos de SSM.</text>
+<circle cx="931" cy="1095" r="11" fill="#FFFFFF" stroke="#232F3E" stroke-width="2"/>
+<text x="931" y="1099.5" font-size="12" font-weight="700" fill="#232F3E" text-anchor="middle">7</text><text x="950" y="1099" font-size="12.5" fill="#232F3E">El recomendador y Mi viaje piden el clima a Open-Meteo.</text>
+<circle cx="931" cy="1116" r="11" fill="#FFFFFF" stroke="#DD344C" stroke-width="2"/>
+<text x="931" y="1120.5" font-size="12" font-weight="700" fill="#DD344C" text-anchor="middle">8</text><text x="950" y="1120" font-size="12.5" fill="#232F3E">Para entrar, el navegador va al managed login de Cognito y vuelve a /ViajaCol/api/auth.</text>
+<circle cx="931" cy="1137" r="11" fill="#FFFFFF" stroke="#6B7785" stroke-width="2"/>
+<text x="931" y="1141.5" font-size="12" font-weight="700" fill="#6B7785" text-anchor="middle">9</text><text x="950" y="1141" font-size="12.5" fill="#232F3E">Registros, métricas RUM y trazas van a CloudWatch y X-Ray; alarmas y presupuesto avisan por correo.</text>
+<circle cx="931" cy="1158" r="11" fill="#FFFFFF" stroke="#6B7785" stroke-width="2"/>
+<text x="931" y="1162.5" font-size="12" font-weight="700" fill="#6B7785" text-anchor="middle">10</text><text x="950" y="1162" font-size="12.5" fill="#232F3E">GitHub Actions espera la aprobación de production y el runner de CodeBuild publica en S3, Lambda y CloudFront.</text>
+<text x="1760" y="1185" font-size="11.5" fill="#6B7785" text-anchor="end">Fuente: Terraform de la etiqueta e2 (infra/bootstrap, infra/live y el módulo nextjs-zone). Sin datos personales.</text>
+</svg>
