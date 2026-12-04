@@ -1,5 +1,5 @@
 import { getCards, getDetail } from '@viajacol/content';
-import { type EditionsResponse, type PublicEdition, overlapsTrip } from '@/domain/festival-edition';
+import { type EditionsResponse, type PublicEdition, overlapsTrip } from '@viajacol/contracts/fiestas';
 import { type FestivalSuggestion, type TripView, dayCount, dayDate } from '@/domain/trip';
 import { formatDateRange, monthsLabel } from '@/lib/dates';
 

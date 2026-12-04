@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { type ReactNode, createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { EditionsResponse } from '@/domain/festival-edition';
+import type { EditionsResponse } from '@viajacol/contracts/fiestas';
 import type { CalendarFestival } from '../model/calendar';
 import { editionsQuery } from '../model/editionsQuery';
 import { type CalendarFilters, NO_FILTERS } from '../model/filters';

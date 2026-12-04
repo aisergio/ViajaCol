@@ -3,8 +3,9 @@
  * calificación. Lo comparten el panel del navegador y `/api/rum`, así que el servidor califica con las
  * mismas reglas y no confía en la calificación que manda el cliente.
  */
-export const METRIC_NAMES = ['LCP', 'INP', 'CLS', 'FCP', 'TTFB'] as const;
-export type MetricName = (typeof METRIC_NAMES)[number];
+import { MAX_VALUES, METRIC_NAMES, type MetricName } from '@viajacol/contracts/rum';
+
+export { MAX_VALUES, METRIC_NAMES, type MetricName };
 export type Rating = 'good' | 'needs-improvement' | 'poor';
 
 /** [bueno hasta, mejorable hasta]: por encima del segundo valor la métrica es mala. */
@@ -16,14 +17,6 @@ export const THRESHOLDS: Readonly<Record<MetricName, readonly [number, number]>>
   TTFB: [800, 1800],
 };
 
-/** Valores posibles: lo que pase de aquí no es una medición real y `/api/rum` lo rechaza. */
-export const MAX_VALUES: Readonly<Record<MetricName, number>> = {
-  LCP: 120_000,
-  INP: 120_000,
-  CLS: 50,
-  FCP: 120_000,
-  TTFB: 120_000,
-};
 
 export function isMetricName(name: string): name is MetricName {
   return (METRIC_NAMES as readonly string[]).includes(name);

@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { type PublicEdition, nextEdition } from '@/domain/festival-edition';
+import { type PublicEdition, nextEdition } from '@viajacol/contracts/fiestas';
 import { editionsQuery } from '@/features/festival-calendar/model/editionsQuery';
 import { todayInColombia } from '@/lib/dates';
 import { type Countdown, countdown } from '../model/countdown';

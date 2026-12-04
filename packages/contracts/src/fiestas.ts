@@ -1,6 +1,14 @@
 import { z } from 'zod';
 
 /**
+ * Contrato `fiestas` v1 (spec 014, contracts/api-eventos.md). Lo publica la zona eventos en
+ * `GET /api/fiestas` y lo consumen la zona web (portada personalizada, recomendador y fiestas del viaje)
+ * y la propia zona eventos. Un campo nuevo opcional entra en v1; un cambio incompatible publica v2 al lado.
+ */
+export const FIESTAS_API = '/api/fiestas';
+export const FIESTAS_CONTRACT_VERSION = 1;
+
+/**
  * Edición de una fiesta del catálogo (spec 005, data-model): las fechas viven en la tabla de
  * ediciones, no en el contenido. Las fechas son locales de Colombia, en formato `AAAA-MM-DD`.
  */
@@ -114,4 +122,18 @@ export function coverageEnd(editions: readonly EditionDates[]): string | null {
   const [year, month] = latest.split('-').map(Number) as [number, number];
   const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
   return `${latest.slice(0, 7)}-${String(lastDay).padStart(2, '0')}`;
+}
+
+/**
+ * Pide las ediciones al contrato público y valida la respuesta. Falla con un error si la API no responde
+ * 2xx o si la respuesta no cumple el contrato: quien llama decide el modo de respaldo.
+ */
+export async function fetchEditions(
+  url: string,
+  init: { signal?: AbortSignal; fetchImpl?: typeof fetch } = {},
+): Promise<EditionsResponse> {
+  const { signal, fetchImpl = fetch } = init;
+  const response = await fetchImpl(url, { signal, headers: { accept: 'application/json' } });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return editionsResponseSchema.parse(await response.json());
 }

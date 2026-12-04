@@ -4,7 +4,7 @@ import {
   coverageEnd,
   festivalEditionSchema,
   toPublicEdition,
-} from '@/domain/festival-edition';
+} from '@viajacol/contracts/fiestas';
 import type { FestivalEditionsRepository } from './ports';
 
 type Warn = (message: string, festival: string) => void;

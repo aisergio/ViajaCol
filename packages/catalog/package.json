@@ -1,0 +1,40 @@
+{
+  "name": "@viajacol/catalog",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Catálogo compartido de las zonas de Viaja Colombia: listas, fichas, filtros, «Agregar a Mi viaje» y borrador (spec 014)",
+  "license": "MIT",
+  "sideEffects": false,
+  "exports": {},
+  "scripts": {
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  },
+  "peerDependencies": {
+    "@base-ui/react": ">=1.9",
+    "@tanstack/react-query": ">=5",
+    "lucide-react": ">=1",
+    "next": ">=16.4",
+    "next-intl": ">=4.15",
+    "nuqs": ">=2",
+    "react": ">=19",
+    "react-dom": ">=19",
+    "zustand": ">=5"
+  },
+  "dependencies": {
+    "@viajacol/content": "*",
+    "@viajacol/contracts": "*",
+    "@viajacol/i18n": "*",
+    "@viajacol/shell": "*",
+    "@viajacol/ui": "*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/react": "16.3.3",
+    "@vitejs/plugin-react": "6.3.0",
+    "@vitest/coverage-v8": "5.1.1",
+    "jsdom": "31.0.1",
+    "vitest": "5.1.1"
+  }
+}

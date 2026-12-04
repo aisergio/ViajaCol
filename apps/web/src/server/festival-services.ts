@@ -1,5 +1,5 @@
 import 'server-only';
-import type { EditionsResponse } from '@/domain/festival-edition';
+import type { EditionsResponse } from '@viajacol/contracts/fiestas';
 import type { FestivalEditionsRepository } from '@/server/application/festivals/ports';
 import { listEditions } from '@/server/application/festivals/use-cases';
 import { createDynamoFestivalEditionsRepository } from '@/server/infrastructure/dynamodb/festival-editions-repository';

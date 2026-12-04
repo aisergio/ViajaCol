@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import type { TripActionError, TripSummary } from '@/app/[locale]/mi-viaje/actions';
-import { suggestedTripDay } from '@/domain/festival-edition';
+import { suggestedTripDay } from '@viajacol/contracts/fiestas';
 import { dayDate } from '@/domain/trip';
 import { clearSessionHint } from '@/features/account/model/session';
 import {

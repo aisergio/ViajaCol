@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
   type FestivalEdition,
+  fetchEditions,
   coverageEnd,
   festivalEditionSchema,
   nextEdition,
   overlapsTrip,
   suggestedTripDay,
   toPublicEdition,
-} from './festival-edition';
+} from './fiestas';
 
 const confirmed: FestivalEdition = {
   festival: 'carnaval-de-barranquilla',
@@ -128,5 +129,25 @@ describe('coverageEnd', () => {
 
   it('es null sin ediciones', () => {
     expect(coverageEnd([])).toBeNull();
+  });
+});
+
+describe('fetchEditions (contrato fiestas v1)', () => {
+  const valid = { coverageEnd: '2027-12-31', editions: [] };
+  const respond = (status: number, body: unknown) =>
+    (async () => new Response(JSON.stringify(body), { status })) as unknown as typeof fetch;
+
+  it('devuelve la respuesta validada', async () => {
+    await expect(fetchEditions('/x', { fetchImpl: respond(200, valid) })).resolves.toEqual(valid);
+  });
+
+  it('falla si la API no responde 2xx', async () => {
+    await expect(fetchEditions('/x', { fetchImpl: respond(503, {}) })).rejects.toThrow('HTTP 503');
+  });
+
+  it('falla si la respuesta no cumple el contrato', async () => {
+    await expect(
+      fetchEditions('/x', { fetchImpl: respond(200, { editions: 'no' }) }),
+    ).rejects.toThrow();
   });
 });

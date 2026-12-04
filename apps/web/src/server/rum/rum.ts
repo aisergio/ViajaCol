@@ -1,68 +1,26 @@
 import 'server-only';
-import { z } from 'zod';
 import {
-  MAX_VALUES,
-  METRIC_NAMES,
-  type MetricName,
-  rateMetric,
-  roundMetric,
-} from '@/domain/web-vitals';
+  NAVIGATION_TYPES,
+  RUM_MAX_BYTES,
+  type RumBeacon,
+  type RumNavigation,
+  rumBeaconSchema,
+} from '@viajacol/contracts/rum';
+import { METRIC_NAMES, rateMetric, roundMetric } from '@/domain/web-vitals';
 
 /**
  * RUM del servidor (spec 011, research D-01, D-02 y D-05): valida el envío, convierte cada página en la
  * plantilla de ruta del build y escribe una línea EMF por navegación. CloudWatch Logs extrae de esa
  * línea las métricas del namespace `ViajaCol/RUM`; el resto de los campos queda para Logs Insights.
  */
-export const RUM_MAX_BYTES = 4096;
+export { NAVIGATION_TYPES, RUM_MAX_BYTES };
 export const RUM_NAMESPACE = 'ViajaCol/RUM';
 export const RUM_ZONE = 'web';
-const MAX_NAVIGATIONS = 10;
 
-export const NAVIGATION_TYPES = [
-  'navigate',
-  'reload',
-  'back-forward',
-  'back-forward-cache',
-  'prerender',
-  'restore',
-  'soft-navigation',
-] as const;
-
-const metricValue = (name: MetricName) => z.number().min(0).max(MAX_VALUES[name]);
-
-const metricsSchema = z
-  .object(
-    Object.fromEntries(METRIC_NAMES.map((name) => [name, metricValue(name).optional()])) as {
-      [K in MetricName]: z.ZodOptional<z.ZodNumber>;
-    },
-  )
-  .strict()
-  .refine((metrics) => Object.values(metrics).some((value) => value !== undefined));
-
-export const rumPayloadSchema = z
-  .object({
-    v: z.literal(1),
-    navs: z
-      .array(
-        z
-          .object({
-            // Solo la ruta: sin consulta ni fragmento, que podrían llevar datos de quien navega.
-            path: z
-              .string()
-              .max(200)
-              .regex(/^\/[^\s?#]*$/),
-            type: z.enum(NAVIGATION_TYPES),
-            metrics: metricsSchema,
-          })
-          .strict(),
-      )
-      .min(1)
-      .max(MAX_NAVIGATIONS),
-  })
-  .strict();
-
-export type RumPayload = z.infer<typeof rumPayloadSchema>;
-export type RumNavigation = RumPayload['navs'][number];
+/** El envío del navegador es el contrato `rum` v1 (spec 014, contracts/rum.md). */
+export const rumPayloadSchema = rumBeaconSchema;
+export type RumPayload = RumBeacon;
+export type { RumNavigation };
 export type RouteMatch = { route: string; locale: 'es' | 'en' };
 
 type CompiledTemplate = { template: string; pattern: RegExp; score: number };

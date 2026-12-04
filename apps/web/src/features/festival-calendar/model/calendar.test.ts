@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { PublicEdition } from '@/domain/festival-edition';
+import type { PublicEdition } from '@viajacol/contracts/fiestas';
 import { type CalendarFestival, buildCalendar, monthWindow } from './calendar';
 import {
   NO_FILTERS,

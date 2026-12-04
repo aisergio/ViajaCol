@@ -1,5 +1,5 @@
 import type { RegionSlug } from '@viajacol/content/constants';
-import type { PublicEdition } from '@/domain/festival-edition';
+import type { PublicEdition } from '@viajacol/contracts/fiestas';
 import { type CalendarFilters, hasCalendarFilters } from './filters';
 
 /** Lo que el calendario necesita de cada fiesta del catálogo; llega en el HTML de la página. */

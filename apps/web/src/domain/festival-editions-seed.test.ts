@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { getCards } from '@viajacol/content';
 import { describe, expect, it } from 'vitest';
-import { festivalEditionSchema, nextEdition } from './festival-edition';
+import { festivalEditionSchema, nextEdition } from '@viajacol/contracts/fiestas';
 
 /**
  * La semilla de la tabla de ediciones (spec 005, T005; research D-02 y D-10). Terraform la carga tal
