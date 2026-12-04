@@ -1,12 +1,16 @@
 import { isMetricName, type MetricName, roundMetric } from '../../../domain/web-vitals';
-import { BASE_PATH } from '../../account/model/session';
+import { rumEndpoint, type ZoneName } from '@viajacol/contracts/zones';
+import { currentZone } from '../../../components/zone';
 import type { NavigationRef, ReportedMetric } from './vitalsStore';
 
 /**
  * Cola del RUM (spec 011, research D-04 y D-06): junta las métricas por navegación y se envía en un solo
  * beacon cuando la pestaña se oculta. Cada métrica sale una sola vez por su `id`.
+ *
+ * RUM distribuido (spec 014, contracts/rum.md): el envío va a la ruta RUM de la zona de la página y dice
+ * su zona. Next.js reemplaza la zona en el build, así que la ruta es una constante en el navegador.
  */
-export const RUM_ENDPOINT = `${BASE_PATH}/api/rum`;
+export const RUM_ENDPOINT = rumEndpoint(currentZone());
 /** Fracción de las cargas que reporta (100 %: el tráfico es bajo y el costo es por GB). */
 export const RUM_SAMPLE_RATE = 1;
 const MAX_NAVIGATIONS_PER_SEND = 10;
@@ -16,7 +20,7 @@ export type RumNavigation = {
   type: string;
   metrics: Partial<Record<MetricName, number>>;
 };
-export type RumPayload = { v: 1; navs: RumNavigation[] };
+export type RumPayload = { v: 1; zone: ZoneName; navs: RumNavigation[] };
 
 export function createRumQueue() {
   const sent = new Set<string>();
@@ -37,7 +41,7 @@ export function createRumQueue() {
       for (const id of pendingIds) sent.add(id);
       pending = new Map();
       pendingIds = new Set();
-      return { v: 1, navs };
+      return { v: 1, zone: currentZone(), navs };
     },
   };
 }

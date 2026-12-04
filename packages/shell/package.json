@@ -59,7 +59,12 @@
     "./i18n/routing": "./src/i18n/routing.ts",
     "./lib/dates": "./src/lib/dates.ts",
     "./lib/image-loader": "./src/lib/image-loader.ts",
-    "./lib/normalize-text": "./src/lib/normalize-text.ts"
+    "./lib/normalize-text": "./src/lib/normalize-text.ts",
+    "./server/route-modes/handler": "./src/server/route-modes/handler.ts",
+    "./server/route-modes/routeModes": "./src/server/route-modes/routeModes.ts",
+    "./server/rum/handler": "./src/server/rum/handler.ts",
+    "./server/rum/rum": "./src/server/rum/rum.ts",
+    "./server/rum/throttle": "./src/server/rum/throttle.ts"
   },
   "scripts": {
     "test": "vitest run",

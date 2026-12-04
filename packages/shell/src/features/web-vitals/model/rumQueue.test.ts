@@ -12,6 +12,7 @@ describe('createRumQueue', () => {
     queue.add({ name: 'LCP', value: 900, id: 'c' }, dishes);
     expect(queue.take()).toEqual({
       v: 1,
+      zone: 'web',
       navs: [
         { path: '/', type: 'navigate', metrics: { TTFB: 120, CLS: 0.0123 } },
         { path: '/platos', type: 'soft-navigation', metrics: { LCP: 900 } },
@@ -59,7 +60,11 @@ describe('shouldReport', () => {
 });
 
 describe('sendRum', () => {
-  const payload = { v: 1 as const, navs: [{ path: '/', type: 'navigate', metrics: { TTFB: 1 } }] };
+  const payload = {
+    v: 1 as const,
+    zone: 'web' as const,
+    navs: [{ path: '/', type: 'navigate', metrics: { TTFB: 1 } }],
+  };
 
   it('usa sendBeacon con el cuerpo en texto plano', () => {
     const sendBeacon = vi.fn(() => true);

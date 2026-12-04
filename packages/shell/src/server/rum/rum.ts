@@ -6,7 +6,7 @@ import {
   type RumNavigation,
   rumBeaconSchema,
 } from '@viajacol/contracts/rum';
-import { METRIC_NAMES, rateMetric, roundMetric } from '@viajacol/shell/domain/web-vitals';
+import { METRIC_NAMES, rateMetric, roundMetric } from '../../domain/web-vitals';
 
 /**
  * RUM del servidor (spec 011, research D-01, D-02 y D-05): valida el envío, convierte cada página en la
@@ -15,6 +15,7 @@ import { METRIC_NAMES, rateMetric, roundMetric } from '@viajacol/shell/domain/we
  */
 export { NAVIGATION_TYPES, RUM_MAX_BYTES };
 export const RUM_NAMESPACE = 'ViajaCol/RUM';
+/** Zona por defecto de la línea EMF (la de las pestañas abiertas antes de la spec 014). */
 export const RUM_ZONE = 'web';
 
 /** El envío del navegador es el contrato `rum` v1 (spec 014, contracts/rum.md). */
@@ -66,7 +67,12 @@ export function routeTemplate(pathname: string, templates: readonly string[]): R
 }
 
 /** Una línea JSON en formato EMF (una sola línea: cada línea del registro es un evento). */
-export function toEmfLine(nav: RumNavigation, match: RouteMatch, timestamp: number): string {
+export function toEmfLine(
+  nav: RumNavigation,
+  match: RouteMatch,
+  timestamp: number,
+  zone: string = RUM_ZONE,
+): string {
   const present = METRIC_NAMES.filter((name) => nav.metrics[name] !== undefined);
   const values: Record<string, number | string> = {};
   for (const name of present) {
@@ -88,7 +94,7 @@ export function toEmfLine(nav: RumNavigation, match: RouteMatch, timestamp: numb
         },
       ],
     },
-    Zone: RUM_ZONE,
+    Zone: zone,
     ...values,
     route: match.route,
     locale: match.locale,

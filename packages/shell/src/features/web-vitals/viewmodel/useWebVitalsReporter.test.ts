@@ -49,6 +49,7 @@ describe('useWebVitalsReporter', () => {
     const body = JSON.parse(String((sendBeacon.mock.calls[0] as unknown[])[1]));
     expect(body).toEqual({
       v: 1,
+      zone: 'web',
       navs: [{ path: '/como-esta-hecho', type: 'navigate', metrics: { TTFB: 150, FCP: 800 } }],
     });
     setVisibility('visible');

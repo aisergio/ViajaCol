@@ -278,19 +278,19 @@ no tiene la tabla de eventos.
 **Independent Test**: un beacon desde eventos llega a `/api/eventos/rum` con `Zone=eventos`; una zona que
 no coincide responde 400.
 
-- [ ] T039 [P] [US5] Escribir primero las pruebas del manejador compartido en
+- [X] T039 [P] [US5] Escribir primero las pruebas del manejador compartido en
   `packages/shell/src/server/rum/handler.test.ts`:
   - `zone` que no coincide → 400;
   - sin `zone` → se acepta;
   - la línea EMF lleva la `Zone` del entorno;
   - la plantilla de ruta sale del build de la zona.
-- [ ] T040 [US5] Mover `server/rum/*` y `server/route-modes/*` a `packages/shell/src/server/` con el
+- [X] T040 [US5] Mover `server/rum/*` y `server/route-modes/*` a `packages/shell/src/server/` con el
   manejador `createRumHandler` y `createRoutesHandler`. Montarlos:
   - en web: `/api/rum` y `/api/rutas`;
   - en eventos: `apps/eventos/src/app/api/eventos/rum/route.ts` y `apps/eventos/src/app/api/eventos/
     rutas/route.ts`.
   Además, el `rumQueue` del shell envía a `rumEndpoint(ZONE)` con `zone`.
-- [ ] T041 [US5] Cambiar `infra/live/rum.tf`: series por zona en cada gráfico y la consulta de Logs Insights
+- [X] T041 [US5] Cambiar `infra/live/rum.tf`: series por zona en cada gráfico y la consulta de Logs Insights
   sobre los grupos de las dos zonas, con el p75 por zona y ruta.
 
 ---

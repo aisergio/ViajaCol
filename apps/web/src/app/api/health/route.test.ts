@@ -13,7 +13,11 @@ describe('/api/health', () => {
 
     expect(response.status).toBe(200);
     expect(response.headers.get('cache-control')).toBe('no-store');
-    await expect(response.json()).resolves.toEqual({ status: 'ok', zone: 'web', version: 'abc1234' });
+    await expect(response.json()).resolves.toEqual({
+      status: 'ok',
+      zone: 'web',
+      version: 'abc1234',
+    });
   });
 
   it('informa «dev» cuando no hay commit de compilación', async () => {
