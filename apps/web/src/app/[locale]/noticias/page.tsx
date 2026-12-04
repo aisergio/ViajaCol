@@ -1,4 +1,8 @@
-import { ListPage, listMetadata, type LocaleProps } from '@/components/catalog/pages';
+import {
+  ListPage,
+  listMetadata,
+  type LocaleProps,
+} from '@viajacol/catalog/components/catalog/pages';
 
 export function generateMetadata(props: LocaleProps) {
   return listMetadata('noticias', props);

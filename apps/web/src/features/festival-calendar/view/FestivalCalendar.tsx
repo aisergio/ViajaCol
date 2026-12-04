@@ -11,8 +11,8 @@ import {
 } from 'react';
 import { countdown } from '@/features/festival-countdown/model/countdown';
 import { CountdownText } from '@/features/festival-countdown/view/CountdownText';
-import { Link } from '@/i18n/navigation';
-import { formatEditionRange } from '@/lib/dates';
+import { Link } from '@viajacol/shell/i18n/navigation';
+import { formatEditionRange } from '@viajacol/shell/lib/dates';
 import type { CalendarFestival } from '../model/calendar';
 import { type CalendarFilters, NO_FILTERS, sameCalendarFilters } from '../model/filters';
 import { useCalendarFiltersViewModel } from '../viewmodel/useCalendarFiltersViewModel';

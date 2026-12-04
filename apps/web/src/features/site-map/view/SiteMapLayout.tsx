@@ -3,7 +3,7 @@
 import type { RegionSlug } from '@viajacol/content/constants';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
-import type { RegionOption } from '@/features/catalog-filters/view/FilterBar';
+import type { RegionOption } from '@viajacol/catalog/features/catalog-filters/view/FilterBar';
 import { REGION_COLORS, SITES_GEOJSON_URL } from '../model/siteMap';
 
 type Props = {

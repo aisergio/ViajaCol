@@ -1,6 +1,6 @@
 'use client';
 
-import { QueryProvider } from '@/components/providers/QueryProvider';
+import { QueryProvider } from '@viajacol/shell/components/providers/QueryProvider';
 import type { FestivalNames } from '../model/festivalsInDates';
 import { usePersonalHomeViewModel } from '../viewmodel/usePersonalHomeViewModel';
 import { FestivalsCard } from './FestivalsCard';

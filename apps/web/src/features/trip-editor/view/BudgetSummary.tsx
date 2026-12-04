@@ -3,7 +3,7 @@
 import { TriangleAlert } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { type BudgetTotals, ITEM_KINDS } from '@/domain/trip';
-import { formatCop } from '@/lib/dates';
+import { formatCop } from '@viajacol/shell/lib/dates';
 
 type Props = { totals: BudgetTotals; budget: number };
 

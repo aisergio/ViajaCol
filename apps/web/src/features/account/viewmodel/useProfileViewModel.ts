@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect } from 'react';
 import type { NameFormState } from '@/app/[locale]/cuenta/actions';
-import { useAccountStore } from '../model/accountStore';
+import { useAccountStore } from '@viajacol/shell/features/account/model/accountStore';
 
 export type NameAction = (previous: NameFormState, formData: FormData) => Promise<NameFormState>;
 

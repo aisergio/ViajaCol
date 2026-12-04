@@ -3,8 +3,8 @@
 import { cn } from '@viajacol/ui';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
-import { IntentLink } from '@/components/IntentLink';
-import { Link } from '@/i18n/navigation';
+import { IntentLink } from '@viajacol/shell/components/IntentLink';
+import { Link } from '@viajacol/shell/i18n/navigation';
 import { REGION_COLORS, type MapSite } from '../model/siteMap';
 
 type Props = {

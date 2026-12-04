@@ -1,6 +1,6 @@
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { useDraftStore } from '../model/draftStore';
+import { useDraftStore } from '@viajacol/catalog/features/trip-draft/model/draftStore';
 import { type MigrationAction, useDraftMigrationViewModel } from './useDraftMigrationViewModel';
 
 const refresh = vi.fn();

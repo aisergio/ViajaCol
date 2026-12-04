@@ -1,7 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { formatDateRange } from '@/lib/dates';
+import { formatDateRange } from '@viajacol/shell/lib/dates';
 import { useNextEditionViewModel } from '../viewmodel/useNextEditionViewModel';
 import { CountdownText } from './CountdownText';
 

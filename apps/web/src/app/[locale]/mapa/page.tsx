@@ -2,13 +2,13 @@ import { getRegionName, REGION_SLUGS } from '@viajacol/content';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
-import { PageTransition } from '@/components/catalog/PageTransition';
-import { SectionIntro } from '@/components/layout/SectionIntro';
+import { PageTransition } from '@viajacol/catalog/components/catalog/PageTransition';
+import { SectionIntro } from '@viajacol/shell/components/layout/SectionIntro';
 import { getMapSites, MAP_SIZE } from '@/features/site-map/model/mapSites';
 import { MapPoster } from '@/features/site-map/view/MapPoster';
 import { SiteMapSection } from '@/features/site-map/view/SiteMapSection';
-import { resolveLocale } from '@/i18n/locale';
-import { buildAlternates } from '@/i18n/metadata';
+import { resolveLocale } from '@viajacol/shell/i18n/locale';
+import { buildAlternates } from '@viajacol/shell/i18n/metadata';
 
 type Props = { params: Promise<{ locale: string }> };
 

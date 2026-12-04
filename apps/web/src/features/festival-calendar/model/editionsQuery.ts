@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/react-query';
 import { type EditionsResponse, editionsResponseSchema } from '@viajacol/contracts/fiestas';
-import { BASE_PATH } from '@/features/account/model/session';
+import { BASE_PATH } from '@viajacol/shell/features/account/model/session';
 
 const HOUR_MS = 60 * 60 * 1000;
 

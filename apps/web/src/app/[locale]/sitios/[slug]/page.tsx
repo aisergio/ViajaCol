@@ -3,7 +3,7 @@ import {
   detailMetadata,
   detailParams,
   type SlugProps,
-} from '@/components/catalog/pages';
+} from '@viajacol/catalog/components/catalog/pages';
 
 export const dynamicParams = false;
 

@@ -116,7 +116,9 @@ export function zoneForPath(pathname: string, map: ZoneMap = ZONE_MAP): ZoneName
 /** Zona de una ruta sin idioma ni basePath, como las que reciben los enlaces de next-intl. */
 export function zoneForRoute(route: string, map: ZoneMap = ZONE_MAP): ZoneName {
   const normalized = route.startsWith('/') ? route : `/${route}`;
-  return zoneForPath(`${map.basePath}${normalized === '/' ? '' : normalized}`, map) ?? map.defaultZone;
+  return (
+    zoneForPath(`${map.basePath}${normalized === '/' ? '' : normalized}`, map) ?? map.defaultZone
+  );
 }
 
 /** ¿El enlace a `route` sale de la zona `from`? Entonces debe cargar el documento completo (FR-008). */

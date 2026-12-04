@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { withCode } from '@/components/how-built/withCode';
-import { QueryProvider } from '@/components/providers/QueryProvider';
+import { QueryProvider } from '@viajacol/shell/components/providers/QueryProvider';
 import type { RouteModeRow } from '../model/routeModesQuery';
 import { useRouteModesViewModel } from '../viewmodel/useRouteModesViewModel';
 

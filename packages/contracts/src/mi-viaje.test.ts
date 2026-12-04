@@ -8,6 +8,7 @@ import {
   tripApiErrorSchema,
   tripItemsApi,
   tripListResponseSchema,
+  tripDayDate,
   tripSummarySchema,
 } from './mi-viaje';
 
@@ -66,5 +67,12 @@ describe('contrato mi-viaje v1', () => {
 
   it('arma la ruta de los elementos de un viaje', () => {
     expect(tripItemsApi('abc-1')).toBe('/api/mi-viaje/viajes/abc-1/elementos');
+  });
+});
+
+describe('tripDayDate', () => {
+  it('suma días a la fecha de inicio, también al cambiar de mes', () => {
+    expect(tripDayDate('2027-01-10', 0)).toBe('2027-01-10');
+    expect(tripDayDate('2027-01-30', 3)).toBe('2027-02-02');
   });
 });

@@ -3,16 +3,16 @@ import { getCards, getDetail, getRegionName, REGION_SLUGS } from '@viajacol/cont
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
-import { PageTransition } from '@/components/catalog/PageTransition';
-import type { LocaleProps } from '@/components/catalog/pages';
-import { SectionIntro } from '@/components/layout/SectionIntro';
-import { QueryProvider } from '@/components/providers/QueryProvider';
+import { PageTransition } from '@viajacol/catalog/components/catalog/PageTransition';
+import type { LocaleProps } from '@viajacol/catalog/components/catalog/pages';
+import { SectionIntro } from '@viajacol/shell/components/layout/SectionIntro';
+import { QueryProvider } from '@viajacol/shell/components/providers/QueryProvider';
 import { editionsQuery } from '@/features/festival-calendar/model/editionsQuery';
 import { FestivalCalendar } from '@/features/festival-calendar/view/FestivalCalendar';
-import { resolveLocale } from '@/i18n/locale';
-import { buildAlternates } from '@/i18n/metadata';
-import { Link } from '@/i18n/navigation';
-import { todayInColombia } from '@/lib/dates';
+import { resolveLocale } from '@viajacol/shell/i18n/locale';
+import { buildAlternates } from '@viajacol/shell/i18n/metadata';
+import { Link } from '@viajacol/shell/i18n/navigation';
+import { todayInColombia } from '@viajacol/shell/lib/dates';
 import { loadCalendarEditions } from '@/server/festival-services';
 
 /**

@@ -21,7 +21,7 @@ import {
   applyDetails,
   toTripView,
 } from '@/domain/trip';
-import { redirect } from '@/i18n/navigation';
+import { redirect } from '@viajacol/shell/i18n/navigation';
 import { getAccountServices } from '@/server/account-services';
 import {
   type TripDeps,
@@ -34,6 +34,7 @@ import {
   mutateTrip,
 } from '@/server/application/trips/use-cases';
 import { getSessionUser } from '@/server/auth/session';
+import type { TripSummary } from '@viajacol/contracts/mi-viaje';
 import { catalogTitle } from '@/server/trips/catalog';
 
 export type { TripView };
@@ -279,13 +280,8 @@ export async function dejarDeCompartir(tripId: string, expected: number) {
 
 // --- Desde el catálogo (US2) y el borrador (US5) ------------------------------------------------------
 
-export interface TripSummary {
-  tripId: string;
-  name: string;
-  startDate: string;
-  endDate: string;
-  count: number;
-}
+/** El resumen de un viaje es parte del contrato `mi-viaje` v1 (spec 014). */
+export type { TripSummary };
 
 export async function listarMisViajes(): Promise<
   { ok: true; trips: TripSummary[] } | { ok: false; error: TripActionError }

@@ -1,9 +1,9 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { AddToTripButton } from '@/features/add-to-trip/view/AddToTripButton';
-import { Link } from '@/i18n/navigation';
-import { formatEditionRange, formatMonthYear } from '@/lib/dates';
+import { AddToTripButton } from '@viajacol/catalog/features/add-to-trip/view/AddToTripButton';
+import { Link } from '@viajacol/shell/i18n/navigation';
+import { formatEditionRange, formatMonthYear } from '@viajacol/shell/lib/dates';
 import type { CalendarEntry, CalendarMonth } from '../model/calendar';
 
 const badge = 'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-bold';

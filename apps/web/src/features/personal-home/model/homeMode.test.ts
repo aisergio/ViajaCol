@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DRAFT_STORAGE_KEY } from '@/features/trip-draft/model/draftStore';
+import { DRAFT_STORAGE_KEY } from '@viajacol/catalog/features/trip-draft/model/draftStore';
 import { DRAFT_KEY, draftKinds, draftHasItems, readHomeMode } from './homeMode';
 
 const storage = (value: string | null) => ({

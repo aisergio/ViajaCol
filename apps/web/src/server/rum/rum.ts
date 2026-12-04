@@ -6,7 +6,7 @@ import {
   type RumNavigation,
   rumBeaconSchema,
 } from '@viajacol/contracts/rum';
-import { METRIC_NAMES, rateMetric, roundMetric } from '@/domain/web-vitals';
+import { METRIC_NAMES, rateMetric, roundMetric } from '@viajacol/shell/domain/web-vitals';
 
 /**
  * RUM del servidor (spec 011, research D-01, D-02 y D-05): valida el envío, convierte cada página en la

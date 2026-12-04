@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/react-query';
 import { z } from 'zod';
-import { BASE_PATH } from '@/features/account/model/session';
+import { BASE_PATH } from '@viajacol/shell/features/account/model/session';
 
 export const routeModeSchema = z.object({
   route: z.string(),

@@ -1,5 +1,5 @@
 import type { ItemKind } from '@/domain/trip';
-import { hasSessionHint } from '@/features/account/model/session';
+import { hasSessionHint } from '@viajacol/shell/features/account/model/session';
 
 /**
  * Modo de la portada (spec 010, research D-02): `session` con la cookie indicadora de sesión, `draft`

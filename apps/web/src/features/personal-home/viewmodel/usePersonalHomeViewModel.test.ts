@@ -3,8 +3,8 @@ import { renderHook, waitFor } from '@testing-library/react';
 import { type ReactNode, createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EditionsResponse } from '@viajacol/contracts/fiestas';
-import { useAccountStore } from '@/features/account/model/accountStore';
-import { useDraftStore } from '@/features/trip-draft/model/draftStore';
+import { useAccountStore } from '@viajacol/shell/features/account/model/accountStore';
+import { useDraftStore } from '@viajacol/catalog/features/trip-draft/model/draftStore';
 import { usePersonalHomeViewModel } from './usePersonalHomeViewModel';
 
 // 30 de noviembre de 2026, 10:00 en Colombia.

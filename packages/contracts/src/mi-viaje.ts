@@ -86,3 +86,10 @@ export const tripApiErrorSchema = z.object({ error: z.enum(TRIP_API_ERRORS) });
 
 /** Errores que ve el ViewModel del diálogo, vengan de una Server Action o de la interfaz HTTP. */
 export type TripActionError = Exclude<TripApiError, 'origen'>;
+
+const DAY_MS = 86_400_000;
+
+/** Fecha (`AAAA-MM-DD`) del día `day` (desde 0) de un viaje que empieza en `startDate`. */
+export function tripDayDate(startDate: string, day: number): string {
+  return new Date(Date.parse(`${startDate}T00:00:00Z`) + day * DAY_MS).toISOString().slice(0, 10);
+}

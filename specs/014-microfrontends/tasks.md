@@ -35,23 +35,23 @@ escriben antes que su implementación.
 
 **Purpose**: crear los paquetes y la app nueva vacíos, enlazados en el workspace.
 
-- [ ] T001 Crear `packages/contracts/` con `package.json` (`@viajacol/contracts`, exportaciones explícitas
+- [X] T001 Crear `packages/contracts/` con `package.json` (`@viajacol/contracts`, exportaciones explícitas
   por módulo y `./zones.json`), `vitest.config.ts` y `zones.json` v1 según `contracts/zonas.md`
   (data-model.md: MapaDeZonas.version, MapaDeZonas.basePath, MapaDeZonas.defaultZone,
   MapaDeZonas.zones.owner, MapaDeZonas.zones.assetPrefix, MapaDeZonas.zones.pages, MapaDeZonas.zones.api,
   MapaDeZonas.zones.devPort).
-- [ ] T002 [P] Crear `packages/shell/` y `packages/catalog/` con `package.json` (peer dependencies de
+- [X] T002 [P] Crear `packages/shell/` y `packages/catalog/` con `package.json` (peer dependencies de
   next, react, next-intl, nuqs, TanStack Query, Zustand y lucide-react), `vitest.config.ts` (jsdom, React,
   el stub de `server-only` y umbrales de cobertura del 80 % en `model/`, `viewmodel/`, `domain/` y
   `server/`) y `vitest.setup.ts`. En `packages/contracts`, el umbral cubre todo `src/`.
-- [ ] T003 [P] Crear `apps/eventos/` con:
+- [X] T003 [P] Crear `apps/eventos/` con:
   - `package.json` (`@viajacol/eventos`; dev y start en 3102);
   - `next.config.ts`: `basePath` `/ViajaCol`, `assetPrefix` `/ViajaCol/eventos-static`,
     `env.ZONE='eventos'` y `APP_VERSION`, cabecera `x-viajacol-zone` en todas las rutas,
     `transpilePackages`, el cargador de imágenes del shell, `inlineCss` e `isrFlushToDisk`;
   - `tsconfig.json`, `vitest.config.ts`, `postcss.config.mjs` y `src/styles/globals.css` con `@source`
     para `packages/{ui,shell,catalog}`.
-- [ ] T004 Ajustar la raíz:
+- [X] T004 Ajustar la raíz:
   - scripts de `package.json`: `typecheck`, `test` y `test:coverage` en todos los workspaces;
     `build:zones`, `dev:zones` y `start:zones`;
   - `eslint.config.mjs`: `rootDir` de `apps/web/` y `apps/eventos/`;
@@ -64,33 +64,33 @@ escriben antes que su implementación.
 **Purpose**: la zona web sigue igual, pero ya consume el shell, el catálogo y los contratos desde
 paquetes. Bloquea todas las historias.
 
-- [ ] T005 [P] Escribir primero `packages/contracts/src/zones.test.ts`. Cubre:
+- [X] T005 [P] Escribir primero `packages/contracts/src/zones.test.ts`. Cubre:
   - validación del mapa (data-model.md: MapaDeZonas.zones.pages, MapaDeZonas.zones.api,
     MapaDeZonas.zones.assetPrefix, MapaDeZonas.zones.devPort, MapaDeZonas.defaultZone);
   - `zoneForPath` con español, inglés, API, prefijo de recursos, `/fiestasx` y rutas ajenas;
   - `cloudFrontPatterns`, `speculationRules(zone)` con las exclusiones e `invalidationPaths(zone)`.
-- [ ] T006 Implementar `packages/contracts/src/zones.ts`: tipos, `ZONES`, `zoneForPath`, `isCrossZone`,
+- [X] T006 Implementar `packages/contracts/src/zones.ts`: tipos, `ZONES`, `zoneForPath`, `isCrossZone`,
   `cloudFrontPatterns`, `speculationRules`, `invalidationPaths`, `rumEndpoint` y `assetPrefixFor`.
   Hasta que pase T005.
-- [ ] T007 Mover `apps/web/src/domain/festival-edition.ts` y sus pruebas a
+- [X] T007 Mover `apps/web/src/domain/festival-edition.ts` y sus pruebas a
   `packages/contracts/src/fiestas.ts`, el contrato `fiestas` v1: esquema, helpers puros y
   `fetchEditions(basePath, signal)` validado. Reexportar desde la ruta vieja solo mientras dura la
   extracción.
-- [ ] T008 [P] Escribir pruebas y luego `packages/contracts/src/mi-viaje.ts` (data-model.md:
+- [X] T008 [P] Escribir pruebas y luego `packages/contracts/src/mi-viaje.ts` (data-model.md:
   TripSummary.tripId, TripSummary.name, TripSummary.startDate, TripSummary.endDate, TripSummary.count,
   AgregarElemento.locale, AgregarElemento.kind, AgregarElemento.slug, AgregarElemento.day y los errores
   v1). Incluye `CATALOG_KINDS`, que `apps/web/src/domain/trip.ts` pasa a reexportar.
-- [ ] T009 [P] Escribir pruebas y luego `packages/contracts/src/cuenta.ts` (`{ name }`) y
+- [X] T009 [P] Escribir pruebas y luego `packages/contracts/src/cuenta.ts` (`{ name }`) y
   `packages/contracts/src/rum.ts`: beacon v1 con `zone` opcional según `contracts/rum.md` (data-model.md:
   BeaconRum.zone), constantes de métricas y límites movidos de `domain/web-vitals.ts` y
   `server/rum/rum.ts`.
-- [ ] T010 Escribir el codemod `scripts/dev/extract-packages.mjs`:
+- [X] T010 Escribir el codemod `scripts/dev/extract-packages.mjs`:
   - mueve con `git mv` la lista de archivos del plan (shell y catálogo, con sus pruebas);
   - reescribe las importaciones: relativas dentro del paquete y `@viajacol/<paquete>/<módulo>` desde las
     apps;
   - genera el mapa `exports` de cada `package.json`;
   - informa las importaciones que siguen apuntando a código de una app.
-- [ ] T011 Correr el codemod y romper los acoplamientos que informa:
+- [X] T011 Correr el codemod y romper los acoplamientos que informa:
   - `DetailContent` recibe la cuenta regresiva como espacio (`extra`) en `packages/catalog/src/
     components/catalog/DetailContent.tsx`;
   - el diálogo obtiene sus acciones de `TripActionsProvider` en `packages/catalog/src/features/
@@ -98,11 +98,11 @@ paquetes. Bloquea todas las historias.
     `apps/web/src/features/trip-actions/ServerTripActionsProvider.tsx`;
   - `CATEGORY_TO_KIND` y `dayDate` quedan en el catálogo o en los contratos;
   - `BASE_PATH` sale de `@viajacol/shell`.
-- [ ] T012 Ajustar `apps/web`:
+- [X] T012 Ajustar `apps/web`:
   - `next.config.ts`: `transpilePackages`, `env.ZONE='web'` y la cabecera `x-viajacol-zone`;
   - `src/styles/globals.css`: `@source` del shell y del catálogo;
   - `vitest.config.ts` y `tsconfig.json`: las rutas nuevas.
-- [ ] T013 Punto de control: `npm run lint`, `npm run typecheck`, `npm test` y `npm run build -w
+- [X] T013 Punto de control: `npm run lint`, `npm run typecheck`, `npm test` y `npm run build -w
   @viajacol/web` en verde, con la zona web todavía completa. Commit «refactor: extract shell, catalog and
   contracts packages».
 

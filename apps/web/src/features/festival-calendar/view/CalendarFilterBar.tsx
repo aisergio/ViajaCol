@@ -3,7 +3,7 @@
 import type { RegionSlug } from '@viajacol/content/constants';
 import { cn } from '@viajacol/ui';
 import { useLocale, useTranslations } from 'next-intl';
-import { monthName } from '@/lib/dates';
+import { monthName } from '@viajacol/shell/lib/dates';
 import type { CalendarFilters } from '../model/filters';
 
 export type RegionOption = { slug: RegionSlug; name: string };

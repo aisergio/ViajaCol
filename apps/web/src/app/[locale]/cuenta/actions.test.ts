@@ -34,7 +34,7 @@ vi.mock('@/server/auth/auth', () => ({
   getAuthConfig: async () => ({ origin: 'https://aisergio.dev' }),
 }));
 vi.mock('next/headers', () => ({ cookies: async () => jar }));
-vi.mock('@/i18n/navigation', () => ({ redirect: (arg: unknown) => redirect(arg) }));
+vi.mock('@viajacol/shell/i18n/navigation', () => ({ redirect: (arg: unknown) => redirect(arg) }));
 
 const ana = { sub: 'sub-ana', email: 'ana@example.com', name: 'Ana' };
 const form = (fields: Record<string, string>) => {

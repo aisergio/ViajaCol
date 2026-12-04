@@ -1,7 +1,7 @@
 import 'server-only';
 import { catalog } from '@viajacol/content';
 import { dayDate } from '@/domain/trip';
-import { todayInColombia } from '@/lib/dates';
+import { todayInColombia } from '@viajacol/shell/lib/dates';
 import {
   CLIMATE_MODEL,
   FORECAST_DAYS,

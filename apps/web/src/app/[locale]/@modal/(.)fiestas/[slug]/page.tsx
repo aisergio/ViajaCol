@@ -1,11 +1,15 @@
 import { getDetail } from '@viajacol/content';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { FestivalPhoto } from '@/components/catalog/FestivalPhoto';
-import { detailMetadata, detailParams, type SlugProps } from '@/components/catalog/pages';
-import { RouteModal } from '@/components/catalog/RouteModal';
-import { resolveLocale } from '@/i18n/locale';
-import { localizedPath } from '@/i18n/metadata';
+import { FestivalPhoto } from '@viajacol/catalog/components/catalog/FestivalPhoto';
+import {
+  detailMetadata,
+  detailParams,
+  type SlugProps,
+} from '@viajacol/catalog/components/catalog/pages';
+import { RouteModal } from '@viajacol/catalog/components/catalog/RouteModal';
+import { resolveLocale } from '@viajacol/shell/i18n/locale';
+import { localizedPath } from '@viajacol/shell/i18n/metadata';
 
 export const dynamicParams = false;
 

@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 // Precarga solo con intención: en la portada, una precarga al entrar en pantalla bajaría el JavaScript
 // del calendario y del recomendador para todos los visitantes (spec 004, D-11).
-import { IntentLink as Link } from '@/components/IntentLink';
+import { IntentLink as Link } from '@viajacol/shell/components/IntentLink';
 import {
   FESTIVALS_CARD_ID,
   PRIMARY_LINK,

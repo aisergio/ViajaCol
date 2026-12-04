@@ -5,7 +5,7 @@ import { useReducer } from 'react';
 import { dayDate } from '@/domain/trip';
 import { editionsQuery } from '@/features/festival-calendar/model/editionsQuery';
 import { useNow } from '@/features/festival-countdown/viewmodel/useNow';
-import { todayInColombia } from '@/lib/dates';
+import { todayInColombia } from '@viajacol/shell/lib/dates';
 import { climateQuery } from '../model/climateQuery';
 import {
   type ClimatePreference,

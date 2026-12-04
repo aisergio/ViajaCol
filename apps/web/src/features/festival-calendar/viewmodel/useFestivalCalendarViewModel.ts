@@ -2,7 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useNow } from '@/features/festival-countdown/viewmodel/useNow';
-import { todayInColombia } from '@/lib/dates';
+import { todayInColombia } from '@viajacol/shell/lib/dates';
 import {
   type Calendar,
   type CalendarFestival,

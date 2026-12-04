@@ -1,3 +1,7 @@
+import {
+  CATEGORY_TO_KIND as CATEGORIES_TO_KINDS,
+  KIND_TO_CATEGORY as KINDS_TO_CATEGORIES,
+} from '@viajacol/contracts/mi-viaje';
 import { type Category, getDetail } from '@viajacol/content';
 import {
   CATALOG_KINDS,
@@ -7,20 +11,10 @@ import {
   catalogKey,
 } from '@/domain/trip';
 
-/** Categoría del catálogo de cada tipo de elemento del viaje. */
-export const KIND_TO_CATEGORY: Record<CatalogKind, Category> = {
-  sitio: 'sitios',
-  fiesta: 'fiestas',
-  plato: 'platos',
-  experiencia: 'experiencias',
-};
+/** Categoría del catálogo de cada tipo de elemento del viaje (contrato `mi-viaje` v1, spec 014). */
+export const KIND_TO_CATEGORY: Record<CatalogKind, Category> = KINDS_TO_CATEGORIES;
 
-export const CATEGORY_TO_KIND: Partial<Record<Category, CatalogKind>> = {
-  sitios: 'sitio',
-  fiestas: 'fiesta',
-  platos: 'plato',
-  experiencias: 'experiencia',
-};
+export const CATEGORY_TO_KIND: Partial<Record<Category, CatalogKind>> = CATEGORIES_TO_KINDS;
 
 /** Nombre de una ficha en el idioma pedido; `null` si no existe (el nombre nunca viene del navegador). */
 export function catalogTitle(kind: CatalogKind, slug: string, locale: 'es' | 'en'): string | null {

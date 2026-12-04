@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { dayCount } from '@/domain/trip';
-import { todayInColombia } from '@/lib/dates';
+import { todayInColombia } from '@viajacol/shell/lib/dates';
 import { climateFor } from '@/server/recommender/climate';
 
 /**

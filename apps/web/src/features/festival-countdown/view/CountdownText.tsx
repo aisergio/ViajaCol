@@ -1,7 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { formatDate } from '@/lib/dates';
+import { formatDate } from '@viajacol/shell/lib/dates';
 import type { Countdown } from '../model/countdown';
 
 /** Texto de la cuenta regresiva (View). Una fiesta que ya terminó no muestra nada. */

@@ -1,6 +1,6 @@
 import createMiddleware from 'next-intl/middleware';
 import { type NextRequest, NextResponse } from 'next/server';
-import { routing } from './i18n/routing';
+import { routing } from '@viajacol/shell/i18n/routing';
 import { hasSessionCookie } from './server/auth/cookies';
 
 const intlMiddleware = createMiddleware(routing);

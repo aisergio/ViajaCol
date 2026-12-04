@@ -4,9 +4,12 @@ import { cn } from '@viajacol/ui';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { Suspense, type ReactNode } from 'react';
-import { EMPTY_FILTERS } from '@/features/catalog-filters/model/filters';
-import { FilterBar, type RegionOption } from '@/features/catalog-filters/view/FilterBar';
-import { IntentLink } from '@/components/IntentLink';
+import { EMPTY_FILTERS } from '@viajacol/catalog/features/catalog-filters/model/filters';
+import {
+  FilterBar,
+  type RegionOption,
+} from '@viajacol/catalog/features/catalog-filters/view/FilterBar';
+import { IntentLink } from '@viajacol/shell/components/IntentLink';
 import { toPins, type MapSite } from '../model/siteMap';
 import { useSiteMapViewModel, type MapView } from '../viewmodel/useSiteMapViewModel';
 import { PinsLayer } from './PinsLayer';

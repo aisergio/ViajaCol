@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { useActionState, useSyncExternalStore } from 'react';
 import { type TripFormState, crearViaje } from '@/app/[locale]/mi-viaje/actions';
-import { hasSessionHint } from '@/features/account/model/session';
+import { hasSessionHint } from '@viajacol/shell/features/account/model/session';
 import type { Recommendation } from '../model/recommend';
 
 const subscribe = () => () => {};

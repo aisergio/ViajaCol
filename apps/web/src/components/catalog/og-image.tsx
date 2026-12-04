@@ -3,7 +3,7 @@ import { ImageResponse } from 'next/og';
 import { getTranslations } from 'next-intl/server';
 import { join } from 'node:path';
 import sharp from 'sharp';
-import { OG_SIZE } from './og-path';
+import { OG_SIZE } from '@viajacol/catalog/components/catalog/og-path';
 
 /**
  * Vista previa para redes (FR-009, D-07): JPEG de 1200 × 630 generado en el build por

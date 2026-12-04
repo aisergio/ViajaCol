@@ -2,12 +2,12 @@ import { getCredits, getHomePhoto } from '@viajacol/content';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { DeferredPhoto } from '@/components/catalog/DeferredPhoto';
-import { PageTransition } from '@/components/catalog/PageTransition';
-import { SectionIntro } from '@/components/layout/SectionIntro';
-import { resolveLocale } from '@/i18n/locale';
-import { buildAlternates } from '@/i18n/metadata';
-import { Link } from '@/i18n/navigation';
+import { DeferredPhoto } from '@viajacol/catalog/components/catalog/DeferredPhoto';
+import { PageTransition } from '@viajacol/catalog/components/catalog/PageTransition';
+import { SectionIntro } from '@viajacol/shell/components/layout/SectionIntro';
+import { resolveLocale } from '@viajacol/shell/i18n/locale';
+import { buildAlternates } from '@viajacol/shell/i18n/metadata';
+import { Link } from '@viajacol/shell/i18n/navigation';
 
 type Props = { params: Promise<{ locale: string }> };
 

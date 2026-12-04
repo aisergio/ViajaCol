@@ -7,8 +7,8 @@ import {
   groupByDay,
   dayDate,
 } from '@/domain/trip';
-import { Link } from '@/i18n/navigation';
-import { formatDateRange, formatTripDay } from '@/lib/dates';
+import { Link } from '@viajacol/shell/i18n/navigation';
+import { formatDateRange, formatTripDay } from '@viajacol/shell/lib/dates';
 
 type Props = {
   trip: Pick<TripView, 'name' | 'startDate' | 'endDate' | 'travelers' | 'items'>;
