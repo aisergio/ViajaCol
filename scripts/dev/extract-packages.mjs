@@ -162,7 +162,10 @@ for (const file of scanned) {
       // Un archivo de paquete que importa código de una app: el setup de pruebas tiene su copia; el resto
       // es un acoplamiento para romper a mano.
       if (posix(path.relative(ROOT, target)) === 'apps/web/vitest.setup.ts') {
-        replacement = relativeSpecifier(newFile, path.join(ROOT, 'packages', filePkg, 'vitest.setup'));
+        replacement = relativeSpecifier(
+          newFile,
+          path.join(ROOT, 'packages', filePkg, 'vitest.setup'),
+        );
       } else {
         couplings.push(
           `${posix(path.relative(ROOT, newFile))} → ${posix(path.relative(ROOT, target))}`,

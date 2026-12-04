@@ -38,7 +38,10 @@ export function invalidationPaths(map, zone) {
   if (zone === map.defaultZone) return [`${map.basePath}*`];
   const spec = map.zones[zone];
   return [
-    ...spec.pages.flatMap((route) => [`${map.basePath}${route}*`, `${map.basePath}${ENGLISH}${route}*`]),
+    ...spec.pages.flatMap((route) => [
+      `${map.basePath}${route}*`,
+      `${map.basePath}${ENGLISH}${route}*`,
+    ]),
     ...spec.api.map((route) => `${map.basePath}${route}*`),
   ];
 }

@@ -16,7 +16,10 @@ const args = process.argv.slice(2);
 
 function changedFiles(base, head) {
   try {
-    return execFileSync('git', ['diff', '--name-only', `${base}...${head}`], { cwd: ROOT, encoding: 'utf8' })
+    return execFileSync('git', ['diff', '--name-only', `${base}...${head}`], {
+      cwd: ROOT,
+      encoding: 'utf8',
+    })
       .split('\n')
       .filter(Boolean);
   } catch {

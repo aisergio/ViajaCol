@@ -7,7 +7,14 @@
  * Datos: app (carpeta), static (clave de S3 de los recursos con hash), invalidation (rutas, una por línea),
  * health (ruta de salud), rum (ruta del RUM).
  */
-import { healthPath, invalidationPaths, loadZoneMap, rumPath, staticKeyPrefix, zoneNames } from '../lib/zones.mjs';
+import {
+  healthPath,
+  invalidationPaths,
+  loadZoneMap,
+  rumPath,
+  staticKeyPrefix,
+  zoneNames,
+} from '../lib/zones.mjs';
 
 const map = loadZoneMap();
 const [zone, field] = process.argv.slice(2);

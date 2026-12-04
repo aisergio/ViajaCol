@@ -2,8 +2,8 @@
 /**
  * Arranca todas las zonas y el enrutador local con un solo comando (spec 014, FR-025).
  *
- *   node scripts/dev/zones.mjs dev   [--port 3000]   next dev de cada zona + enrutador
- *   node scripts/dev/zones.mjs start [--port 3000]   next start de cada zona (antes: npm run build:zones)
+ *   node scripts/dev/zones.mjs dev   [--port 3030]   next dev de cada zona + enrutador
+ *   node scripts/dev/zones.mjs start [--port 3030]   next start de cada zona (antes: npm run build:zones)
  *
  * Cada app escucha en el puerto de su zona en packages/contracts/zones.json; el enrutador reparte en el
  * puerto pedido, como CloudFront en producción. Ctrl+C detiene todo.
@@ -16,11 +16,11 @@ import { createZoneRouter } from './zone-router.mjs';
 
 const mode = process.argv[2];
 if (mode !== 'dev' && mode !== 'start') {
-  console.error('Uso: node scripts/dev/zones.mjs dev|start [--port 3000]');
+  console.error('Uso: node scripts/dev/zones.mjs dev|start [--port 3030]');
   process.exit(1);
 }
 const index = process.argv.indexOf('--port');
-const port = index > 0 ? Number(process.argv[index + 1]) : 3000;
+const port = index > 0 ? Number(process.argv[index + 1]) : 3030;
 const map = loadZoneMap();
 const next = path.join(ROOT, 'node_modules', 'next', 'dist', 'bin', 'next');
 const children = [];
@@ -36,7 +36,8 @@ function waitForPort(target, timeoutMs = 180_000) {
       });
       socket.once('error', () => {
         socket.destroy();
-        if (Date.now() - started > timeoutMs) reject(new Error(`Nada escucha en el puerto ${target}`));
+        if (Date.now() - started > timeoutMs)
+          reject(new Error(`Nada escucha en el puerto ${target}`));
         else setTimeout(attempt, 500);
       });
     };
@@ -74,5 +75,7 @@ for (const zone of zoneNames(map)) {
 
 await Promise.all(zoneNames(map).map((zone) => waitForPort(map.zones[zone].devPort)));
 createZoneRouter({ map }).listen(port, () => {
-  console.log(`Zonas listas: http://localhost:${port}${map.basePath} (${zoneNames(map).join(', ')})`);
+  console.log(
+    `Zonas listas: http://localhost:${port}${map.basePath} (${zoneNames(map).join(', ')})`,
+  );
 });

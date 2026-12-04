@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import * as scripts from '../../../scripts/lib/zones.mjs';
-import { ZONE_MAP, ZONE_NAMES, healthPath, invalidationPaths, routesPath, rumEndpoint, zoneForPath } from './zones';
+import {
+  ZONE_MAP,
+  ZONE_NAMES,
+  healthPath,
+  invalidationPaths,
+  routesPath,
+  rumEndpoint,
+  zoneForPath,
+} from './zones';
 
 // Los scripts de Node (pipeline y enrutador local) repiten las reglas de zones.ts en JavaScript: esta
 // prueba garantiza que el borde, el pipeline y la app nunca repartan distinto (spec 014, FR-004).

@@ -195,7 +195,7 @@ sesión y la precarga entre zonas.
 - [X] T027 [US2] Implementar `createHttpTripActions` en
   `apps/eventos/src/features/trips-http/httpTripActions.ts` y proveerlo en el layout de eventos con
   `TripActionsProvider`.
-- [ ] T028 [US2] Verificar que el borrador (`viajacol:mi-viaje-borrador`) y la cookie indicadora se leen
+- [X] T028 [US2] Verificar que el borrador (`viajacol:mi-viaje-borrador`) y la cookie indicadora se leen
   igual desde las dos zonas (prueba del store en `packages/catalog` y caso E2E en US7).
 
 **Checkpoint**: «Agregar a Mi viaje» funciona en las dos zonas, con o sin sesión.
@@ -316,7 +316,7 @@ estáticas de `web`; sin eventos, avisa y muestra web.
 **Goal**: un comando arranca todas las zonas y el enrutador, y las pruebas E2E recorren el sitio
 compuesto.
 
-**Independent Test**: `npm run start:zones` y `http://localhost:3000/ViajaCol/fiestas` sirven eventos.
+**Independent Test**: `npm run start:zones` y `http://localhost:3030/ViajaCol/fiestas` sirven eventos.
 
 - [X] T045 [P] [US7] Escribir primero `scripts/dev/zone-router.test.mjs`: el reparto de rutas de página,
   API, recursos e inglés con `zones.json`.
@@ -354,10 +354,10 @@ compuesto.
 - [X] T051 [P] Agregar el laboratorio 11 («Microfrontends en la red») a la guía de DevTools en
   `docs/devtools/`: cabecera de zona, documentos, prefijo de recursos, Speculative loads y RUM por zona.
 - [X] T052 [P] Actualizar `README.md` (zonas, scripts, estructura) y `CLAUDE.md` (comandos de zonas).
-- [ ] T053 Verificación completa, con la evidencia en `specs/014-microfrontends/evidencia.md`:
+- [X] T053 Verificación completa, con la evidencia en `specs/014-microfrontends/evidencia.md`:
   - lint, tipos, pruebas con cobertura, builds de las dos zonas, E2E y Lighthouse;
   - los pasos locales de `quickstart.md`.
-- [ ] T054 `/speckit-converge` y PR con evidencia, enlace a la spec, checklist de seguridad y Auto-fix.
+- [X] T054 `/speckit-converge` y PR con evidencia, enlace a la spec, checklist de seguridad y Auto-fix.
 
 ---
 

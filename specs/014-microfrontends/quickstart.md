@@ -8,21 +8,21 @@ Esta guía prueba las historias de la spec en local y en producción. Los contra
 Requisitos: Node ≥ 22.13 y `npm ci` en la raíz.
 
 ```bash
-npm run dev:zones          # web en 3101, eventos en 3102 y el enrutador en 3000
+npm run dev:zones          # web en 3101, eventos en 3102 y el enrutador en 3030
 # o, con los builds de producción:
 npm run build:zones && npm run start:zones
 ```
 
 | Paso | Resultado esperado |
 |---|---|
-| Abrir `http://localhost:3000/ViajaCol` y pulsar «Fiestas» | Carga `/ViajaCol/fiestas`. En DevTools > Network, el documento trae `x-viajacol-zone: eventos` y los scripts salen de `/ViajaCol/eventos-static/_next/static/…` (US1, US5) |
+| Abrir `http://localhost:3030/ViajaCol` y pulsar «Fiestas» | Carga `/ViajaCol/fiestas`. En DevTools > Network, el documento trae `x-viajacol-zone: eventos` y los scripts salen de `/ViajaCol/eventos-static/_next/static/…` (US1, US5) |
 | Volver con «Sitios» | Documento con `x-viajacol-zone: web` y scripts de `/ViajaCol/_next/static/…` |
 | En la lista de fiestas, abrir una fiesta | Navegación interna (sin documento nuevo en Network) y la foto en ventana (US1-6) |
 | Desde la portada, abrir una fiesta de «Fiestas en tus fechas» o del buscador | Ficha completa de eventos, sin ventana (US1-8) |
 | Pasar el puntero 1 s sobre «Fiestas» en Chrome y pulsar | DevTools > Application > Speculative loads muestra la página preparada; aparece al instante (US1-5) |
 | Elegir tema oscuro en web y abrir el calendario | Pinta oscuro desde el primer cuadro (US1-7) |
 | Sin sesión, «Agregar a Mi viaje» en una fiesta del calendario y luego abrir `/ViajaCol/mi-viaje` | La fiesta aparece en el borrador (US2-2) |
-| `curl -s -o /dev/null -w '%{http_code}' -X POST -H 'sec-fetch-site: cross-site' localhost:3000/ViajaCol/api/mi-viaje/viajes/x/elementos` | `403` (US2-4) |
+| `curl -s -o /dev/null -w '%{http_code}' -X POST -H 'sec-fetch-site: cross-site' localhost:3030/ViajaCol/api/mi-viaje/viajes/x/elementos` | `403` (US2-4) |
 
 ## 2. Pruebas automáticas
 
@@ -64,7 +64,31 @@ curl -s  https://aisergio.dev/ViajaCol/api/eventos/health                       
 curl -s  https://aisergio.dev/ViajaCol/api/health                                # {"zone":"web","version":…}
 ```
 
-## 5. Despliegue independiente y restauración (US3)
+## 5. Primer corte en producción, sin interrupción (patrón strangler fig)
+
+La primera vez, web publicada sin las rutas de fiestas no puede quedar en línea antes de que eventos
+reciba tráfico. Por eso el corte va en este orden:
+
+1. **Fusionar el PR.** La ejecución automática de «Despliegue» quiere publicar web y eventos juntas: se
+   cancela antes de aprobarla (`gh run cancel <id>`) o se rechaza la aprobación.
+2. **Infraestructura, fase 1** (con `aws login`): crea la zona sin activar su reparto.
+
+   ```powershell
+   .\scripts\infra\tf.ps1 live apply '-var=routed_zones=[]' '-target=module.zone' '-target=aws_lambda_permission.zone_cloudfront_url' '-target=aws_lambda_permission.zone_cloudfront_invoke' '-target=aws_iam_role_policy.eventos_events' '-target=aws_iam_role_policy.deploy_runner' '-target=aws_cloudfront_distribution.web' '-target=aws_cloudwatch_dashboard.rum' '-target=aws_cloudwatch_query_definition.rum_by_route' '-target=module.web.aws_lambda_function.this'
+   ```
+
+   Los `-target` evitan tocar una deriva ajena a esta spec: el bloque `observability` del Worker de
+   Cloudflare, que existe en la cuenta y no en Terraform.
+3. **Publicar solo eventos:** `gh workflow run deploy.yml -f accion=publicar -f zona=eventos` y aprobar.
+   La prueba de humo corre en modo «sin tráfico»: comprueba el commit en el alias `live`.
+4. **Infraestructura, fase 2:** activa el reparto de eventos y quita el permiso transitorio de web sobre la
+   tabla. Es el mismo comando sin `-var=routed_zones=[]` y con `-target=aws_iam_role_policy.web_events`.
+5. **Comprobar:** `curl -sI https://aisergio.dev/ViajaCol/calendario | grep -i x-viajacol-zone` dice
+   `eventos`, y `EXPECTED_VERSION=<commit> bash scripts/deploy/smoke.sh eventos` pasa completa.
+6. **Publicar web:** `gh workflow run deploy.yml -f accion=publicar -f zona=web` y aprobar. Desde aquí cada
+   push publica solo las zonas que cambian.
+
+## 6. Despliegue independiente y restauración (US3)
 
 1. Anotar la versión de web: `curl -s …/api/health`.
 2. Fusionar un cambio que solo toque `apps/eventos/**`. En Actions > Despliegue, el job `zonas` devuelve
@@ -73,7 +97,7 @@ curl -s  https://aisergio.dev/ViajaCol/api/health                               
    dice `Alias live: N → N-1 … en X s`, con X < 60, y `…/api/eventos/health` muestra el commit anterior.
 4. Volver a publicar (`publicar`, zona `eventos`) para dejar la última versión.
 
-## 6. Observabilidad (US5)
+## 7. Observabilidad (US5)
 
 - Visitar el calendario y una ficha de sitio, y cambiar de pestaña.
 - En CloudWatch > Tableros > `viajacol-rum` aparecen series para `Zone=web` y `Zone=eventos` en menos de

@@ -95,7 +95,7 @@ encuentra sus scripts.
 ## 6. Probarlo en el PC
 
 ```bash
-npm run build:zones && npm run start:zones   # web 3101, eventos 3102, enrutador 3000
+npm run build:zones && npm run start:zones   # web 3101, eventos 3102, enrutador 3030
 ```
 
 En DevTools > Network, cada documento trae `x-viajacol-zone` y los scripts de eventos salen de

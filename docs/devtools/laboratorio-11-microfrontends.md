@@ -4,7 +4,7 @@
 separado, cómo se reparten y cómo se esconde la recarga entre ellas (spec 014).
 
 **Dónde:** `https://aisergio.dev/ViajaCol` o el sitio compuesto en local (`npm run start:zones`,
-`http://localhost:3000/ViajaCol`).
+`http://localhost:3030/ViajaCol`).
 
 ## Pasos
 

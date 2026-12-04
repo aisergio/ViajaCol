@@ -215,7 +215,7 @@ reproduce el del borde a partir del mapa de zonas, y las pruebas E2E recorren el
 
 **Why this priority**: sin esto nadie puede probar la navegación entre zonas antes de publicar.
 
-**Independent Test**: correr el comando, abrir `http://localhost:3000/ViajaCol/fiestas` y ver la zona de
+**Independent Test**: correr el comando, abrir `http://localhost:3030/ViajaCol/fiestas` y ver la zona de
 eventos; abrir la portada y ver la zona web.
 
 **Acceptance Scenarios**:

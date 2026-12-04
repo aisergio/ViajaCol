@@ -6,16 +6,28 @@ import { ROOT, loadZoneMap, zonesForFiles } from '../lib/zones.mjs';
 
 const map = loadZoneMap();
 const cli = (...args) =>
-  JSON.parse(execFileSync(process.execPath, [path.join(ROOT, 'scripts/deploy/changed-zones.mjs'), ...args], { encoding: 'utf8' }));
+  JSON.parse(
+    execFileSync(process.execPath, [path.join(ROOT, 'scripts/deploy/changed-zones.mjs'), ...args], {
+      encoding: 'utf8',
+    }),
+  );
 
 describe('zonas que publica un cambio (contracts/zonas.md § Pipeline)', () => {
   it('un cambio solo en una app publica solo esa zona', () => {
-    assert.deepEqual(zonesForFiles(map, ['apps/eventos/src/app/[locale]/calendario/page.tsx']), ['eventos']);
-    assert.deepEqual(zonesForFiles(map, ['apps/web/src/app/[locale]/page.tsx', 'apps/web/e2e/portada.spec.ts']), ['web']);
+    assert.deepEqual(zonesForFiles(map, ['apps/eventos/src/app/[locale]/calendario/page.tsx']), [
+      'eventos',
+    ]);
+    assert.deepEqual(
+      zonesForFiles(map, ['apps/web/src/app/[locale]/page.tsx', 'apps/web/e2e/portada.spec.ts']),
+      ['web'],
+    );
   });
 
   it('cambios en dos apps publican las dos, en el orden del mapa', () => {
-    assert.deepEqual(zonesForFiles(map, ['apps/eventos/a.ts', 'apps/web/b.ts']), ['web', 'eventos']);
+    assert.deepEqual(zonesForFiles(map, ['apps/eventos/a.ts', 'apps/web/b.ts']), [
+      'web',
+      'eventos',
+    ]);
   });
 
   it('el código compartido y la publicación misma publican todas las zonas', () => {
@@ -33,7 +45,14 @@ describe('zonas que publica un cambio (contracts/zonas.md § Pipeline)', () => {
   });
 
   it('documentación, specs e infraestructura no publican nada', () => {
-    assert.deepEqual(zonesForFiles(map, ['specs/014-microfrontends/spec.md', 'docs/adr/x.md', 'infra/live/cdn.tf']), []);
+    assert.deepEqual(
+      zonesForFiles(map, [
+        'specs/014-microfrontends/spec.md',
+        'docs/adr/x.md',
+        'infra/live/cdn.tf',
+      ]),
+      [],
+    );
   });
 
   it('acepta rutas con barras de Windows', () => {

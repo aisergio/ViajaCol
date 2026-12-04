@@ -40,7 +40,15 @@ describe('proxy HTTP', () => {
         req.on('data', (chunk) => (body += chunk));
         req.on('end', () => {
           res.writeHead(200, { 'content-type': 'application/json', 'x-viajacol-zone': name });
-          res.end(JSON.stringify({ zone: name, method: req.method, host: req.headers.host, url: req.url, body }));
+          res.end(
+            JSON.stringify({
+              zone: name,
+              method: req.method,
+              host: req.headers.host,
+              url: req.url,
+              body,
+            }),
+          );
         });
       });
       servers.push(server);
@@ -52,7 +60,9 @@ describe('proxy HTTP', () => {
       const req = http.request({ host: '127.0.0.1', port: routerPort, path, ...options }, (res) => {
         let data = '';
         res.on('data', (chunk) => (data += chunk));
-        res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body: JSON.parse(data) }));
+        res.on('end', () =>
+          resolve({ status: res.statusCode, headers: res.headers, body: JSON.parse(data) }),
+        );
       });
       req.on('error', reject);
       if (options.body) req.write(options.body);

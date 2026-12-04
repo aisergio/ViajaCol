@@ -90,8 +90,8 @@ export default async function LocaleLayout({ children, modal, params }: Props) {
             {modal}
             {/* Web Vitals de cada página: panel de «Cómo está hecho» y RUM (spec 011). */}
             <WebVitalsReporter />
-          {/* Precarga por intención de las páginas de otras zonas (spec 014, FR-009). */}
-          <SpeculationRules />
+            {/* Precarga por intención de las páginas de otras zonas (spec 014, FR-009). */}
+            <SpeculationRules />
           </ServerTripActionsProvider>
         </NextIntlClientProvider>
       </body>

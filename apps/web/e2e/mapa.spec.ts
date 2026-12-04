@@ -7,6 +7,10 @@ import { type Page, expect, test } from '@playwright/test';
  */
 const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
+// Las pruebas del mapa (póster SVG, GeoJSON y 3D) corren en orden en un solo worker: varias a la vez,
+// junto con las dos zonas del sitio compuesto (spec 014), saturan la máquina y la carga pasa de 30 s.
+test.describe.configure({ mode: 'default' });
+
 // Sin GPU (CI), Chrome necesita SwiftShader para WebGL (research D-08). Va arriba: cambia el navegador.
 test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } });
 
@@ -75,6 +79,9 @@ test.describe('US2 · Filtros compartidos con Sitios', () => {
       'aria-pressed',
       'true',
     );
+    // Tras la navegación suave, Next.js cambia el <title> un instante después del contenido; axe se corre
+    // con el título nuevo (el SVG tiene sus propios <title>, que no cuentan como título del documento).
+    await expect(page).toHaveTitle(/Mapa de sitios/);
     await expectNoViolations(page);
     await page.getByRole('link', { name: 'Ver como lista' }).click();
     await expect(page).toHaveURL(/\/sitios\?region=caribe$/);

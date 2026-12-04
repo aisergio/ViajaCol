@@ -70,7 +70,7 @@ Requisitos: Node.js 22.13 o superior y npm 11.
 ```bash
 npm install
 npm run dev            # solo la zona web: http://localhost:3030/ViajaCol
-npm run dev:zones      # las dos zonas detrás del enrutador local: http://localhost:3000/ViajaCol
+npm run dev:zones      # las dos zonas detrás del enrutador local: http://localhost:3030/ViajaCol
 ```
 
 | Comando | Qué hace |
@@ -79,7 +79,7 @@ npm run dev:zones      # las dos zonas detrás del enrutador local: http://local
 | `npm run typecheck` | TypeScript estricto |
 | `npm run test:coverage` | Vitest: ViewModels, modelos, catálogo de textos (cobertura ≥ 80 %) y validación del contenido |
 | `npm run build:zones` | Build de producción de las dos zonas (las páginas se prerenderizan) |
-| `npm run start:zones` | Las dos zonas compiladas detrás del enrutador local (puerto 3000) |
+| `npm run start:zones` | Las dos zonas compiladas detrás del enrutador local (puerto 3030) |
 | `npm run test:scripts` | Pruebas del pipeline por zona y del enrutador local |
 | `npm run e2e` | Playwright + axe sobre el sitio compuesto (las dos zonas y el enrutador) |
 

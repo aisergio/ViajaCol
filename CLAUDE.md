@@ -127,6 +127,6 @@ Constraints for each level:
 - Entre zonas se navega con documento completo: usa el `Link` de `@viajacol/shell/i18n/navigation`
   (distingue zonas) y nunca `next/link` directo para rutas de otra zona.
 - Un módulo nuevo en `packages/shell` o `packages/catalog` necesita `node scripts/dev/package-exports.mjs`.
-- Local: `npm run dev:zones` (enrutador en 3000) o `npm run build:zones && npm run start:zones`.
+- Local: `npm run dev:zones` (enrutador en 3030) o `npm run build:zones && npm run start:zones`.
 - Infra: el reparto de una zona nueva se activa con `routed_zones` después de publicarla (quickstart de
   la spec 014, §5).

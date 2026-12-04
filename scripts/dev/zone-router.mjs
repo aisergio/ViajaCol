@@ -5,7 +5,7 @@
  * a las otras. Sin dependencias: node:http y node:net. Pasa el Host original, transmite los cuerpos y
  * reenvía las conexiones WebSocket (la recarga en caliente de `next dev`).
  *
- * Uso: node scripts/dev/zone-router.mjs [--port 3000]
+ * Uso: node scripts/dev/zone-router.mjs [--port 3030]
  */
 import http from 'node:http';
 import net from 'node:net';
@@ -57,7 +57,7 @@ export function createZoneRouter({ map = loadZoneMap(), ports = {}, host = '127.
 const isMain = process.argv[1]?.replaceAll('\\', '/').endsWith('scripts/dev/zone-router.mjs');
 if (isMain) {
   const index = process.argv.indexOf('--port');
-  const port = index > 0 ? Number(process.argv[index + 1]) : 3000;
+  const port = index > 0 ? Number(process.argv[index + 1]) : 3030;
   createZoneRouter().listen(port, () => {
     console.log(`Enrutador de zonas en http://localhost:${port}/ViajaCol`);
   });
