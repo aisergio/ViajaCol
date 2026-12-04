@@ -28,9 +28,9 @@
     "e2e": "npm run e2e -w @viajacol/web"
   },
   "devDependencies": {
-    "eslint": "9.39.5",
+    "eslint": "10.16.0",
     "eslint-config-next": "16.4.6",
-    "eslint-config-prettier": "10.1.8",
+    "eslint-config-prettier": "10.1.9",
     "prettier": "3.10.1",
     "sharp": "0.35.5"
   }
