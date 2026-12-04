@@ -15,9 +15,8 @@ describe('contratos de la zona eventos', () => {
   });
 
   it('consume mi-viaje v1: el cuerpo que envía el adaptador cumple el esquema de web', async () => {
-    const fetchMock = vi.fn(
-      async (_url: string, _init?: RequestInit) =>
-        new Response(JSON.stringify({ ok: true }), { status: 201 }),
+    const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(
+      async () => new Response(JSON.stringify({ ok: true }), { status: 201 }),
     );
     await createHttpTripActions('/ViajaCol', fetchMock as unknown as typeof fetch).add(
       'es',
