@@ -11,7 +11,9 @@ ZONE="${1:?Uso: rollback.sh <zona>}"
 export AWS_REGION="${AWS_REGION:-us-east-2}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 FUNCTION_NAME="${WEB_FUNCTION_NAME%-web}-$ZONE"
-mapfile -t PATHS < <(node "$ROOT/scripts/deploy/zone-info.mjs" "$ZONE" invalidation)
+# Sin sustitución de procesos: el runner de CodeBuild corre en Lambda, que no tiene /dev/fd.
+INVALIDATION="$(node "$ROOT/scripts/deploy/zone-info.mjs" "$ZONE" invalidation)"
+mapfile -t PATHS <<<"$INVALIDATION"
 START=$(date +%s)
 
 CURRENT=$(aws lambda get-alias --function-name "$FUNCTION_NAME" --name live --query FunctionVersion --output text)
