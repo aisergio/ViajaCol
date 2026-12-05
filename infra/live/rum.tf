@@ -87,12 +87,13 @@ resource "aws_cloudwatch_dashboard" "rum" {
         width  = 12
         height = 6
         properties = {
-          title   = "Muestras por hora"
-          region  = var.region
-          view    = "timeSeries"
-          stat    = "SampleCount"
-          period  = 3600
-          metrics = flatten([for name in ["LCP", "INP", "CLS", "FCP", "TTFB"] : local.rum_series[name]])
+          title  = "Muestras por hora"
+          region = var.region
+          view   = "timeSeries"
+          stat   = "SampleCount"
+          period = 3600
+          # concat y no flatten: flatten también aplana cada serie, y CloudWatch exige listas de cadenas.
+          metrics = concat([for name in ["LCP", "INP", "CLS", "FCP", "TTFB"] : local.rum_series[name]]...)
         }
       },
       {

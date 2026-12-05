@@ -18,7 +18,10 @@ DIST="${DIST:-dist/$ZONE}"
 # Una función por zona con el mismo prefijo: viajacol-web → viajacol-eventos (sin secretos nuevos).
 FUNCTION_NAME="${WEB_FUNCTION_NAME%-web}-$ZONE"
 COMMIT="$(cat "$DIST/VERSION")"
-mapfile -t PATHS < <(node "$ROOT/scripts/deploy/zone-info.mjs" "$ZONE" invalidation)
+# Sin sustitución de procesos: el runner de CodeBuild corre en Lambda, que no tiene /dev/fd. La asignación
+# aparte también hace fallar el script (set -e) si zone-info falla.
+INVALIDATION="$(node "$ROOT/scripts/deploy/zone-info.mjs" "$ZONE" invalidation)"
+mapfile -t PATHS <<<"$INVALIDATION"
 
 echo "::group::1. Estáticos"
 # El CLI adivina el Content-Type con la tabla de Python, que no trae .webp ni .woff2: esos dos tipos se
