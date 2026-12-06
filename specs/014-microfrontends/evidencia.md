@@ -1,7 +1,8 @@
 # Evidencia: microfrontends por zonas (spec 014)
 
-Verificación local del 4 de diciembre de 2026 en Windows 11, Node 26, Chrome y AWS de solo lectura. La
-evidencia de producción se agrega después del corte (quickstart §5).
+Verificación local del 4 de diciembre de 2026 en Windows 11, Node 26, Chrome y AWS de solo lectura. El
+corte a producción fue el 5 de diciembre de 2026 (quickstart §5). Su evidencia está en «Corte en
+producción» y «Criterios medidos en producción», con horas en UTC.
 
 ## Pruebas automáticas
 
@@ -39,7 +40,7 @@ Las corridas anteriores sirvieron para encontrar y corregir:
 - **«Cómo está hecho»** sin la API de una zona ya no es un error: muestra las demás zonas y avisa. Se
   agregó el caso y el error se prueba con las dos zonas caídas.
 
-## Infraestructura (`terraform plan`, sin aplicar)
+## Infraestructura (`terraform plan` del 4 de diciembre, antes del corte)
 
 | Fase | Resultado |
 |---|---|
@@ -56,8 +57,95 @@ Las corridas anteriores sirvieron para encontrar y corregir:
 - `grep "from 'next/link'"` solo encuentra los 404 globales. El de eventos usa `<a href="/ViajaCol">`
   porque la portada es de web.
 
+## Corte en producción
+
+El corte separó desplegar de liberar. Eventos se publicó sin tráfico, CloudFront le empezó a repartir
+rutas después y web se publicó al final. Cada publicación pasó por la aprobación del entorno
+`production`, y Terraform aplicó planes guardados con `-target` para no tocar la deriva del Worker.
+
+| Hora (UTC) | Paso | Resultado |
+|---|---|---|
+| 18:10 | Fase 1 (`routed_zones = []`) | Plan de 12 para agregar y 5 para cambiar. Crea la función de eventos con su rol, alias `live`, URL, registros, 3 alarmas y permisos (CloudFront y la tabla); cambia CloudFront (48 s), el tablero, la consulta guardada, la política del runner y las variables de web. Falló solo el tablero: `flatten` también aplanaba cada serie y CloudWatch rechazó el cuerpo |
+| 18:11 | Primera publicación de eventos ([47552252091](https://github.com/aisergio/ViajaCol/actions/runs/47552252091)) | Falló en «Publicar eventos». El runner de CodeBuild corre en Lambda, que no tiene `/dev/fd`, y `publish-zone.sh` usaba sustitución de procesos. Eventos todavía no recibía tráfico |
+| 22:02 | Fusión del [PR #43](https://github.com/aisergio/ViajaCol/pull/43) (`54b6a23`) | `publish-zone.sh` y `rollback.sh` guardan la salida en una variable, `runner.test.mjs` impide que vuelva la sustitución de procesos y el tablero usa `concat` |
+| 22:02 | Despliegue automático del push ([47574616521](https://github.com/aisergio/ViajaCol/actions/runs/47574616521)) | Cancelado a propósito: habría publicado las dos zonas a la vez |
+| 22:23 | Publicar solo eventos ([47574678360](https://github.com/aisergio/ViajaCol/actions/runs/47574678360)) | Versión 1 de `viajacol-eventos`, commit `54b6a23`. La prueba previa al tráfico comprobó ese commit en el alias `live` |
+| 22:28 | Fase 2 (reparto activo) | 0 agregados, 2 cambiados y 1 destruido: los 6 comportamientos de eventos en CloudFront (48 s), el tablero por zona y la política transitoria de web sobre la tabla (`web_events`). La política del runner aparecía en el plan porque depende de CloudFront, y al aplicar quedó igual |
+| 22:30 | Comprobar eventos | Prueba de humo completa de eventos superada |
+| 23:56 | Publicar web ([47577232827](https://github.com/aisergio/ViajaCol/actions/runs/47577232827)) | Versión 19 de `viajacol-web`, commit `54b6a23`. El paquete estaba listo a las 22:31 y la publicación esperó la aprobación hasta las 23:55 |
+| 00:00 (6 dic.) | Comprobar web | Prueba de humo completa de web superada |
+
+Las variables nuevas de web que puso la fase 1 quedaron en `$LATEST`. La versión 18 (la E2), que servía
+el alias `live`, no cambió hasta que se publicó la 19, porque las versiones de Lambda son inmutables.
+
+### Reparto de CloudFront después de la fase 2
+
+CloudFront evalúa los comportamientos ordenados en orden y gana el primero que coincide.
+
+| # | Patrón | Destino |
+|---|---|---|
+| 0 | `/ViajaCol/_next/static/*` | Estáticos (S3) |
+| 1 | `/ViajaCol/media/*` | Estáticos (S3) |
+| 2 | `/ViajaCol/_next/image*` | web |
+| 3 | `/ViajaCol/eventos-static/_next/static/*` | Estáticos de eventos (S3) |
+| 4 | `/ViajaCol/api/eventos*` | eventos |
+| 5 | `/ViajaCol/api/fiestas*` | eventos |
+| 6 | `/ViajaCol/calendario*` | eventos |
+| 7 | `/ViajaCol/en/calendario*` | eventos |
+| 8 | `/ViajaCol/en/fiestas*` | eventos |
+| 9 | `/ViajaCol/fiestas*` | eventos |
+| Por defecto | Todo lo demás | web |
+
+### Pruebas de humo en producción
+
+- **Eventos** (`EXPECTED_VERSION=54b6a23… bash scripts/deploy/smoke.sh eventos`): versión; páginas ES/EN,
+  404 y cabecera de zona; cabeceras de seguridad y POST por el borde; caché y render en el servidor del
+  calendario; recursos bajo el prefijo de la zona; rechazos del RUM.
+- **Web** (`EXPECTED_VERSION=54b6a23… bash scripts/deploy/smoke.sh web`): versión; portada ES/EN, 404 y
+  cabecera de zona; cabeceras de seguridad; POST por el borde y redirección canónica; fotos, buscador y
+  vista previa; cuenta; Mi viaje (borrador, viaje privado, enlace compartido e interfaz entre zonas);
+  recomendador; portada personalizada (HTML cacheable, precarga entre zonas y API privada); RUM de la
+  zona; mapa (póster, lista y GeoJSON).
+
+### Rutas después del corte
+
+| Ruta bajo `/ViajaCol` | Código | `x-viajacol-zone` |
+|---|---|---|
+| `/` | 308 a `/ViajaCol` (sin barra final) | — |
+| `/sitios`, `/en/sitios`, `/mi-viaje`, `/api/health` | 200 | `web` |
+| `/calendario`, `/en/calendario`, `/fiestas`, `/en/fiestas`, `/api/fiestas`, `/api/eventos/health` | 200 | `eventos` |
+
+`/api/health` y `/api/eventos/health` informan la misma versión: `54b6a23698b54b0058b3b4385bea9a5a35c5e9fb`.
+
+## Criterios medidos en producción
+
+- **Sin interrupción.** De las 17:30 a las 00:04, CloudFront no tuvo ningún 5xx en ningún intervalo de 15
+  minutos, ninguna de las dos funciones tuvo errores y ninguna alarma pasó a `ALARM`. Las 3 de eventos
+  pasaron de `INSUFFICIENT_DATA` a `OK` a las 18:11, al crearse. Es una evidencia débil: en esa ventana
+  hubo solo 119 peticiones, casi todas de las pruebas de humo y de las comprobaciones.
+- **Degradación conocida, sin visitas afectadas.** El permiso de la tabla es del rol, no de la versión.
+  Por eso, entre la fase 2 (22:28) y la versión 19 de web (23:56), la versión 18 ya no podía leer la tabla
+  de ediciones, y en ese caso su página del viaje compara las fiestas por mes. El registro de web no
+  tiene ningún aviso `[fiestas] sin ediciones para el viaje` desde las 22:00: nadie abrió esa página en
+  ese rato.
+- **SC-003.** La publicación de solo eventos creó la versión 1 de eventos y ninguna de web. Web pasó de
+  la versión 18 (`fdee168`, la E2, del 2 de diciembre) a la 19 solo con su propia publicación. Que un
+  cambio de eventos publique solo eventos lo cubren las pruebas de `changed-zones.mjs` con `node --test`.
+- **SC-007.** El rol `viajacol-web-lambda` tiene solo las políticas `account`, `runtime` y `trips`. La de
+  la tabla de ediciones (`events`) está solo en `viajacol-eventos-lambda`, y web recibe las fechas por
+  `/api/fiestas`.
+- **SC-008.** A las 00:06 hubo visitas reales desde un navegador Chromium, sin `navigator.webdriver` ni
+  «no rastrear», al calendario y las fiestas de eventos y a sitios de web. Los beacons llegaron al
+  registro de cada zona entre las 00:06:26 y las 00:06:36, y a las 00:06:58 CloudWatch ya tenía LCP por
+  zona (2 muestras de eventos y 1 de web): menos de 1 minuto. Los 4 gráficos de métricas del tablero
+  `viajacol-rum` traen una serie por zona, y la consulta de Logs Insights lee los dos grupos de
+  registros.
+
 ## Lo que falta verificar en producción
 
-- Corte sin interrupción (quickstart §5) y prueba de humo completa de cada zona.
-- SC-003 (publicar solo eventos no cambia la versión de web) y SC-004 (restaurar en menos de 1 minuto).
-- SC-008 (series por zona en el tablero en menos de 5 minutos).
+- **SC-004** (restaurar una zona en menos de 1 minuto sin cambiar la otra). El corte no necesitó
+  restaurar, así que el trabajo «Restaurar» nunca ha corrido en el runner. Tenía el mismo fallo de
+  `/dev/fd` que la publicación: el PR #43 lo corrigió, pero falta probarlo. El simulacro debe moverse
+  entre dos versiones de la spec 014. Si restaura web a la versión 18 (la E2), fallará en las
+  comprobaciones nuevas de la prueba de humo, como la interfaz HTTP de Mi viaje, porque el trabajo corre
+  la prueba de humo actual después de mover el alias.
