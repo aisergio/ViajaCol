@@ -1,8 +1,9 @@
 # Evidencia: microfrontends por zonas (spec 014)
 
 Verificación local del 4 de diciembre de 2026 en Windows 11, Node 26, Chrome y AWS de solo lectura. El
-corte a producción fue el 5 de diciembre de 2026 (quickstart §5). Su evidencia está en «Corte en
-producción» y «Criterios medidos en producción», con horas en UTC.
+corte a producción fue el 5 de diciembre de 2026 (quickstart §5) y el simulacro de restauración, el 6.
+Su evidencia está en «Corte en producción», «Criterios medidos en producción» y «Simulacro de
+restauración (SC-004)», con horas en UTC.
 
 ## Pruebas automáticas
 
@@ -131,6 +132,9 @@ CloudFront evalúa los comportamientos ordenados en orden y gana el primero que 
 - **SC-003.** La publicación de solo eventos creó la versión 1 de eventos y ninguna de web. Web pasó de
   la versión 18 (`fdee168`, la E2, del 2 de diciembre) a la 19 solo con su propia publicación. Que un
   cambio de eventos publique solo eventos lo cubren las pruebas de `changed-zones.mjs` con `node --test`.
+- **SC-004.** Restaurar eventos de la versión 2 a la 1 tardó 22 s desde la aprobación hasta mover el
+  alias y 44 s hasta terminar la invalidación de CloudFront, y web conservó su versión. El detalle está en
+  «Simulacro de restauración (SC-004)».
 - **SC-007.** El rol `viajacol-web-lambda` tiene solo las políticas `account`, `runtime` y `trips`. La de
   la tabla de ediciones (`events`) está solo en `viajacol-eventos-lambda`, y web recibe las fechas por
   `/api/fiestas`.
@@ -141,11 +145,33 @@ CloudFront evalúa los comportamientos ordenados en orden y gana el primero que 
   `viajacol-rum` traen una serie por zona, y la consulta de Logs Insights lee los dos grupos de
   registros.
 
-## Lo que falta verificar en producción
+## Simulacro de restauración (SC-004)
 
-- **SC-004** (restaurar una zona en menos de 1 minuto sin cambiar la otra). El corte no necesitó
-  restaurar, así que el trabajo «Restaurar» nunca ha corrido en el runner. Tenía el mismo fallo de
-  `/dev/fd` que la publicación: el PR #43 lo corrigió, pero falta probarlo. El simulacro debe moverse
-  entre dos versiones de la spec 014. Si restaura web a la versión 18 (la E2), fallará en las
-  comprobaciones nuevas de la prueba de humo, como la interfaz HTTP de Mi viaje, porque el trabajo corre
-  la prueba de humo actual después de mover el alias.
+El simulacro tenía que moverse entre dos versiones de la spec 014. Restaurar web a la versión 18 (la E2)
+fallaría en las comprobaciones nuevas de la prueba de humo, como la interfaz HTTP de Mi viaje, porque el
+trabajo corre la prueba de humo actual después de mover el alias. Por eso usó eventos: primero se publicó
+otra vez y después se restauró a la versión anterior. Las horas son del 6 de diciembre.
+
+| Hora (UTC) | Paso | Resultado |
+|---|---|---|
+| 00:34 | Otra publicación de solo eventos ([47588483186](https://github.com/aisergio/ViajaCol/actions/runs/47588483186)) | Paquete nuevo del mismo commit `54b6a23`. Cada build de Next.js genera otro build ID, así que el código cambia (otro `CodeSha256`) |
+| 01:25 | Aprobación y publicación | Versión 2 de eventos a las 01:25:39, con el alias `live` en ella; prueba de humo superada a las 01:26:35 |
+| 01:28 | Restaurar eventos sin indicar versión ([47593240189](https://github.com/aisergio/ViajaCol/actions/runs/47593240189)) | `rollback.sh` elige la versión anterior a la actual |
+| 01:43:28 | Aprobación: aquí se pide la restauración | — |
+| 01:43:43 | El runner de CodeBuild arranca el trabajo | 15 s después de la aprobación |
+| 01:43:50 | Alias `live` de eventos: 2 → 1 | 22 s después de la aprobación |
+| 01:44:12 | Invalidación de CloudFront terminada | 44 s después de la aprobación |
+| 01:44:17 | Prueba de humo de eventos superada | 49 s después de la aprobación |
+
+- **La zona sirve la versión restaurada.** La 1 y la 2 informan el mismo commit, así que
+  `/api/eventos/health` no las distingue. El nombre de cada flujo de registro de Lambda sí lleva la
+  versión entre corchetes: las 19 invocaciones de eventos desde las 01:43:51 son todas de la versión 1,
+  incluidas dos peticiones de prueba a las 01:44:59 y las 01:45:01.
+- **La otra zona conserva su versión.** El alias `live` de web estuvo en la versión 19 antes del
+  simulacro, después de publicar la 2 de eventos y después de restaurar.
+- **Sin recompilar.** Restaurar solo mueve el alias: Lambda guarda el código de cada versión, y los
+  estáticos de la versión 1 siguen en S3 porque publicar solo agrega archivos.
+- **El runner ya no falla.** El trabajo «Restaurar» corrió por primera vez en el runner de CodeBuild, sin
+  el error de `/dev/fd` que el PR #43 corrigió en `rollback.sh`.
+
+Eventos quedó en la versión 1, con el mismo commit que la 2.
