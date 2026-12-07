@@ -104,12 +104,12 @@ D-10, D-11).
 tarda menos de 1 minuto y web y eventos conservan su versión.
 
 - [X] T027 [US3] Cambiar `routed_zones` a `["eventos", "guias"]` en `infra/live/variables.tf` (descripción con la decisión de la 015) y pasar `terraform fmt` y `terraform validate`
-- [ ] T028 [US3] (operativa) Con el OK del usuario, fusionar el PR de la 015; la ejecución automática calcula `["web","eventos","guias"]`, compila los tres paquetes y espera la aprobación
-- [ ] T029 [US3] (operativa) Con el OK del usuario y su sesión de AWS, plan guardado con `-target` y apply (quickstart §3); comprobar el 503 del marcador de posición en `/ViajaCol/guias`
-- [ ] T030 [US3] (operativa) El usuario aprueba la ejecución; comprobar las tres pruebas de humo y los tres `/health` con el commit del PR
-- [ ] T031 [US3] En la rama `015-guia-destacada`, agregar el aviso «Guía destacada» al índice (`apps/guias/src/features/guides/view/GuideIndex.tsx`, `apps/guias/src/content/guides.ts`, `apps/guias/messages/{es,en}.json`) con su prueba en `apps/guias` (no en `apps/web/e2e`: un archivo de `apps/web` haría publicar web), y abrir el PR (solo cambia `apps/guias`)
-- [ ] T032 [US3] (operativa) Con el OK del usuario, fusionar el PR del aviso; tras su aprobación se publica solo guías (v2) y `/api/health` y `/api/eventos/health` informan el mismo commit que antes
-- [ ] T033 [US3] (operativa) Restaurar guías sin versión (→ v1) midiendo tiempos desde la aprobación y volver con `version=2`; comprobar que web y eventos no cambian
+- [X] T028 [US3] (operativa) Con el OK del usuario, fusionar el PR de la 015; la ejecución automática calcula `["web","eventos","guias"]`, compila los tres paquetes y espera la aprobación
+- [X] T029 [US3] (operativa) Con el OK del usuario y su sesión de AWS, plan guardado con `-target` y apply (quickstart §3); comprobar el 503 del marcador de posición en `/ViajaCol/guias`
+- [X] T030 [US3] (operativa) El usuario aprueba la ejecución; comprobar las tres pruebas de humo y los tres `/health` con el commit del PR
+- [X] T031 [US3] En la rama `015-guia-destacada`, agregar el aviso «Guía destacada» al índice (`apps/guias/src/features/guides/view/GuideIndex.tsx`, `apps/guias/src/content/guides.ts`, `apps/guias/messages/{es,en}.json`) con su prueba en `apps/guias` (no en `apps/web/e2e`: un archivo de `apps/web` haría publicar web), y abrir el PR (solo cambia `apps/guias`)
+- [X] T032 [US3] (operativa) Con el OK del usuario, fusionar el PR del aviso; tras su aprobación se publica solo guías (v2) y `/api/health` y `/api/eventos/health` informan el mismo commit que antes
+- [X] T033 [US3] (operativa) Restaurar guías sin versión (→ v1) midiendo tiempos desde la aprobación y volver con `version=2`; comprobar que web y eventos no cambian
 
 **Checkpoint**: SC-003 y SC-004 medidos en producción.
 
@@ -135,7 +135,7 @@ mapa hace fallar las pruebas.
 cabecera y el prefijo.
 
 - [X] T036 [P] [US5] E2E en `apps/web/e2e/zonas.spec.ts`: el documento de una guía trae `x-viajacol-zone: guias`, sus scripts salen de `/ViajaCol/guias-static/` y la ruta RUM `/ViajaCol/api/guias/rum` es de su zona y rechaza un envío inválido (el reportero no envía bajo Playwright, `navigator.webdriver`)
-- [ ] T037 [US5] (operativa, tras el lanzamiento) Visitar una guía en producción y comprobar las métricas `Zone=guias` en el tablero en menos de 5 minutos (SC-006); registrar en `specs/015-guias/evidencia.md`
+- [X] T037 [US5] (operativa, tras el lanzamiento) Visitar una guía en producción y comprobar las métricas `Zone=guias` en el tablero en menos de 5 minutos (SC-006); registrar en `specs/015-guias/evidencia.md`
 
 ---
 
@@ -155,7 +155,7 @@ cabecera y el prefijo.
 - [X] T040 [P] Agregar `/ViajaCol/guias` y `/ViajaCol/guias/pacifica` a `apps/web/lighthouserc.json`
 - [X] T041 [P] Documentar la tercera zona: sección «Tercera zona: guías» en `docs/adr/0015-microfrontends-por-zonas-en-el-borde.md` (con la desviación del lanzamiento y la estimación de costo mensual con tres zonas, SC-007), `docs/aprendizaje/microfrontends-por-zonas.md`, `docs/devtools/laboratorio-11-microfrontends.md` y la línea de guías en `CLAUDE.md`
 - [X] T042 Validación local completa: `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm run test:coverage`, `npm run test:scripts`, `node scripts/dev/package-exports.mjs --check`, `npm run build:zones` y `npm run e2e`
-- [ ] T043 Escribir `specs/015-guias/evidencia.md` con el lanzamiento, las 14 páginas en producción (SC-001), la demo, la restauración, SC-006, SC-007 y SC-008, y abrir su PR
+- [X] T043 Escribir `specs/015-guias/evidencia.md` con el lanzamiento, las 14 páginas en producción (SC-001), la demo, la restauración, SC-006, SC-007 y SC-008, y abrir su PR
 
 ---
 

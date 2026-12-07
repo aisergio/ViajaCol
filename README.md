@@ -8,17 +8,19 @@ Sitio turístico bilingüe (español / inglés) para descubrir sitios, fiestas, 
 Colombia y planear viajes con «Mi viaje». Prototipo académico de la asignatura **Arquitectura
 Front-End** (Politécnico Grancolombiano).
 
-> Estado: en construcción (Entrega 2). Publicado en https://aisergio.dev/ViajaCol desde `main`.
+> Estado: en construcción (Entrega 3). Publicado en https://aisergio.dev/ViajaCol desde `main`.
 
 ## Arquitectura (resumen)
 
 - **Front-end y backend**: Next.js 16 (App Router, React Server Components, Server Actions) sobre Node.
 - **Patrón**: MVVM con store compartido.
-- **Microfrontends (E3)**: dos zonas Next.js que se publican por separado y que CloudFront reparte
-  por ruta. `web` atiende la portada, el contenido, Mi viaje y la cuenta; `eventos` atiende fiestas,
-  calendario y `/api/fiestas`. El mapa de zonas (`packages/contracts/zones.json`) es la fuente única
-  ([ADR 0015](docs/adr/0015-microfrontends-por-zonas-en-el-borde.md) y
-  [guía](docs/aprendizaje/microfrontends-por-zonas.md)).
+- **Microfrontends (E3)**: tres zonas Next.js que se publican y se restauran por separado y que
+  CloudFront reparte por ruta. `web` atiende la portada, el contenido, Mi viaje y la cuenta; `eventos`
+  atiende fiestas, calendario y `/api/fiestas`; `guias` atiende las guías por región (`/guias`). El mapa
+  de zonas (`packages/contracts/zones.json`) es la fuente única
+  ([ADR 0015](docs/adr/0015-microfrontends-por-zonas-en-el-borde.md),
+  [guía](docs/aprendizaje/microfrontends-por-zonas.md) y
+  [cómo agregar una zona](docs/guias/agregar-una-zona.md)).
 - **Infraestructura**: AWS (Lambda, CloudFront, S3, DynamoDB, Cognito) con Terraform, detrás de un
   Cloudflare Worker.
 - **Proceso**: Spec-Driven Development con GitHub Spec Kit (`specs/`) y CI en GitHub Actions.
@@ -33,7 +35,7 @@ flowchart LR
   U[Navegador] --> W[Cloudflare Worker<br/>aisergio.dev/ViajaCol*]
   W -->|secreto + X-Forwarded-Host<br/>+ hash del cuerpo| CF[CloudFront<br/>origin-guard]
   CF -->|OAC| S3[(S3<br/>_next/static y media)]
-  CF -->|OAC · streaming| L[Lambda arm64<br/>Next.js standalone<br/>+ Lambda Web Adapter]
+  CF -->|OAC · streaming| L[Lambda arm64 por zona<br/>web · eventos · guías<br/>Next.js standalone<br/>+ Lambda Web Adapter]
 ```
 
 - **Infraestructura:** está en [`infra/live`](infra/live) y en el módulo
@@ -44,6 +46,9 @@ flowchart LR
 - **Guía y evidencia:** el paso a paso está en
   [`specs/003-plataforma/quickstart.md`](specs/003-plataforma/quickstart.md) y la evidencia, en
   [`evidencia.md`](specs/003-plataforma/evidencia.md).
+- **Microfrontends:** cada zona se compila, se publica y se restaura sola. La evidencia está en
+  [`specs/014-microfrontends/evidencia.md`](specs/014-microfrontends/evidencia.md) (web y eventos) y
+  [`specs/015-guias/evidencia.md`](specs/015-guias/evidencia.md) (guías).
 - **Decisiones:** ADR [0003](docs/adr/0003-nextjs-en-lambda-con-web-adapter.md),
   [0004](docs/adr/0004-borde-cloudflare-y-origen-oculto.md) y
   [0005](docs/adr/0005-runner-de-codebuild-para-publicar.md).
@@ -70,7 +75,7 @@ Requisitos: Node.js 22.13 o superior y npm 11.
 ```bash
 npm install
 npm run dev            # solo la zona web: http://localhost:3030/ViajaCol
-npm run dev:zones      # las dos zonas detrás del enrutador local: http://localhost:3030/ViajaCol
+npm run dev:zones      # las tres zonas detrás del enrutador local: http://localhost:3030/ViajaCol
 ```
 
 | Comando | Qué hace |
@@ -78,16 +83,17 @@ npm run dev:zones      # las dos zonas detrás del enrutador local: http://local
 | `npm run lint` | ESLint (reglas de Next.js y TypeScript) |
 | `npm run typecheck` | TypeScript estricto |
 | `npm run test:coverage` | Vitest: ViewModels, modelos, catálogo de textos (cobertura ≥ 80 %) y validación del contenido |
-| `npm run build:zones` | Build de producción de las dos zonas (las páginas se prerenderizan) |
-| `npm run start:zones` | Las dos zonas compiladas detrás del enrutador local (puerto 3030) |
+| `npm run build:zones` | Build de producción de las tres zonas (las páginas se prerenderizan) |
+| `npm run start:zones` | Las tres zonas compiladas detrás del enrutador local (puerto 3030) |
 | `npm run test:scripts` | Pruebas del pipeline por zona y del enrutador local |
-| `npm run e2e` | Playwright + axe sobre el sitio compuesto (las dos zonas y el enrutador) |
+| `npm run e2e` | Playwright + axe sobre el sitio compuesto (las tres zonas y el enrutador) |
 
 ## Estructura
 
 ```
 apps/web/          zona web (por defecto): rutas en src/app/[locale], funcionalidades en src/features
 apps/eventos/      zona eventos: fiestas, calendario y /api/fiestas (spec 014)
+apps/guias/        zona guías: una guía por región en ES/EN (spec 015)
 packages/contracts/ mapa de zonas y contratos v1 entre zonas (Zod)
 packages/shell/    shell compartido: cabecera, pie, navegación, i18n, tema, Web Vitals y RUM
 packages/catalog/  catálogo compartido: listas, fichas, filtros y «Agregar a Mi viaje»
