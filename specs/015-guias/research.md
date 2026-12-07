@@ -33,9 +33,11 @@ quedan las de implementación. Formato: decisión, por qué y alternativas.
 ## D-03 · Páginas estáticas y caché larga
 
 - **Decisión**: `[locale]/guias/page.tsx` y `[locale]/guias/[region]/page.tsx` con `generateStaticParams`
-  (2 idiomas × 6 regiones) y `dynamicParams = false`; una región desconocida da el 404 de la zona. Sin
-  `expireTime` propio: el HTML se guarda en CloudFront hasta la siguiente publicación de la zona, que
-  invalida sus rutas (`invalidationPaths('guias')`).
+  (2 idiomas × 6 regiones). Sin `dynamicParams = false`: con él, Next.js responde una región desconocida
+  con el 404 global, sin shell (se vio en la E2E); sin él, la página corre, llama a `notFound()` y el 404
+  sale de `[locale]/not-found`, con el aspecto del sitio (FR-007). La tabla de rutas la sigue mostrando
+  como estática porque sus 12 páginas están pre-generadas. Sin `expireTime` propio: el HTML se guarda en
+  CloudFront hasta la siguiente publicación de la zona, que invalida sus rutas (`invalidationPaths('guias')`).
 - **Por qué**: el contenido cambia solo con una publicación; la invalidación por zona ya existe.
 - **Alternativas**: ISR por hora como el calendario — no hay datos que cambien solos.
 

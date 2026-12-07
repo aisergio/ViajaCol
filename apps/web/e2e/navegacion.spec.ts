@@ -6,11 +6,13 @@ test.describe('HU1 · Recorrer el sitio en español', () => {
     await expect(page).toHaveTitle(/Viaja Colombia/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'es-CO');
     const nav = page.getByRole('navigation', { name: 'Navegación principal' });
-    for (const name of ['Noticias', 'Sitios', 'Fiestas', 'Platos']) {
+    // Guías dejó de ser «próximamente»: es la zona del equipo de guías (spec 015, FR-010).
+    for (const name of ['Noticias', 'Sitios', 'Fiestas', 'Platos', 'Guías']) {
       await expect(nav.getByRole('link', { name, exact: true })).toBeVisible();
     }
-    await expect(nav.getByText('Guías')).toBeVisible();
-    await expect(nav.getByRole('link', { name: /Guías/ })).toHaveCount(0);
+    await expect(
+      page.getByRole('contentinfo').getByRole('link', { name: 'Guías', exact: true }),
+    ).toHaveAttribute('href', '/ViajaCol/guias');
     await expect(page.getByRole('banner')).toBeVisible();
     await expect(page.getByRole('contentinfo')).toBeVisible();
   });

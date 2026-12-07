@@ -11,7 +11,9 @@
         "http://localhost:3030/ViajaCol/en",
         "http://localhost:3030/ViajaCol/fiestas",
         "http://localhost:3030/ViajaCol/calendario",
-        "http://localhost:3030/ViajaCol/fiestas/carnaval-de-barranquilla"
+        "http://localhost:3030/ViajaCol/fiestas/carnaval-de-barranquilla",
+        "http://localhost:3030/ViajaCol/guias",
+        "http://localhost:3030/ViajaCol/guias/pacifica"
       ],
       "numberOfRuns": 3,
       "settings": {

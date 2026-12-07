@@ -100,3 +100,26 @@ npm run build:zones && npm run start:zones   # web 3101, eventos 3102, enrutador
 
 En DevTools > Network, cada documento trae `x-viajacol-zone` y los scripts de eventos salen de
 `/ViajaCol/eventos-static/`. El laboratorio 11 de la guía de DevTools recorre todo esto paso a paso.
+
+## 7. Sumar una zona: guías (spec 015)
+
+La prueba de que el mapa funciona es agregar una zona sin tocar las otras. Guías entró así:
+
+1. **Una entrada en el mapa** (`"guias": { "pages": ["/guias"], "api": ["/api/guias"], ... }`). Con eso
+   ya la siguen CloudFront, `ZoneLink`, las Speculation Rules, el pipeline, el enrutador local, el RUM y
+   la tabla de rutas.
+2. **Una app copiada del esqueleto de eventos**, con sus textos propios (`messages/` y
+   `content/guides.ts`) y lo mejor de cada región tomado del catálogo compartido por slug. Una prueba
+   exige que cada ficha exista y sea de su región: si el equipo de contenido retira una, el PR falla.
+3. **Seis listas escritas a mano** que el mapa no puede generar (scripts de la raíz, ESLint, cobertura,
+   opciones del despliegue manual, prueba de humo y Lighthouse).
+
+Dos detalles que enseñan algo:
+
+- **El orden importa en CloudFront.** `/guias-static/...` también coincide con el patrón de páginas
+  `/guias*`. Funciona porque CloudFront usa la primera coincidencia y los recursos van antes; una prueba lo
+  vigila en `cdn.tf`.
+- **Dos formas de lanzar.** Eventos entró por fases (sin tráfico primero); guías, en una sola ejecución,
+  aceptando unos minutos de 503 en `/guias`. Es una decisión de riesgo, no de técnica.
+
+El paso a paso para un equipo nuevo está en la [guía de incorporación](../guias/agregar-una-zona.md).

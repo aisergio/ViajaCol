@@ -50,6 +50,10 @@ test.describe('cómo está hecho', () => {
     await expect(
       pages.getByRole('row', { name: /\/\[locale\]\/mi-viaje\/\[tripId\] / }),
     ).toContainText('Dinámica');
+    // Las guías llegan del build de su zona (spec 015, US6).
+    const guide = pages.getByRole('row', { name: /\/\[locale\]\/guias\/\[region\] / });
+    await expect(guide).toContainText('Estática');
+    await expect(guide).toContainText('guias');
     const handlers = page.getByRole('region', { name: 'Route Handlers y archivos' });
     await expect(handlers.getByRole('row', { name: /\/api\/rum / })).toContainText('Dinámica');
     await expect(page.getByText(/\d+ estáticas · \d+ con ISR · \d+ dinámicas/)).toBeVisible();
@@ -77,7 +81,7 @@ test.describe('cómo está hecho', () => {
   test('sin la API de rutas de ninguna zona, la tabla lo dice y el resto sigue (US2)', async ({
     page,
   }) => {
-    await page.route(/\/ViajaCol\/api\/(eventos\/)?rutas$/, (route) =>
+    await page.route(/\/ViajaCol\/api\/(eventos\/|guias\/)?rutas$/, (route) =>
       route.fulfill({ status: 503, json: { error: 'unavailable' } }),
     );
     await page.goto('como-esta-hecho');

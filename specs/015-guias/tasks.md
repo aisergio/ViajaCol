@@ -72,9 +72,9 @@ fiestas; región inexistente 404.
 - [X] T018 [US1] Redactar las seis guías ES/EN y sus referencias en `apps/guias/src/content/guides.ts` según contracts/contenido-guias.md (Guide.highlights por categoría)
 - [X] T019 [US1] Implementar `getGuide`, `getGuideCards`, `getGuideRegions` y el mapeo de categoría a `DraftKind` en `apps/guias/src/features/guides/model/guides.ts` (data-model.md: ResolvedGuide)
 - [X] T020 [US1] Crear las vistas `apps/guias/src/features/guides/view/GuideIndex.tsx`, `GuideArticle.tsx` (con el enlace de documento completo al perfil `/regiones/{región}`, FR-005) y `GuideHighlights.tsx` (CatalogCard y AddToTripButton compacto, research D-06)
-- [X] T021 [US1] Crear las páginas `apps/guias/src/app/[locale]/guias/page.tsx` y `apps/guias/src/app/[locale]/guias/[region]/page.tsx` (`generateStaticParams`, `dynamicParams = false`, `generateMetadata` con alternates ES/EN)
+- [X] T021 [US1] Crear las páginas `apps/guias/src/app/[locale]/guias/page.tsx` y `apps/guias/src/app/[locale]/guias/[region]/page.tsx` (`generateStaticParams` sin `dynamicParams = false`, para que el 404 lleve el shell; `generateMetadata` con alternates ES/EN)
 - [X] T022 [US1] Activar «Guías» en el shell: `packages/shell/src/features/navigation/model/sections.ts` (`active`), enlace en `packages/shell/src/components/layout/SiteFooter.tsx`, textos del pie en `packages/i18n/messages/{es,en}.json` y sus pruebas (`sections.test.ts`, `useNavigationViewModel.test.ts`)
-- [ ] T023 [US1] E2E en `apps/web/e2e/guias.spec.ts` (índice, secciones, enlace de documento completo a una ficha de web, inglés, Insular sin fiestas, 404, axe) y actualizar `apps/web/e2e/navegacion.spec.ts` (Guías es un enlace y queda marcado en las páginas de guías)
+- [X] T023 [US1] E2E en `apps/web/e2e/guias.spec.ts` (índice, secciones, enlace de documento completo a una ficha de web, inglés, Insular sin fiestas, 404, axe) y actualizar `apps/web/e2e/navegacion.spec.ts` (Guías es un enlace y queda marcado en las páginas de guías)
 
 **Checkpoint**: US1 funciona detrás del enrutador local.
 
@@ -89,7 +89,7 @@ fiestas; región inexistente 404.
 
 - [X] T024 [P] [US2] Escribir primero `apps/guias/src/features/trips-http/httpTripActions.test.ts` y `apps/guias/tests/contracts.test.ts` (consume `mi-viaje` v1, research D-07)
 - [X] T025 [US2] Implementar `apps/guias/src/features/trips-http/httpTripActions.ts` y `HttpTripActionsProvider.tsx`, y montarlo en `apps/guias/src/app/[locale]/layout.tsx`
-- [ ] T026 [US2] E2E en `apps/web/e2e/guias.spec.ts`: sin sesión, «Agregar a Mi viaje» desde una guía deja el elemento en el borrador de `/mi-viaje`; con sesión (interfaz de viajes simulada en la prueba), el diálogo lista los viajes y envía el elemento; con la sesión vencida (401 al confirmar), el elemento va al borrador con aviso
+- [X] T026 [US2] E2E en `apps/web/e2e/guias.spec.ts`: sin sesión, «Agregar a Mi viaje» desde una guía deja el elemento en el borrador de `/mi-viaje`; con sesión (interfaz de viajes simulada en la prueba), el diálogo lista los viajes y envía el elemento; con la sesión vencida (401 al confirmar), el elemento va al borrador con aviso
 
 **Checkpoint**: US1 y US2 en verde.
 
@@ -103,11 +103,11 @@ D-10, D-11).
 **Independent Test**: tras el lanzamiento, un cambio solo en `apps/guias` publica solo guías; restaurar
 tarda menos de 1 minuto y web y eventos conservan su versión.
 
-- [ ] T027 [US3] Cambiar `routed_zones` a `["eventos", "guias"]` en `infra/live/variables.tf` (descripción con la decisión de la 015) y pasar `terraform fmt` y `terraform validate`
+- [X] T027 [US3] Cambiar `routed_zones` a `["eventos", "guias"]` en `infra/live/variables.tf` (descripción con la decisión de la 015) y pasar `terraform fmt` y `terraform validate`
 - [ ] T028 [US3] (operativa) Con el OK del usuario, fusionar el PR de la 015; la ejecución automática calcula `["web","eventos","guias"]`, compila los tres paquetes y espera la aprobación
 - [ ] T029 [US3] (operativa) Con el OK del usuario y su sesión de AWS, plan guardado con `-target` y apply (quickstart §3); comprobar el 503 del marcador de posición en `/ViajaCol/guias`
 - [ ] T030 [US3] (operativa) El usuario aprueba la ejecución; comprobar las tres pruebas de humo y los tres `/health` con el commit del PR
-- [ ] T031 [US3] En la rama `015-guia-destacada`, agregar el aviso «Guía destacada» al índice (`apps/guias/src/features/guides/view/GuideIndex.tsx`, `apps/guias/src/content/guides.ts`, `apps/guias/messages/{es,en}.json`) con su prueba, y abrir el PR (solo cambia `apps/guias`)
+- [ ] T031 [US3] En la rama `015-guia-destacada`, agregar el aviso «Guía destacada» al índice (`apps/guias/src/features/guides/view/GuideIndex.tsx`, `apps/guias/src/content/guides.ts`, `apps/guias/messages/{es,en}.json`) con su prueba en `apps/guias` (no en `apps/web/e2e`: un archivo de `apps/web` haría publicar web), y abrir el PR (solo cambia `apps/guias`)
 - [ ] T032 [US3] (operativa) Con el OK del usuario, fusionar el PR del aviso; tras su aprobación se publica solo guías (v2) y `/api/health` y `/api/eventos/health` informan el mismo commit que antes
 - [ ] T033 [US3] (operativa) Restaurar guías sin versión (→ v1) midiendo tiempos desde la aprobación y volver con `version=2`; comprobar que web y eventos no cambian
 
@@ -122,8 +122,8 @@ tarda menos de 1 minuto y web y eventos conservan su versión.
 **Independent Test**: cada paso de la guía de incorporación tiene la evidencia de guías; un solape en el
 mapa hace fallar las pruebas.
 
-- [ ] T034 [P] [US4] Escribir `docs/guias/agregar-una-zona.md`: pasos (mapa, app, infraestructura, pipeline, RUM, pruebas, lanzamiento, restauración), lista de verificación con la evidencia de guías y las mejoras para una cuarta zona (generador, paquete `trips-http`)
-- [ ] T035 [US4] Comprobar SC-008 (`git diff --stat origin/main -- apps/web/src apps/eventos/src` vacío en la rama) y el mínimo privilegio de FR-006 y FR-009 (la app no depende de `@aws-sdk/*` ni de la API de fiestas, y `zone_environment` en `infra/live/zones.tf` no tiene entrada para guías); dejar el resultado en `specs/015-guias/evidencia.md`
+- [X] T034 [P] [US4] Escribir `docs/guias/agregar-una-zona.md`: pasos (mapa, app, infraestructura, pipeline, RUM, pruebas, lanzamiento, restauración), lista de verificación con la evidencia de guías y las mejoras para una cuarta zona (generador, paquete `trips-http`)
+- [X] T035 [US4] Comprobar SC-008 (`git diff --stat origin/main -- apps/web/src apps/eventos/src` vacío en la rama) y el mínimo privilegio de FR-006 y FR-009 (la app no depende de `@aws-sdk/*` ni de la API de fiestas, y `zone_environment` en `infra/live/zones.tf` no tiene entrada para guías); dejar el resultado en `specs/015-guias/evidencia.md`
 
 ---
 
@@ -134,7 +134,7 @@ mapa hace fallar las pruebas.
 **Independent Test**: una visita a una guía aparece como `guias` en el tablero; DevTools muestra la
 cabecera y el prefijo.
 
-- [ ] T036 [P] [US5] E2E en `apps/web/e2e/zonas.spec.ts`: el documento de una guía trae `x-viajacol-zone: guias`, sus scripts salen de `/ViajaCol/guias-static/` y su beacon RUM va a `/ViajaCol/api/guias/rum`
+- [X] T036 [P] [US5] E2E en `apps/web/e2e/zonas.spec.ts`: el documento de una guía trae `x-viajacol-zone: guias`, sus scripts salen de `/ViajaCol/guias-static/` y la ruta RUM `/ViajaCol/api/guias/rum` es de su zona y rechaza un envío inválido (el reportero no envía bajo Playwright, `navigator.webdriver`)
 - [ ] T037 [US5] (operativa, tras el lanzamiento) Visitar una guía en producción y comprobar las métricas `Zone=guias` en el tablero en menos de 5 minutos (SC-006); registrar en `specs/015-guias/evidencia.md`
 
 ---
@@ -145,15 +145,15 @@ cabecera y el prefijo.
 
 **Independent Test**: `/como-esta-hecho` muestra `/[locale]/guias/[region]` como estática de `guias`.
 
-- [ ] T038 [US6] Actualizar los textos de «Cómo está hecho» con tres zonas en `packages/i18n/messages/es.json` y `en.json` (nodo de zonas, DevTools, función y la introducción de la tabla con `/api/guias/rutas`)
-- [ ] T039 [US6] E2E en `apps/web/e2e/como-esta-hecho.spec.ts`: la tabla trae las rutas de guías con su zona y su modo
+- [X] T038 [US6] Actualizar los textos de «Cómo está hecho» con tres zonas en `packages/i18n/messages/es.json` y `en.json` (nodo de zonas, DevTools, función y la introducción de la tabla con `/api/guias/rutas`)
+- [X] T039 [US6] E2E en `apps/web/e2e/como-esta-hecho.spec.ts`: la tabla trae las rutas de guías con su zona y su modo
 
 ---
 
 ## Phase 9: Polish & Cross-Cutting Concerns
 
-- [ ] T040 [P] Agregar `/ViajaCol/guias` y `/ViajaCol/guias/pacifica` a `apps/web/lighthouserc.json`
-- [ ] T041 [P] Documentar la tercera zona: sección «Tercera zona: guías» en `docs/adr/0015-microfrontends-por-zonas-en-el-borde.md` (con la desviación del lanzamiento y la estimación de costo mensual con tres zonas, SC-007), `docs/aprendizaje/microfrontends-por-zonas.md`, `docs/devtools/laboratorio-11-microfrontends.md` y la línea de guías en `CLAUDE.md`
+- [X] T040 [P] Agregar `/ViajaCol/guias` y `/ViajaCol/guias/pacifica` a `apps/web/lighthouserc.json`
+- [X] T041 [P] Documentar la tercera zona: sección «Tercera zona: guías» en `docs/adr/0015-microfrontends-por-zonas-en-el-borde.md` (con la desviación del lanzamiento y la estimación de costo mensual con tres zonas, SC-007), `docs/aprendizaje/microfrontends-por-zonas.md`, `docs/devtools/laboratorio-11-microfrontends.md` y la línea de guías en `CLAUDE.md`
 - [ ] T042 Validación local completa: `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm run test:coverage`, `npm run test:scripts`, `node scripts/dev/package-exports.mjs --check`, `npm run build:zones` y `npm run e2e`
 - [ ] T043 Escribir `specs/015-guias/evidencia.md` con el lanzamiento, las 14 páginas en producción (SC-001), la demo, la restauración, SC-006, SC-007 y SC-008, y abrir su PR
 

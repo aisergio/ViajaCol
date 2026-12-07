@@ -10,9 +10,9 @@ import { GuideArticle } from '@/features/guides/view/GuideArticle';
 
 type Props = { params: Promise<{ locale: string; region: string }> };
 
-// Las seis guías se generan al compilar; otra región responde el 404 de la zona (spec 015, FR-007).
-export const dynamicParams = false;
-
+// Las seis guías se generan al compilar (spec 015, research D-03). Sin `dynamicParams = false` a
+// propósito: con él, Next.js responde una región desconocida con el 404 global, sin shell; así la página
+// llama a notFound() y el 404 sale de `[locale]/not-found`, con el aspecto del sitio (FR-007).
 export function generateStaticParams() {
   return getGuideRegions().map((region) => ({ region }));
 }
