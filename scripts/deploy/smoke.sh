@@ -259,9 +259,62 @@ smoke_eventos() {
   fi
 }
 
+smoke_guias() {
+  # Zona del equipo de guías (spec 015, contracts/zona-guias.md). Se lanza con su reparto activo en el
+  # mismo apply (lanzamiento en una sola ejecución), así que no tiene el modo «sin tráfico» de eventos.
+  check_version
+  local prefix region
+  for prefix in "" /en; do
+    [[ $(status "$PUBLIC_URL$prefix/guias") == 200 ]] || fail "el índice $prefix/guias no responde 200"
+    check_zone "$PUBLIC_URL$prefix/guias"
+    for region in andina caribe pacifica orinoquia amazonia insular; do
+      [[ $(status "$PUBLIC_URL$prefix/guias/$region") == 200 ]] || fail "la guía $prefix/guias/$region no responde 200"
+    done
+  done
+  check_zone "$PUBLIC_URL/guias/pacifica"
+  check_zone "$PUBLIC_URL/en/guias/insular"
+  [[ $(status "$PUBLIC_URL/guias/region-que-no-existe") == 404 ]] || fail "una región inexistente no responde 404"
+  echo "✓ las 14 páginas de guías en ES/EN, 404 y cabecera de zona"
+
+  security_headers "$PUBLIC_URL/guias" "las guías"
+  local post
+  post=$(curl -fsS --max-time 20 -X POST -H 'content-type: text/plain' --data-binary 'viajacol' "$HEALTH") ||
+    fail "el POST por el borde hasta guías falló"
+  [[ "$post" == *'"received":8'* ]] || fail "el POST llegó alterado a guías ($post)"
+  echo "✓ cabeceras de seguridad y POST por el borde"
+
+  # Los scripts de guías salen de su prefijo, desde S3 y con caché inmutable, aunque el patrón de páginas
+  # `/ViajaCol/guias*` también coincida con `/ViajaCol/guias-static/...` (spec 015, research D-02).
+  local guide_page asset asset_headers
+  guide_page=$(curl -fsS --max-time 20 "$PUBLIC_URL/guias/pacifica") || fail "la guía del Pacífico no responde 200"
+  grep -q 'type="speculationrules"' <<<"$guide_page" || fail "la guía no trae las reglas de precarga"
+  asset=$(grep -o '/ViajaCol/guias-static/_next/static/[^"]*\.js' <<<"$guide_page" | head -n 1 || true)
+  [[ -n "$asset" ]] || fail "la guía no carga scripts desde /ViajaCol/guias-static"
+  asset_headers=$(curl -sSI --max-time 20 "$ORIGIN$asset" | tr -d '\r' | tr '[:upper:]' '[:lower:]')
+  grep -q '^http/[0-9.]* 200' <<<"$asset_headers" || fail "el script $asset no responde 200"
+  grep -q '^cache-control:.*immutable' <<<"$asset_headers" || fail "el script $asset no tiene caché inmutable"
+  echo "✓ recursos de la zona bajo su prefijo y precarga entre zonas"
+
+  # Rutas de operación de la zona.
+  local routes_body
+  routes_body=$(curl -fsS --max-time 20 "$PUBLIC_URL/api/guias/rutas") || fail "/api/guias/rutas no responde 200"
+  grep -q '"zone":"guias"' <<<"$routes_body" || fail "/api/guias/rutas no dice su zona"
+  grep -q '"route":"/\[locale\]/guias/\[region\]","kind":"page","mode":"static"' <<<"$routes_body" ||
+    fail "/api/guias/rutas no trae las guías como estáticas"
+  check_rum
+
+  if [ -n "${WEB_FUNCTION_NAME:-}" ]; then
+    local url
+    url=$(aws lambda get-function-url-config --function-name "${WEB_FUNCTION_NAME%-web}-guias" --qualifier live \
+      --query FunctionUrl --output text 2>/dev/null || true)
+    check_function_url "$url"
+  fi
+}
+
 case "$ZONE" in
   web) smoke_web ;;
   eventos) smoke_eventos ;;
+  guias) smoke_guias ;;
   *) fail "no hay prueba de humo para la zona $ZONE" ;;
 esac
 echo "Prueba de humo de la zona $ZONE superada"

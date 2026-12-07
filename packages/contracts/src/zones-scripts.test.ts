@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import * as scripts from '../../../scripts/lib/zones.mjs';
 import {
@@ -32,6 +33,10 @@ describe('paridad entre zones.ts y scripts/lib/zones.mjs', () => {
     '/ViajaCol/eventos-static/_next/static/a.js',
     '/ViajaCol/_next/static/a.js',
     '/ViajaCol/en/api/fiestas',
+    '/ViajaCol/guias',
+    '/ViajaCol/en/guias/caribe',
+    '/ViajaCol/api/guias/health',
+    '/ViajaCol/guias-static/_next/static/a.js',
     '/otra',
   ])('reparten igual %s', (pathname) => {
     expect(scripts.zoneForPath(map, pathname)).toBe(zoneForPath(pathname));
@@ -47,5 +52,21 @@ describe('paridad entre zones.ts y scripts/lib/zones.mjs', () => {
   it('dan la clave de S3 de los recursos de cada zona', () => {
     expect(scripts.staticKeyPrefix(map, 'web')).toBe('ViajaCol');
     expect(scripts.staticKeyPrefix(map, 'eventos')).toBe('ViajaCol/eventos-static');
+    expect(scripts.staticKeyPrefix(map, 'guias')).toBe('ViajaCol/guias-static');
+  });
+});
+
+describe('orden de los comportamientos de CloudFront', () => {
+  // `/ViajaCol/guias*` (páginas) también coincide con `/ViajaCol/guias-static/...` (recursos). CloudFront
+  // usa la primera coincidencia, así que el bloque de recursos de las zonas debe ir antes que el de sus
+  // rutas en cdn.tf; si alguien los invierte, los scripts de guías llegarían a su función y no a S3
+  // (spec 015, research D-02).
+  it('cdn.tf declara los recursos de las zonas antes que sus rutas', () => {
+    const cdn = readFileSync(new URL('../../../infra/live/cdn.tf', import.meta.url), 'utf8');
+    const assets = cdn.indexOf('for_each = local.zone_asset_behaviors');
+    const routes = cdn.indexOf('for_each = local.zone_route_behaviors');
+    expect(assets).toBeGreaterThan(-1);
+    expect(routes).toBeGreaterThan(-1);
+    expect(assets).toBeLessThan(routes);
   });
 });

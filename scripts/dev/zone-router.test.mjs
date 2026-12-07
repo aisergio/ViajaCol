@@ -15,6 +15,11 @@ describe('reparto del enrutador local (mismo mapa que CloudFront)', () => {
     ['/ViajaCol/api/fiestas', 'eventos'],
     ['/ViajaCol/eventos-static/_next/static/chunks/a.js', 'eventos'],
     ['/ViajaCol/_next/static/chunks/a.js', 'web'],
+    // Zona guías (spec 015): páginas, operación y recursos bajo su prefijo.
+    ['/ViajaCol/guias', 'guias'],
+    ['/ViajaCol/en/guias/pacifica', 'guias'],
+    ['/ViajaCol/api/guias/health', 'guias'],
+    ['/ViajaCol/guias-static/_next/static/chunks/a.js', 'guias'],
     ['/favicon.ico', 'web'],
   ]) {
     it(`${url} → ${zone}`, () => {
@@ -25,6 +30,7 @@ describe('reparto del enrutador local (mismo mapa que CloudFront)', () => {
   it('usa el puerto del mapa o el que se le pase', () => {
     assert.equal(targetFor(map, '/ViajaCol/fiestas').port, map.zones.eventos.devPort);
     assert.equal(targetFor(map, '/ViajaCol/fiestas', { eventos: 4999 }).port, 4999);
+    assert.equal(targetFor(map, '/ViajaCol/guias/caribe').port, 3103);
   });
 
   it('solo acepta del mapa puertos locales entre 3100 y 3999', () => {
@@ -81,7 +87,11 @@ describe('proxy HTTP', () => {
     });
 
   before(async () => {
-    const ports = { web: await fakeZone('web'), eventos: await fakeZone('eventos') };
+    const ports = {
+      web: await fakeZone('web'),
+      eventos: await fakeZone('eventos'),
+      guias: await fakeZone('guias'),
+    };
     const router = createZoneRouter({ map, ports });
     servers.push(router);
     await new Promise((resolve) => router.listen(0, resolve));
@@ -96,6 +106,8 @@ describe('proxy HTTP', () => {
     const eventos = await call('/ViajaCol/calendario');
     assert.equal(eventos.body.zone, 'eventos');
     assert.equal(eventos.headers['x-viajacol-router'], 'local');
+    const guias = await call('/ViajaCol/en/guias/caribe');
+    assert.equal(guias.body.zone, 'guias');
     const web = await call('/ViajaCol/mi-viaje');
     assert.equal(web.body.zone, 'web');
   });

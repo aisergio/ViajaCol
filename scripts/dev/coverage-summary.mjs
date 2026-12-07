@@ -10,6 +10,7 @@ const ROOT = path.resolve(import.meta.dirname, '../..');
 const WORKSPACES = [
   'apps/web',
   'apps/eventos',
+  'apps/guias',
   'packages/shell',
   'packages/catalog',
   'packages/contracts',

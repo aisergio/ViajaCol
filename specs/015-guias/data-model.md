@@ -68,5 +68,6 @@ enlace `/guias/{región}`). Ambas funciones son puras; las páginas las llaman e
 ```
 
 Reglas de `validateZoneMap` que la afectan: rutas válidas y sin solapes con otras zonas, prefijo y puerto
-únicos, `/api/guias` reclamada para las rutas de operación y, desde esta spec, un prefijo de recursos que
-no empiece por la ruta de otra zona.
+únicos, y `/api/guias` reclamada para las rutas de operación. Como `/guias-static` empieza como la ruta
+`/guias`, el reparto depende de que CloudFront evalúe antes los recursos; una prueba lo verifica en
+`cdn.tf` (research D-02).

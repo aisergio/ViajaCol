@@ -125,7 +125,7 @@ apps/guias/                         # Zona nueva (equipo guías)
 └── vitest.config.ts · vitest.setup.ts · tsconfig.json · postcss.config.mjs
 
 packages/contracts/zones.json       # + guias
-packages/contracts/src/zones.ts     # + regla: un prefijo de recursos no empieza por la ruta de otra zona
+packages/contracts/src/zones*.test.ts  # guías en el contrato y guarda del orden de cdn.tf
 packages/shell/src/features/navigation/model/sections.ts   # guias: active
 packages/shell/src/components/layout/SiteFooter.tsx        # «Guías» como enlace
 packages/i18n/messages/{es,en}.json # pie y «Cómo está hecho» con tres zonas

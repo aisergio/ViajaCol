@@ -21,6 +21,8 @@ describe('zonas que publica un cambio (contracts/zonas.md § Pipeline)', () => {
       zonesForFiles(map, ['apps/web/src/app/[locale]/page.tsx', 'apps/web/e2e/portada.spec.ts']),
       ['web'],
     );
+    // La zona del equipo nuevo (spec 015): su app publica solo guías, sin tocar web ni eventos.
+    assert.deepEqual(zonesForFiles(map, ['apps/guias/src/content/guides.ts']), ['guias']);
   });
 
   it('cambios en dos apps publican las dos, en el orden del mapa', () => {
@@ -40,7 +42,7 @@ describe('zonas que publica un cambio (contracts/zonas.md § Pipeline)', () => {
       'scripts/lib/zones.mjs',
       '.github/workflows/deploy.yml',
     ]) {
-      assert.deepEqual(zonesForFiles(map, [file]), ['web', 'eventos'], file);
+      assert.deepEqual(zonesForFiles(map, [file]), ['web', 'eventos', 'guias'], file);
     }
   });
 
@@ -63,17 +65,22 @@ describe('zonas que publica un cambio (contracts/zonas.md § Pipeline)', () => {
 
 describe('línea de comandos', () => {
   it('--all y --zone todas devuelven todas; --zone una devuelve esa', () => {
-    assert.deepEqual(cli('--all'), ['web', 'eventos']);
-    assert.deepEqual(cli('--zone', 'todas'), ['web', 'eventos']);
+    assert.deepEqual(cli('--all'), ['web', 'eventos', 'guias']);
+    assert.deepEqual(cli('--zone', 'todas'), ['web', 'eventos', 'guias']);
     assert.deepEqual(cli('--zone', 'eventos'), ['eventos']);
+    assert.deepEqual(cli('--zone', 'guias'), ['guias']);
   });
 
   it('una base inexistente o vacía publica todas (lo seguro)', () => {
-    assert.deepEqual(cli('0000000000000000000000000000000000000000', 'HEAD'), ['web', 'eventos']);
-    assert.deepEqual(cli('no-existe-este-commit', 'HEAD'), ['web', 'eventos']);
+    assert.deepEqual(cli('0000000000000000000000000000000000000000', 'HEAD'), [
+      'web',
+      'eventos',
+      'guias',
+    ]);
+    assert.deepEqual(cli('no-existe-este-commit', 'HEAD'), ['web', 'eventos', 'guias']);
   });
 
   it('una zona desconocida falla', () => {
-    assert.throws(() => cli('--zone', 'guias'));
+    assert.throws(() => cli('--zone', 'pasaporte'));
   });
 });

@@ -25,12 +25,12 @@ pipeline en `scripts/deploy/` y `.github/workflows/`, E2E del sitio compuesto en
 
 **Purpose**: la app nueva copiada del esqueleto de eventos y su entrada en el mapa (research D-01, D-02).
 
-- [ ] T001 Agregar la zona `guias` a `packages/contracts/zones.json` según data-model.md (ZoneSpec `guias`: owner, assetPrefix, pages, api, devPort) y actualizar su `$comment`
-- [ ] T002 Crear `apps/guias/package.json` (`@viajacol/guias`, scripts dev/start en el puerto 3103, mismas dependencias que eventos sin `@aws-sdk/*`) y refrescar `package-lock.json` con `npm install`
-- [ ] T003 [P] Crear la configuración de la app: `apps/guias/next.config.ts` (ZONE `guias`, assetPrefix `/ViajaCol/guias-static`, sin `expireTime`), `tsconfig.json`, `postcss.config.mjs`, `next-env.d.ts`, `vitest.config.ts` (cobertura de `features/**/model/**` y `features/trips-http/**`), `vitest.setup.ts`, `tests/server-only-stub.ts`, `src/global.d.ts`, `src/styles/globals.css`, `src/lib/image-loader.ts` y `src/app/icon.svg`
-- [ ] T004 [P] Crear `apps/guias/src/proxy.ts` (matcher que excluye `guias-static`), `apps/guias/src/i18n/request.ts` (fusiona `apps/guias/messages/{es,en}.json` bajo `guides`) y los dos archivos de mensajes (research D-05)
-- [ ] T005 Crear las rutas base en `apps/guias/src/app/`: `layout.tsx`, `not-found.tsx`, `[locale]/layout.tsx` (shell, sin slot `@modal`), `[locale]/not-found.tsx`, `[locale]/error.tsx` y `[locale]/[...rest]/page.tsx`
-- [ ] T006 Crear las rutas de operación según contracts/zona-guias.md: `apps/guias/src/app/api/guias/health/route.ts` (con `route.test.ts` primero), `apps/guias/src/app/api/guias/rum/route.ts` y `apps/guias/src/app/api/guias/rutas/route.ts`
+- [X] T001 Agregar la zona `guias` a `packages/contracts/zones.json` según data-model.md (ZoneSpec `guias`: owner, assetPrefix, pages, api, devPort) y actualizar su `$comment`
+- [X] T002 Crear `apps/guias/package.json` (`@viajacol/guias`, scripts dev/start en el puerto 3103, mismas dependencias que eventos sin `@aws-sdk/*`) y refrescar `package-lock.json` con `npm install`
+- [X] T003 [P] Crear la configuración de la app: `apps/guias/next.config.ts` (ZONE `guias`, assetPrefix `/ViajaCol/guias-static`, sin `expireTime`), `tsconfig.json`, `postcss.config.mjs`, `next-env.d.ts`, `vitest.config.ts` (cobertura de `features/**/model/**` y `features/trips-http/**`), `vitest.setup.ts`, `tests/server-only-stub.ts`, `src/global.d.ts`, `src/styles/globals.css`, `src/lib/image-loader.ts` y `src/app/icon.svg`
+- [X] T004 [P] Crear `apps/guias/src/proxy.ts` (matcher que excluye `guias-static`), `apps/guias/src/i18n/request.ts` (fusiona `apps/guias/messages/{es,en}.json` bajo `guides`) y los dos archivos de mensajes (research D-05)
+- [X] T005 Crear las rutas base en `apps/guias/src/app/`: `layout.tsx`, `not-found.tsx`, `[locale]/layout.tsx` (shell, sin slot `@modal`), `[locale]/not-found.tsx`, `[locale]/error.tsx` y `[locale]/[...rest]/page.tsx`
+- [X] T006 Crear las rutas de operación según contracts/zona-guias.md: `apps/guias/src/app/api/guias/health/route.ts` (con `route.test.ts` primero), `apps/guias/src/app/api/guias/rum/route.ts` y `apps/guias/src/app/api/guias/rutas/route.ts`
 
 **Checkpoint**: `npm run build -w @viajacol/guias` compila y `/ViajaCol/api/guias/health` responde en local.
 
@@ -40,13 +40,13 @@ pipeline en `scripts/deploy/` y `.github/workflows/`, E2E del sitio compuesto en
 
 **Purpose**: contrato del mapa, scripts de la raíz y pipeline. Bloquea el lanzamiento (US3) y las E2E.
 
-- [ ] T007 [P] Escribir primero las pruebas de la zona en `packages/contracts/src/zones.test.ts`: `ZONE_NAMES` con las tres zonas, `isZoneName('guias')`, `zoneForPath` de páginas ES/EN, recursos `/guias-static` y `/api/guias`, cuatro patrones de CloudFront para guías y la regla nueva de prefijos (research D-02)
-- [ ] T008 Implementar en `packages/contracts/src/zones.ts` la regla «un prefijo de recursos no puede empezar por la ruta de otra zona» en `validateZoneMap`
-- [ ] T009 [P] Actualizar `packages/contracts/src/rum.test.ts` (la zona `guias` es válida, una desconocida no) y `scripts/deploy/changed-zones.test.mjs` (`--zone guias` válido; un cambio solo en `apps/guias` publica `["guias"]`)
-- [ ] T010 [P] Incluir la tercera app en `package.json` (`build:zones`, `typecheck`), `eslint.config.mjs` (`rootDir`) y `scripts/dev/coverage-summary.mjs`
-- [ ] T011 [P] Agregar `guias` a las opciones del despliegue manual en `.github/workflows/deploy.yml`
-- [ ] T012 Agregar `smoke_guias` a `scripts/deploy/smoke.sh` según contracts/zona-guias.md (prueba de humo), recorriendo las 14 páginas (SC-001), y su rama en el `case`
-- [ ] T013 [P] Agregar un caso de guías a `scripts/dev/zone-router.test.mjs` (página, recursos y API de guías van al puerto 3103)
+- [X] T007 [P] Escribir primero las pruebas de la zona en `packages/contracts/src/zones.test.ts`: `ZONE_NAMES` con las tres zonas, `isZoneName('guias')`, `zoneForPath` de páginas ES/EN, recursos `/guias-static` y `/api/guias`, cuatro patrones de CloudFront, invalidación, rutas de operación y precarga de guías (research D-02)
+- [X] T008 Agregar a `packages/contracts/src/zones-scripts.test.ts` la paridad de las rutas de guías con `scripts/lib/zones.mjs`, la clave de S3 de sus recursos y la guarda de orden: `infra/live/cdn.tf` declara los comportamientos de recursos de las zonas antes que sus rutas (research D-02)
+- [X] T009 [P] Actualizar `packages/contracts/src/rum.test.ts` (la zona `guias` es válida, una desconocida no) y `scripts/deploy/changed-zones.test.mjs` (`--zone guias` válido; un cambio solo en `apps/guias` publica `["guias"]`)
+- [X] T010 [P] Incluir la tercera app en `package.json` (`build:zones`, `typecheck`), `eslint.config.mjs` (`rootDir`) y `scripts/dev/coverage-summary.mjs`
+- [X] T011 [P] Agregar `guias` a las opciones del despliegue manual en `.github/workflows/deploy.yml`
+- [X] T012 Agregar `smoke_guias` a `scripts/deploy/smoke.sh` según contracts/zona-guias.md (prueba de humo), recorriendo las 14 páginas (SC-001), y su rama en el `case`
+- [X] T013 [P] Agregar un caso de guías a `scripts/dev/zone-router.test.mjs` (página, recursos y API de guías van al puerto 3103)
 
 **Checkpoint**: `npm run test -w @viajacol/contracts` y `npm run test:scripts` en verde.
 
@@ -62,18 +62,18 @@ fiestas; región inexistente 404.
 
 ### Tests for User Story 1 ⚠️
 
-- [ ] T014 [P] [US1] Escribir `apps/guias/src/features/guides/model/schema.test.ts` con los límites de data-model.md (GuideText.intro, GuideText.whenToGo, GuideText.gettingThere, GuideText.tips; Guide.region, Guide.es, Guide.en, Guide.highlights.sitios, Guide.highlights.platos, Guide.highlights.experiencias, Guide.highlights.fiestas)
-- [ ] T015 [P] [US1] Escribir `apps/guias/src/features/guides/model/guides.test.ts` con las reglas entre entidades de data-model.md y contracts/contenido-guias.md (seis guías en el orden de las regiones, referencias que existen y son de la región, sin repetidos, fiestas cuando la región las tiene) y la resolución de `getGuide`, `getGuideCards` y una región desconocida
-- [ ] T016 [P] [US1] Escribir `apps/guias/tests/messages.test.ts`: mismas claves en `messages/es.json` y `messages/en.json`
+- [X] T014 [P] [US1] Escribir `apps/guias/src/features/guides/model/schema.test.ts` con los límites de data-model.md (GuideText.intro, GuideText.whenToGo, GuideText.gettingThere, GuideText.tips; Guide.region, Guide.es, Guide.en, Guide.highlights.sitios, Guide.highlights.platos, Guide.highlights.experiencias, Guide.highlights.fiestas)
+- [X] T015 [P] [US1] Escribir `apps/guias/src/features/guides/model/guides.test.ts` con las reglas entre entidades de data-model.md y contracts/contenido-guias.md (seis guías en el orden de las regiones, referencias que existen y son de la región, sin repetidos, fiestas cuando la región las tiene) y la resolución de `getGuide`, `getGuideCards` y una región desconocida
+- [X] T016 [P] [US1] Escribir `apps/guias/tests/messages.test.ts`: mismas claves en `messages/es.json` y `messages/en.json`
 
 ### Implementation for User Story 1
 
-- [ ] T017 [US1] Implementar el esquema Zod en `apps/guias/src/features/guides/model/schema.ts` con los campos de data-model.md: GuideText.intro, GuideText.whenToGo, GuideText.gettingThere, GuideText.tips, Guide.region, Guide.es, Guide.en, Guide.highlights.sitios, Guide.highlights.platos, Guide.highlights.experiencias y Guide.highlights.fiestas (además, los dos idiomas con la misma cantidad de consejos, contracts/contenido-guias.md)
-- [ ] T018 [US1] Redactar las seis guías ES/EN y sus referencias en `apps/guias/src/content/guides.ts` según contracts/contenido-guias.md (Guide.highlights por categoría)
-- [ ] T019 [US1] Implementar `getGuide`, `getGuideCards`, `getGuideRegions` y el mapeo de categoría a `DraftKind` en `apps/guias/src/features/guides/model/guides.ts` (data-model.md: ResolvedGuide)
-- [ ] T020 [US1] Crear las vistas `apps/guias/src/features/guides/view/GuideIndex.tsx`, `GuideArticle.tsx` (con el enlace de documento completo al perfil `/regiones/{región}`, FR-005) y `GuideHighlights.tsx` (CatalogCard y AddToTripButton compacto, research D-06)
-- [ ] T021 [US1] Crear las páginas `apps/guias/src/app/[locale]/guias/page.tsx` y `apps/guias/src/app/[locale]/guias/[region]/page.tsx` (`generateStaticParams`, `dynamicParams = false`, `generateMetadata` con alternates ES/EN)
-- [ ] T022 [US1] Activar «Guías» en el shell: `packages/shell/src/features/navigation/model/sections.ts` (`active`), enlace en `packages/shell/src/components/layout/SiteFooter.tsx`, textos del pie en `packages/i18n/messages/{es,en}.json` y sus pruebas (`sections.test.ts`, `useNavigationViewModel.test.ts`)
+- [X] T017 [US1] Implementar el esquema Zod en `apps/guias/src/features/guides/model/schema.ts` con los campos de data-model.md: GuideText.intro, GuideText.whenToGo, GuideText.gettingThere, GuideText.tips, Guide.region, Guide.es, Guide.en, Guide.highlights.sitios, Guide.highlights.platos, Guide.highlights.experiencias y Guide.highlights.fiestas (además, los dos idiomas con la misma cantidad de consejos, contracts/contenido-guias.md)
+- [X] T018 [US1] Redactar las seis guías ES/EN y sus referencias en `apps/guias/src/content/guides.ts` según contracts/contenido-guias.md (Guide.highlights por categoría)
+- [X] T019 [US1] Implementar `getGuide`, `getGuideCards`, `getGuideRegions` y el mapeo de categoría a `DraftKind` en `apps/guias/src/features/guides/model/guides.ts` (data-model.md: ResolvedGuide)
+- [X] T020 [US1] Crear las vistas `apps/guias/src/features/guides/view/GuideIndex.tsx`, `GuideArticle.tsx` (con el enlace de documento completo al perfil `/regiones/{región}`, FR-005) y `GuideHighlights.tsx` (CatalogCard y AddToTripButton compacto, research D-06)
+- [X] T021 [US1] Crear las páginas `apps/guias/src/app/[locale]/guias/page.tsx` y `apps/guias/src/app/[locale]/guias/[region]/page.tsx` (`generateStaticParams`, `dynamicParams = false`, `generateMetadata` con alternates ES/EN)
+- [X] T022 [US1] Activar «Guías» en el shell: `packages/shell/src/features/navigation/model/sections.ts` (`active`), enlace en `packages/shell/src/components/layout/SiteFooter.tsx`, textos del pie en `packages/i18n/messages/{es,en}.json` y sus pruebas (`sections.test.ts`, `useNavigationViewModel.test.ts`)
 - [ ] T023 [US1] E2E en `apps/web/e2e/guias.spec.ts` (índice, secciones, enlace de documento completo a una ficha de web, inglés, Insular sin fiestas, 404, axe) y actualizar `apps/web/e2e/navegacion.spec.ts` (Guías es un enlace y queda marcado en las páginas de guías)
 
 **Checkpoint**: US1 funciona detrás del enrutador local.
@@ -87,8 +87,8 @@ fiestas; región inexistente 404.
 **Independent Test**: sin sesión, agregar un sitio desde `/guias/caribe` y verlo en el borrador de
 `/mi-viaje`.
 
-- [ ] T024 [P] [US2] Escribir primero `apps/guias/src/features/trips-http/httpTripActions.test.ts` y `apps/guias/tests/contracts.test.ts` (consume `mi-viaje` v1, research D-07)
-- [ ] T025 [US2] Implementar `apps/guias/src/features/trips-http/httpTripActions.ts` y `HttpTripActionsProvider.tsx`, y montarlo en `apps/guias/src/app/[locale]/layout.tsx`
+- [X] T024 [P] [US2] Escribir primero `apps/guias/src/features/trips-http/httpTripActions.test.ts` y `apps/guias/tests/contracts.test.ts` (consume `mi-viaje` v1, research D-07)
+- [X] T025 [US2] Implementar `apps/guias/src/features/trips-http/httpTripActions.ts` y `HttpTripActionsProvider.tsx`, y montarlo en `apps/guias/src/app/[locale]/layout.tsx`
 - [ ] T026 [US2] E2E en `apps/web/e2e/guias.spec.ts`: sin sesión, «Agregar a Mi viaje» desde una guía deja el elemento en el borrador de `/mi-viaje`; con sesión (interfaz de viajes simulada en la prueba), el diálogo lista los viajes y envía el elemento; con la sesión vencida (401 al confirmar), el elemento va al borrador con aviso
 
 **Checkpoint**: US1 y US2 en verde.

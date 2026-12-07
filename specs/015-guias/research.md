@@ -21,10 +21,12 @@ quedan las de implementación. Formato: decisión, por qué y alternativas.
 - **Decisión**: `assetPrefix: '/ViajaCol/guias-static'`. El patrón de páginas `/ViajaCol/guias*` también
   coincide con `/ViajaCol/guias-static/...`, pero en `cdn.tf` el bloque de recursos de las zonas va antes
   que el de rutas, y CloudFront usa la primera coincidencia; `zoneForPath` también mira el prefijo de
-  recursos antes que las páginas. Se agrega a `validateZoneMap` la regla «un prefijo de recursos no puede
-  empezar por la ruta de **otra** zona» (ahí el orden no lo salvaría) y una prueba de que los recursos de
-  guías se resuelven a guías.
-- **Por qué**: mantiene la convención `<zona>-static` y convierte el riesgo en una regla verificable.
+  recursos antes que las páginas. Ese orden pasa de implícito a verificado: una prueba lee `cdn.tf` y
+  falla si el bloque de rutas de las zonas aparece antes que el de recursos, y otras comprueban que
+  `zoneForPath` (contrato y scripts) resuelve los recursos de guías a guías. (Se descartó una regla en
+  `validateZoneMap` contra prefijos que empiecen por la ruta de otra zona: con ese mismo orden, el caso
+  también se reparte bien, así que la regla no protegería nada real.)
+- **Por qué**: mantiene la convención `<zona>-static` y convierte el riesgo en una prueba.
 - **Alternativas**: `/static-guias` — evita la coincidencia pero rompe la convención; patrones de página
   con barra (`/guias/*`) — dejaría `/guias` sin barra en la zona web.
 
