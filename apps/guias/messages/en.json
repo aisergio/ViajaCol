@@ -9,7 +9,9 @@
     "index": {
       "title": "Travel guides by region",
       "intro": "Six practical guides to plan your trip: when to go, how to get there, what to keep in mind and the best of each region, with links to its places, dishes, experiences and festivals.",
-      "listLabel": "Regional guides"
+      "listLabel": "Regional guides",
+      "featured": "Featured guide",
+      "featuredLink": "Read the {region} guide"
     },
     "guide": {
       "eyebrow": "Travel guide",

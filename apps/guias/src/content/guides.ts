@@ -1,4 +1,14 @@
-import type { Guide } from '@/features/guides/model/schema';
+import type { FeaturedGuide, Guide } from '@/features/guides/model/schema';
+
+/**
+ * Guía destacada del índice (spec 015, research D-11): es el cambio visible que se publica solo en esta
+ * zona para demostrar el despliegue independiente y la restauración.
+ */
+export const FEATURED_GUIDE: FeaturedGuide = {
+  region: 'pacifica',
+  es: 'Temporada de ballenas: de julio a octubre las jorobadas llegan a parir en las bahías del Pacífico.',
+  en: 'Whale season: from July to October humpback whales come to give birth in the Pacific bays.',
+};
 
 /**
  * Contenido propio de la zona guías (spec 015, research D-04): una guía práctica por región, en español e

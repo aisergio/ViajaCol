@@ -1,17 +1,32 @@
 // @vitest-environment node
 import { REGION_SLUGS, getCards } from '@viajacol/content';
 import { describe, expect, it } from 'vitest';
-import { GUIDES } from '@/content/guides';
+import { FEATURED_GUIDE, GUIDES } from '@/content/guides';
 import type { Guide } from './schema';
-import { guidesSchema } from './schema';
+import { featuredGuideSchema, guidesSchema } from './schema';
 import {
   HIGHLIGHT_CATEGORIES,
   draftKindOf,
+  getFeaturedGuide,
   getGuide,
   getGuideCards,
   getGuideRegions,
   validateGuides,
 } from './guides';
+
+describe('guía destacada del índice (demo de despliegue de la spec 015)', () => {
+  it('cumple el esquema y apunta a una de las seis guías', () => {
+    expect(featuredGuideSchema.safeParse(FEATURED_GUIDE).success).toBe(true);
+    expect(getGuideRegions()).toContain(FEATURED_GUIDE.region);
+  });
+
+  it('trae la tarjeta de la guía y su nota en el idioma pedido', () => {
+    const es = getFeaturedGuide('es');
+    expect(es?.card).toMatchObject({ region: 'pacifica', href: '/guias/pacifica' });
+    expect(es?.note).toBe(FEATURED_GUIDE.es);
+    expect(getFeaturedGuide('en')?.note).toBe(FEATURED_GUIDE.en);
+  });
+});
 
 describe('contenido de las guías (contracts/contenido-guias.md)', () => {
   it('cumple el esquema', () => {

@@ -41,6 +41,15 @@ export const guideSchema = z
 
 export const guidesSchema = z.array(guideSchema).length(REGION_SLUGS.length);
 
+/** Aviso «Guía destacada» del índice (demo de despliegue independiente, spec 015 D-11). */
+export const featuredGuideSchema = z.strictObject({
+  region: z.enum(REGION_SLUGS),
+  es: tip,
+  en: tip,
+});
+
+export type FeaturedGuide = z.infer<typeof featuredGuideSchema>;
+
 export type GuideText = z.infer<typeof guideTextSchema>;
 export type Highlights = z.infer<typeof highlightsSchema>;
 export type Guide = z.infer<typeof guideSchema>;

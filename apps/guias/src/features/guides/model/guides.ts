@@ -7,7 +7,7 @@ import {
   type RegionSlug,
 } from '@viajacol/content';
 import type { DraftKind } from '@viajacol/catalog/features/trip-draft/model/draftStore';
-import { GUIDES } from '@/content/guides';
+import { FEATURED_GUIDE, GUIDES } from '@/content/guides';
 import type { Guide, GuideText, Highlights } from './schema';
 
 /**
@@ -126,4 +126,10 @@ export function getGuideCards(locale: Locale): GuideCard[] {
       },
     ];
   });
+}
+
+/** Aviso «Guía destacada» del índice: la tarjeta de la guía y su nota en el idioma pedido (spec 015 D-11). */
+export function getFeaturedGuide(locale: Locale): { card: GuideCard; note: string } | null {
+  const card = getGuideCards(locale).find((item) => item.region === FEATURED_GUIDE.region);
+  return card ? { card, note: FEATURED_GUIDE[locale] } : null;
 }

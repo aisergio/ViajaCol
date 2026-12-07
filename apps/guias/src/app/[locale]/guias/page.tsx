@@ -3,7 +3,7 @@ import { resolveLocale } from '@viajacol/shell/i18n/locale';
 import { buildAlternates } from '@viajacol/shell/i18n/metadata';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { getGuideCards } from '@/features/guides/model/guides';
+import { getFeaturedGuide, getGuideCards } from '@/features/guides/model/guides';
 import { GuideIndex } from '@/features/guides/view/GuideIndex';
 
 type Props = { params: Promise<{ locale: string }> };
@@ -25,7 +25,7 @@ export default async function GuidesPage({ params }: Props) {
 
   return (
     <PageTransition>
-      <GuideIndex cards={getGuideCards(locale)} />
+      <GuideIndex cards={getGuideCards(locale)} featured={getFeaturedGuide(locale)} />
     </PageTransition>
   );
 }
