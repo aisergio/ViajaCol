@@ -154,7 +154,7 @@ cabecera y el prefijo.
 
 - [X] T040 [P] Agregar `/ViajaCol/guias` y `/ViajaCol/guias/pacifica` a `apps/web/lighthouserc.json`
 - [X] T041 [P] Documentar la tercera zona: sección «Tercera zona: guías» en `docs/adr/0015-microfrontends-por-zonas-en-el-borde.md` (con la desviación del lanzamiento y la estimación de costo mensual con tres zonas, SC-007), `docs/aprendizaje/microfrontends-por-zonas.md`, `docs/devtools/laboratorio-11-microfrontends.md` y la línea de guías en `CLAUDE.md`
-- [ ] T042 Validación local completa: `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm run test:coverage`, `npm run test:scripts`, `node scripts/dev/package-exports.mjs --check`, `npm run build:zones` y `npm run e2e`
+- [X] T042 Validación local completa: `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm run test:coverage`, `npm run test:scripts`, `node scripts/dev/package-exports.mjs --check`, `npm run build:zones` y `npm run e2e`
 - [ ] T043 Escribir `specs/015-guias/evidencia.md` con el lanzamiento, las 14 páginas en producción (SC-001), la demo, la restauración, SC-006, SC-007 y SC-008, y abrir su PR
 
 ---
