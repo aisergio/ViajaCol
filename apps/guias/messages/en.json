@@ -1,0 +1,35 @@
+{
+  "guides": {
+    "meta": {
+      "indexTitle": "Travel guides by region",
+      "indexDescription": "Six practical guides to plan your trip around Colombia: when to go, how to get there, tips and the best of each region.",
+      "guideTitle": "{region} region guide",
+      "guideDescription": "When to go, how to get there, tips and the best of the {region} region."
+    },
+    "index": {
+      "title": "Travel guides by region",
+      "intro": "Six practical guides to plan your trip: when to go, how to get there, what to keep in mind and the best of each region, with links to its places, dishes, experiences and festivals.",
+      "listLabel": "Regional guides"
+    },
+    "guide": {
+      "eyebrow": "Travel guide",
+      "back": "All guides",
+      "departments": "Departments",
+      "profile": "See the {region} region profile",
+      "sections": {
+        "intro": "The region",
+        "whenToGo": "When to go",
+        "gettingThere": "Getting there",
+        "tips": "Tips"
+      },
+      "highlights": "The best of the region",
+      "highlightsIntro": "A selection from the Viaja Colombia catalog. Each entry has its photo, its story and the button to add it to your trip.",
+      "categories": {
+        "sitios": "Places",
+        "platos": "Dishes",
+        "experiencias": "Experiences",
+        "fiestas": "Festivals"
+      }
+    }
+  }
+}

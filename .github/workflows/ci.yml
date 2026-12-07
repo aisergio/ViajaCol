@@ -118,7 +118,7 @@ jobs:
           path: apps/web/playwright-report/
           retention-days: 14
 
-      - name: Lighthouse CI (presupuestos de la constitución en las dos zonas)
+      - name: Lighthouse CI (presupuestos de la constitución en las tres zonas)
         working-directory: apps/web
         run: |
           # No hay Chrome oficial para Linux ARM64: se usa el Chromium que instaló Playwright.

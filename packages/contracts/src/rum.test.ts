@@ -7,10 +7,12 @@ describe('contrato rum v1', () => {
   it('acepta envíos con y sin zona (el campo zone es nuevo y opcional)', () => {
     expect(rumBeaconSchema.safeParse({ v: 1, navs: [nav] }).success).toBe(true);
     expect(rumBeaconSchema.parse({ v: 1, zone: 'eventos', navs: [nav] }).zone).toBe('eventos');
+    // La tercera zona mide con su propia dimensión Zone (spec 015, FR-018).
+    expect(rumBeaconSchema.parse({ v: 1, zone: 'guias', navs: [nav] }).zone).toBe('guias');
   });
 
   it('rechaza zonas fuera del mapa, campos extra y versiones distintas', () => {
-    expect(rumBeaconSchema.safeParse({ v: 1, zone: 'guias', navs: [nav] }).success).toBe(false);
+    expect(rumBeaconSchema.safeParse({ v: 1, zone: 'pasaporte', navs: [nav] }).success).toBe(false);
     expect(rumBeaconSchema.safeParse({ v: 1, navs: [nav], extra: true }).success).toBe(false);
     expect(rumBeaconSchema.safeParse({ v: 2, navs: [nav] }).success).toBe(false);
   });

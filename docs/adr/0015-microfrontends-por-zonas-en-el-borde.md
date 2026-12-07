@@ -65,7 +65,7 @@
   - un cambio en eventos se publica y se restaura sin tocar web;
   - las fallas quedan aisladas por zona;
   - los equipos tienen dueños claros de código, datos y contratos;
-  - guías se agregará con una entrada en el mapa y una app.
+  - guías se agregó con una entrada en el mapa y una app (spec 015; ver «Tercera zona: guías»).
 - **En contra, y cómo se mitiga:**
   - Recarga entre zonas: las Speculation Rules la esconden en Chromium; los demás navegadores navegan
     normal.
@@ -84,3 +84,24 @@
 
   La prueba de humo de una zona sin tráfico comprueba la versión en la función.
 - La zona web necesita `FIESTAS_API_URL`. Si la API no responde a tiempo, el viaje compara por mes.
+
+## Tercera zona: guías (spec 015, 2026-12-07)
+
+- **Cómo entró:** una entrada en `packages/contracts/zones.json` y la app `apps/guias`, copiada del
+  esqueleto de eventos. El borde, los enlaces, la precarga, el pipeline, el enrutador local, el RUM y la
+  tabla de rutas la siguieron sin cambiar el código de producción de web ni de eventos. El proceso quedó en
+  la [guía de incorporación](../guias/agregar-una-zona.md).
+- **CloudFront:** 4 comportamientos nuevos (15 de 25). El prefijo `/guias-static` empieza como la ruta
+  `/guias`; funciona porque los comportamientos de recursos van antes que los de rutas, y una prueba
+  verifica ese orden en `cdn.tf`.
+- **Desviación aceptada: lanzamiento en una sola ejecución.** A diferencia del corte por fases de eventos,
+  el usuario eligió crear la función y su reparto en el mismo apply y publicar las tres zonas con una sola
+  aprobación (el shell activa «Guías» en el menú de todas). Mientras termina esa ejecución, `/guias`
+  responde el 503 «se está publicando» del marcador de posición del módulo. Para acortar esa ventana, el
+  apply se hace mientras la ejecución espera la aprobación. Queda en los «ajustes realizados» de la E3.
+- **Datos y permisos:** la zona no tiene variables de entorno, tablas ni el secreto de la sesión; sus
+  páginas son estáticas. «Agregar a Mi viaje» usa la interfaz HTTP de web con un adaptador propio.
+- **Costo con tres zonas (estimado):** el RUM pasa de 10 a 15 métricas (5 × US$0,30 = US$1,50 al mes) y el
+  módulo suma 3 alarmas (US$0,30 al mes si ya se pasaron las 10 gratuitas). La tercera función, CloudFront
+  y S3 siguen en el nivel gratuito con el tráfico del prototipo. Unos US$1,80 al mes más, dentro del tope
+  de US$10.

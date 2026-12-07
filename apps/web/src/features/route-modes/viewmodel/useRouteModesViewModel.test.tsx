@@ -41,6 +41,18 @@ const eventosRoutes = [
   },
 ];
 
+// La tercera zona (spec 015): la tabla la suma sola porque recorre las zonas del mapa.
+const guiasRoutes = [
+  {
+    route: '/[locale]/guias/[region]',
+    kind: 'page',
+    mode: 'static',
+    revalidate: null,
+    prerendered: 12,
+    firstLoadJs: 1,
+  },
+];
+
 /** Cada zona publica las rutas de su build en su propia ruta (spec 014, contracts/api-eventos.md). */
 function zonesFetch({ eventos = 200 }: { eventos?: number } = {}) {
   return vi.fn((url: string) => {
@@ -51,6 +63,10 @@ function zonesFetch({ eventos = 200 }: { eventos?: number } = {}) {
         eventos === 200
           ? Response.json({ version: 'def5678', zone: 'eventos', routes: eventosRoutes })
           : new Response(null, { status: eventos }),
+      );
+    if (url === '/ViajaCol/api/guias/rutas')
+      return Promise.resolve(
+        Response.json({ version: '0a1b2c3', zone: 'guias', routes: guiasRoutes }),
       );
     return Promise.resolve(new Response(null, { status: 404 }));
   });
@@ -71,20 +87,21 @@ describe('useRouteModesViewModel', () => {
     await waitFor(() => expect(result.current.status).toBe('ready'));
     expect(fetch).toHaveBeenCalledWith('/ViajaCol/api/rutas', expect.anything());
     expect(fetch).toHaveBeenCalledWith('/ViajaCol/api/eventos/rutas', expect.anything());
+    expect(fetch).toHaveBeenCalledWith('/ViajaCol/api/guias/rutas', expect.anything());
     expect(result.current.versions).toEqual([
       { zone: 'web', version: 'abc1234' },
       { zone: 'eventos', version: 'def5678' },
+      { zone: 'guias', version: '0a1b2c3' },
     ]);
     expect(result.current.groups.map((group) => [group.kind, group.routes.length])).toEqual([
-      ['page', 2],
+      ['page', 3],
       ['intercepted', 1],
       ['handler', 1],
     ]);
-    const calendar = result.current.groups[0]?.routes.find(
-      (row) => row.route === '/[locale]/calendario',
-    );
-    expect(calendar?.zone).toBe('eventos');
-    expect(result.current.counts).toEqual({ static: 2, isr: 1, dynamic: 1 });
+    const pages = result.current.groups[0]?.routes ?? [];
+    expect(pages.find((row) => row.route === '/[locale]/calendario')?.zone).toBe('eventos');
+    expect(pages.find((row) => row.route === '/[locale]/guias/[region]')?.zone).toBe('guias');
+    expect(result.current.counts).toEqual({ static: 3, isr: 1, dynamic: 1 });
     expect(result.current.missing).toEqual([]);
   });
 
@@ -93,10 +110,13 @@ describe('useRouteModesViewModel', () => {
     const { result } = renderHook(() => useRouteModesViewModel({ enabled: true }), { wrapper });
     await waitFor(() => expect(result.current.status).toBe('ready'));
     expect(result.current.missing).toEqual(['eventos']);
-    expect(result.current.versions).toEqual([{ zone: 'web', version: 'abc1234' }]);
+    expect(result.current.versions).toEqual([
+      { zone: 'web', version: 'abc1234' },
+      { zone: 'guias', version: '0a1b2c3' },
+    ]);
     expect(
-      result.current.groups.flatMap((group) => group.routes).every((row) => row.zone === 'web'),
-    ).toBe(true);
+      result.current.groups.flatMap((group) => group.routes).some((row) => row.zone === 'eventos'),
+    ).toBe(false);
   });
 
   it('no pide nada mientras la tabla está lejos de la pantalla', () => {

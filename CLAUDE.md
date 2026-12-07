@@ -27,11 +27,11 @@ ES/EN publicado en https://aisergio.dev/ViajaCol. Repositorio público `aisergio
 ## Estructura
 
 ```
-apps/      una app Next.js por zona: web (por defecto) y eventos (spec 014); guias llega en la 015
+apps/      una app Next.js por zona: web (por defecto), eventos (spec 014) y guias (spec 015)
 packages/  contracts (mapa de zonas y contratos v1), shell, catalog, ui, i18n, content
 infra/     bootstrap/, live/, modules/
 specs/     Spec Kit
-docs/      aprendizaje/, adr/, seguridad/, devtools/, entregas/, wireframes/, diagramas/
+docs/      aprendizaje/, adr/, guias/ (incorporar zonas), seguridad/, devtools/, entregas/, wireframes/, diagramas/
 video/     HyperFrames y capturas
 scripts/   automatizaciones (PowerShell / Node)
 ```

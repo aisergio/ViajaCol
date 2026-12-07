@@ -53,6 +53,22 @@ describe('ZoneLink', () => {
     expect(link).not.toHaveAttribute('replace');
   });
 
+  it('no pasa transitionTypes al <a> (las tarjetas de guías enlazan a fichas de otras zonas)', () => {
+    vi.stubEnv('ZONE', 'guias');
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    render(
+      <ZoneLink href="/sitios/nuqui" transitionTypes={['nav-forward']}>
+        Nuquí
+      </ZoneLink>,
+    );
+    const link = screen.getByRole('link', { name: 'Nuquí' });
+    expect(link).toHaveAttribute('href', '/ViajaCol/sitios/nuqui');
+    expect(link).not.toHaveAttribute('transitiontypes');
+    expect(link).not.toHaveAttribute('transitionTypes');
+    expect(consoleError).not.toHaveBeenCalled();
+    consoleError.mockRestore();
+  });
+
   it('respeta el idioma pedido y las rutas con consulta', () => {
     vi.stubEnv('ZONE', 'eventos');
     render(

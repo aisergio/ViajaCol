@@ -13,18 +13,22 @@ describe('findActiveSection', () => {
     ['/regiones/caribe', 'regiones'],
     ['/noticias', 'noticias'],
     ['/recomendador', 'recomendador'],
+    // Guías es la zona del equipo de guías (spec 015): el índice y cada guía la marcan.
+    ['/guias', 'guias'],
+    ['/guias/pacifica', 'guias'],
   ])('la ruta %s activa %s', (pathname, expected) => {
     expect(findActiveSection(pathname)).toBe(expected);
   });
 
-  it('la portada, las secciones próximas y las rutas desconocidas no activan nada', () => {
+  it('la portada y las rutas desconocidas no activan nada', () => {
     expect(findActiveSection('/')).toBeNull();
-    expect(findActiveSection('/guias')).toBeNull();
+    expect(findActiveSection('/guiasx')).toBeNull();
     expect(findActiveSection('/sitiosx')).toBeNull();
     expect(findActiveSection('/creditos')).toBeNull();
   });
 
-  it('expone Guías como próximamente', () => {
-    expect(SECTIONS.find((section) => section.id === 'guias')?.status).toBe('soon');
+  it('Guías está activa y ya no queda ninguna sección próximamente (spec 015, FR-010)', () => {
+    expect(SECTIONS.find((section) => section.id === 'guias')?.status).toBe('active');
+    expect(SECTIONS.filter((section) => section.status === 'soon')).toEqual([]);
   });
 });

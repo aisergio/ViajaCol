@@ -46,7 +46,10 @@ export async function SiteFooter() {
           <IntentLink href="/cuenta/confirmar" className={link}>
             {tc('link')}
           </IntentLink>
-          <span>{t('guides')}</span>
+          {/* Guías por región: la zona del equipo de guías (spec 015, FR-010). */}
+          <IntentLink href="/guias" className={link}>
+            {t('guides')}
+          </IntentLink>
         </p>
       </div>
       <TricolorStrip />

@@ -1,0 +1,35 @@
+{
+  "guides": {
+    "meta": {
+      "indexTitle": "Guías de viaje por región",
+      "indexDescription": "Seis guías prácticas para planear tu viaje por Colombia: cuándo ir, cómo llegar, consejos y lo mejor de cada región.",
+      "guideTitle": "Guía de la región {region}",
+      "guideDescription": "Cuándo ir, cómo llegar, consejos y lo mejor de la región {region}."
+    },
+    "index": {
+      "title": "Guías de viaje por región",
+      "intro": "Seis guías prácticas para planear tu viaje: cuándo ir, cómo llegar, qué tener en cuenta y lo mejor de cada región, con enlaces a sus sitios, platos, experiencias y fiestas.",
+      "listLabel": "Guías regionales"
+    },
+    "guide": {
+      "eyebrow": "Guía de viaje",
+      "back": "Todas las guías",
+      "departments": "Departamentos",
+      "profile": "Ver el perfil de la región {region}",
+      "sections": {
+        "intro": "La región",
+        "whenToGo": "Cuándo ir",
+        "gettingThere": "Cómo llegar",
+        "tips": "Consejos"
+      },
+      "highlights": "Lo mejor de la región",
+      "highlightsIntro": "Una selección del catálogo de Viaja Colombia. Cada ficha tiene su foto, su historia y el botón para agregarla a tu viaje.",
+      "categories": {
+        "sitios": "Sitios",
+        "platos": "Platos",
+        "experiencias": "Experiencias",
+        "fiestas": "Fiestas"
+      }
+    }
+  }
+}

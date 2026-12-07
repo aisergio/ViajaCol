@@ -37,6 +37,7 @@ export function ZoneLink({ href, locale: targetLocale, ...props }: LinkProps) {
 
   // Lo que solo entiende el Link de Next.js no va al <a>.
   const anchor: Record<string, unknown> = { ...props };
+  // `transitionTypes` (View Transitions del Link) tampoco: entre zonas el documento se recarga.
   for (const key of [
     'prefetch',
     'replace',
@@ -45,6 +46,7 @@ export function ZoneLink({ href, locale: targetLocale, ...props }: LinkProps) {
     'passHref',
     'legacyBehavior',
     'as',
+    'transitionTypes',
   ])
     delete anchor[key];
   const language = typeof targetLocale === 'string' ? targetLocale : locale;

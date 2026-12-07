@@ -212,7 +212,7 @@
     "credits": "Las fotos conservan sus licencias originales.",
     "creditsLink": "Créditos de las fotos",
     "howBuilt": "Cómo está hecho",
-    "guides": "Guías: próximamente"
+    "guides": "Guías"
   },
   "howBuilt": {
     "title": "Cómo está hecho",
@@ -245,9 +245,9 @@
       },
       "zones": {
         "name": "Zonas (microfrontends)",
-        "tech": "web y eventos · Next.js Multi-Zones · un mapa de zonas",
-        "what": "CloudFront reparte por ruta: `/fiestas`, `/calendario` y `/api/fiestas` van a la zona eventos y todo lo demás a la zona web. Cada zona es una app Next.js con su función, su versión y su prefijo de recursos, y se publica sin tocar la otra. Cooperan por contratos versionados, nunca compartiendo código de servidor.",
-        "devtools": "Cada documento trae `x-viajacol-zone` (web o eventos) y los scripts de eventos salen de `/ViajaCol/eventos-static/`. Al cambiar de zona hay un documento nuevo, preparado antes por las Speculation Rules (Application → Speculative loads)."
+        "tech": "web, eventos y guias · Next.js Multi-Zones · un mapa de zonas",
+        "what": "CloudFront reparte por ruta: `/fiestas`, `/calendario` y `/api/fiestas` van a la zona eventos, `/guias` a la zona guías y todo lo demás a la zona web. Cada zona es una app Next.js con su función, su versión y su prefijo de recursos, y se publica sin tocar las otras; guías la sumó un equipo nuevo con una entrada en el mapa. Cooperan por contratos versionados, nunca compartiendo código de servidor.",
+        "devtools": "Cada documento trae `x-viajacol-zone` (web, eventos o guias) y los scripts de eventos y de guías salen de `/ViajaCol/eventos-static/` y `/ViajaCol/guias-static/`. Al cambiar de zona hay un documento nuevo, preparado antes por las Speculation Rules (Application → Speculative loads)."
       },
       "s3": {
         "name": "S3",
@@ -259,7 +259,7 @@
         "name": "Lambda con Next.js",
         "tech": "Una función por zona · Node 24 arm64 · servidor standalone · Lambda Web Adapter con streaming",
         "what": "Dibuja los componentes del servidor, atiende los Route Handlers (`/api/...`) y las Server Actions con Zod y sesión, y transmite el HTML por partes. El alias `live` de cada zona apunta a su versión publicada: restaurar una zona es mover su alias.",
-        "devtools": "La cabecera `cache-control` del documento dice si la página es estática, ISR o dinámica; `/api/health` y `/api/eventos/health` muestran el commit de cada zona, y la tabla de abajo, el modo de cada ruta."
+        "devtools": "La cabecera `cache-control` del documento dice si la página es estática, ISR o dinámica; `/api/health`, `/api/eventos/health` y `/api/guias/health` muestran el commit de cada zona, y la tabla de abajo, el modo de cada ruta."
       },
       "data": {
         "name": "Datos y servicios",
@@ -315,7 +315,7 @@
     },
     "routes": {
       "title": "Cómo se genera cada ruta",
-      "intro": "La tabla combina los manifiestos del build de cada zona (`/api/rutas` de web y `/api/eventos/rutas` de eventos), no una lista escrita a mano: si una spec agrega una ruta, aparece aquí al publicarse su zona.",
+      "intro": "La tabla combina los manifiestos del build de cada zona (`/api/rutas` de web, `/api/eventos/rutas` de eventos y `/api/guias/rutas` de guías), no una lista escrita a mano: si una spec agrega una ruta, aparece aquí al publicarse su zona.",
       "deferred": "La tabla se carga cuando te acercas a ella.",
       "loading": "Leyendo las rutas del build…",
       "error": "Las rutas del build no están disponibles ahora. El resto de la página funciona.",

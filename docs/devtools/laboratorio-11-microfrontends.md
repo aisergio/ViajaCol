@@ -1,7 +1,7 @@
 # Laboratorio 11: microfrontends en la red
 
-**Objetivo:** ver en Chrome DevTools que el sitio son dos aplicaciones (zonas) que se publican por
-separado, cómo se reparten y cómo se esconde la recarga entre ellas (spec 014).
+**Objetivo:** ver en Chrome DevTools que el sitio son tres aplicaciones (zonas: web, eventos y guías) que
+se publican por separado, cómo se reparten y cómo se esconde la recarga entre ellas (specs 014 y 015).
 
 **Dónde:** `https://aisergio.dev/ViajaCol` o el sitio compuesto en local (`npm run start:zones`,
 `http://localhost:3030/ViajaCol`).
@@ -36,10 +36,17 @@ separado, cómo se reparten y cómo se esconde la recarga entre ellas (spec 014)
    - Con sesión, en el calendario, «Agregar a Mi viaje».
    - Network muestra `GET /ViajaCol/api/mi-viaje/viajes` y luego `POST …/elementos`, ambos atendidos por
      `web`. Ninguno es una Server Action (`next-action`), porque las acciones son de otro build.
-7. **RUM por zona.**
+7. **La zona del equipo nuevo (spec 015).**
+   - Pulsa «Guías» en el menú y abre una guía: el documento dice `x-viajacol-zone: guias` y sus scripts
+     salen de `/ViajaCol/guias-static/_next/static/…`, aunque el patrón de páginas `/ViajaCol/guias*`
+     también coincida con esa ruta (CloudFront evalúa antes los recursos).
+   - En «Lo mejor de la región», pulsa una ficha: es de web o de eventos, así que aparece un documento
+     nuevo.
+   - Abre `/ViajaCol/api/guias/health` en una pestaña: el commit de guías puede ser distinto del de web.
+8. **RUM por zona.**
    - Cambia de pestaña y vuelve.
-   - En Network aparece un `POST` a `/ViajaCol/api/eventos/rum` (en fiestas) o a `/ViajaCol/api/rum` (en
-     web). En «Payload» mira el campo `zone`.
+   - En Network aparece un `POST` a `/ViajaCol/api/eventos/rum` (en fiestas), a `/ViajaCol/api/guias/rum`
+     (en guías) o a `/ViajaCol/api/rum` (en web). En «Payload» mira el campo `zone`.
 
 ## Qué observar y cómo explicarlo
 
@@ -48,6 +55,7 @@ separado, cómo se reparten y cómo se esconde la recarga entre ellas (spec 014)
 | `x-viajacol-zone` distinto por documento | El borde reparte por ruta; cada zona es otra app (integración en servidor, U4 Tabla 2) |
 | Prefijos de recursos distintos | Los builds no chocan; cada zona se publica y se restaura sola |
 | Documento nuevo entre zonas y `rsc` dentro de la zona | Es el costo de las zonas, y las Speculation Rules lo esconden |
-| La misma cookie en las dos zonas | Una sola sesión con autenticación centralizada (recomendación de la U4) |
+| Commits distintos en `/api/*/health` | Cada zona tiene su versión: publicar o restaurar guías no toca las demás |
+| La misma cookie en las tres zonas | Una sola sesión con autenticación centralizada (recomendación de la U4) |
 | `fetch` a `/api/mi-viaje/*` desde eventos | Contratos versionados en vez de código compartido de servidor |
 | RUM con `zone` | Observabilidad distribuida: el tablero compara zonas |

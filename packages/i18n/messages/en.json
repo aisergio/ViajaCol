@@ -212,7 +212,7 @@
     "credits": "Photos keep their original licenses.",
     "creditsLink": "Photo credits",
     "howBuilt": "How it's built",
-    "guides": "Guides: coming soon"
+    "guides": "Guides"
   },
   "howBuilt": {
     "title": "How it's built",
@@ -245,9 +245,9 @@
       },
       "zones": {
         "name": "Zones (micro-frontends)",
-        "tech": "web and eventos · Next.js Multi-Zones · one zone map",
-        "what": "CloudFront routes by path: `/fiestas`, `/calendario` and `/api/fiestas` go to the eventos zone and everything else to the web zone. Each zone is a Next.js app with its own function, version and asset prefix, and is published without touching the other. They cooperate through versioned contracts, never by sharing server code.",
-        "devtools": "Each document carries `x-viajacol-zone` (web or eventos) and the eventos scripts come from `/ViajaCol/eventos-static/`. Changing zones loads a new document, prepared ahead by the Speculation Rules (Application → Speculative loads)."
+        "tech": "web, eventos and guias · Next.js Multi-Zones · one zone map",
+        "what": "CloudFront routes by path: `/fiestas`, `/calendario` and `/api/fiestas` go to the eventos zone, `/guias` to the guias zone and everything else to the web zone. Each zone is a Next.js app with its own function, version and asset prefix, and is published without touching the others; a new team added guias with one entry in the map. They cooperate through versioned contracts, never by sharing server code.",
+        "devtools": "Each document carries `x-viajacol-zone` (web, eventos or guias) and the eventos and guias scripts come from `/ViajaCol/eventos-static/` and `/ViajaCol/guias-static/`. Changing zones loads a new document, prepared ahead by the Speculation Rules (Application → Speculative loads)."
       },
       "s3": {
         "name": "S3",
@@ -259,7 +259,7 @@
         "name": "Lambda with Next.js",
         "tech": "One function per zone · Node 24 arm64 · standalone server · Lambda Web Adapter with streaming",
         "what": "Renders the server components, serves the Route Handlers (`/api/...`) and the Server Actions with Zod and session checks, and streams the HTML in chunks. Each zone's `live` alias points to its published version: restoring a zone means moving its alias.",
-        "devtools": "The document's `cache-control` header tells whether the page is static, ISR or dynamic; `/api/health` and `/api/eventos/health` show each zone's commit, and the table below each route's mode."
+        "devtools": "The document's `cache-control` header tells whether the page is static, ISR or dynamic; `/api/health`, `/api/eventos/health` and `/api/guias/health` show each zone's commit, and the table below each route's mode."
       },
       "data": {
         "name": "Data and services",
@@ -315,7 +315,7 @@
     },
     "routes": {
       "title": "How each route is generated",
-      "intro": "The table combines the build manifests of each zone (`/api/rutas` in web and `/api/eventos/rutas` in eventos), not a hand-written list: when a spec adds a route, it shows up here once its zone is published.",
+      "intro": "The table combines the build manifests of each zone (`/api/rutas` in web, `/api/eventos/rutas` in eventos and `/api/guias/rutas` in guias), not a hand-written list: when a spec adds a route, it shows up here once its zone is published.",
       "deferred": "The table loads as you get close to it.",
       "loading": "Reading the build's routes…",
       "error": "The build's routes aren't available right now. The rest of the page works.",

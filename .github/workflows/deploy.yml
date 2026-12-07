@@ -44,7 +44,7 @@ on:
       zona:
         description: 'Zona (todas = las de packages/contracts/zones.json)'
         type: choice
-        options: [todas, web, eventos]
+        options: [todas, web, eventos, guias]
         default: todas
       version:
         description: 'Versión de Lambda a restaurar (vacío = la anterior a la actual)'

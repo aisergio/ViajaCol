@@ -18,7 +18,7 @@ export type Section = {
   aliases?: readonly `/${string}`[];
 };
 
-/** Secciones de la navegación principal. La portada se abre con el logo; Guías llega en la E3. */
+/** Secciones de la navegación principal. La portada se abre con el logo; Guías es la zona del equipo de guías (spec 015). */
 export const SECTIONS: readonly Section[] = [
   { id: 'sitios', href: '/sitios', status: 'active', aliases: ['/mapa'] },
   { id: 'fiestas', href: '/fiestas', status: 'active', aliases: ['/calendario'] },
@@ -28,7 +28,7 @@ export const SECTIONS: readonly Section[] = [
   { id: 'noticias', href: '/noticias', status: 'active' },
   { id: 'recomendador', href: '/recomendador', status: 'active' },
   { id: 'miViaje', href: '/mi-viaje', status: 'active' },
-  { id: 'guias', href: '/guias', status: 'soon' },
+  { id: 'guias', href: '/guias', status: 'active' },
 ];
 
 /** Sección activa derivada de la ruta (estado derivado: nadie lo cambia directamente). */

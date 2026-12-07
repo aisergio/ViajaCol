@@ -1,5 +1,5 @@
 {
-  "$comment": "Mapa de zonas v1 (spec 014). Fuente única del reparto por ruta: CloudFront, enlaces, precarga, pipeline y enrutador local. Ver specs/014-microfrontends/contracts/zonas.md.",
+  "$comment": "Mapa de zonas v1 (spec 014; guias, spec 015). Fuente única del reparto por ruta: CloudFront, enlaces, precarga, pipeline, enrutador local, RUM y tabla de rutas. Ver specs/014-microfrontends/contracts/zonas.md y docs/guias/agregar-una-zona.md.",
   "version": 1,
   "basePath": "/ViajaCol",
   "defaultZone": "web",
@@ -17,6 +17,13 @@
       "pages": ["/fiestas", "/calendario"],
       "api": ["/api/fiestas", "/api/eventos"],
       "devPort": 3102
+    },
+    "guias": {
+      "owner": "guias",
+      "assetPrefix": "/guias-static",
+      "pages": ["/guias"],
+      "api": ["/api/guias"],
+      "devPort": 3103
     }
   }
 }

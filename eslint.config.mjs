@@ -8,7 +8,7 @@ export default defineConfig([
   ...nextTs,
   prettier,
   {
-    settings: { next: { rootDir: ['apps/web/', 'apps/eventos/'] } },
+    settings: { next: { rootDir: ['apps/web/', 'apps/eventos/', 'apps/guias/'] } },
   },
   globalIgnores([
     '**/.next/**',

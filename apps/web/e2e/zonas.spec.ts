@@ -31,6 +31,10 @@ test.describe('US1 · Recorrer el sitio sin notar la división', () => {
       ['api/fiestas', 'eventos', [200, 503]],
       ['api/eventos/health', 'eventos', [200]],
       ['api/health', 'web', [200]],
+      // Zona guías (spec 015).
+      ['guias', 'guias', [200]],
+      ['en/guias/caribe', 'guias', [200]],
+      ['api/guias/health', 'guias', [200]],
     ] as const) {
       const response = await request.get(path);
       expect(statuses, path).toContain(response.status());
@@ -56,6 +60,26 @@ test.describe('US1 · Recorrer el sitio sin notar la división', () => {
     const web = await scriptsOf();
     expect(web.some((path) => path.startsWith('/ViajaCol/_next/static/'))).toBe(true);
     expect(web.some((path) => path.startsWith('/ViajaCol/eventos-static/'))).toBe(false);
+
+    // Guías (spec 015): su prefijo empieza como su ruta, y aun así sus scripts no salen de las páginas.
+    await page.goto('guias/caribe');
+    const guias = await scriptsOf();
+    expect(guias.some((path) => path.startsWith('/ViajaCol/guias-static/_next/static/'))).toBe(
+      true,
+    );
+    expect(guias.some((path) => path.startsWith('/ViajaCol/_next/static/'))).toBe(false);
+  });
+
+  test('la ruta RUM de guías es de su zona y valida lo que recibe (spec 015, FR-018)', async ({
+    request,
+  }) => {
+    // El reportero no envía bajo Playwright (navigator.webdriver): se prueba la ruta directamente.
+    const response = await request.post('api/guias/rum', {
+      headers: { 'content-type': 'text/plain' },
+      data: '{}',
+    });
+    expect(response.status()).toBe(400);
+    expect(response.headers()['x-viajacol-zone']).toBe('guias');
   });
 
   test('entre zonas se carga el documento; dentro de la zona, no', async ({ page }) => {
