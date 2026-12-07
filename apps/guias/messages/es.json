@@ -9,7 +9,9 @@
     "index": {
       "title": "Guías de viaje por región",
       "intro": "Seis guías prácticas para planear tu viaje: cuándo ir, cómo llegar, qué tener en cuenta y lo mejor de cada región, con enlaces a sus sitios, platos, experiencias y fiestas.",
-      "listLabel": "Guías regionales"
+      "listLabel": "Guías regionales",
+      "featured": "Guía destacada",
+      "featuredLink": "Leer la guía de {region}"
     },
     "guide": {
       "eyebrow": "Guía de viaje",
