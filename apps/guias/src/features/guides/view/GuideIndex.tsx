@@ -28,7 +28,6 @@ export async function GuideIndex({ cards }: { cards: readonly GuideCard[] }) {
                     sizes={SIZES}
                     priority={index === 0}
                     fallbackLabel={card.name}
-                    transitionName={`guide-photo-${card.region}`}
                     className="transition-transform duration-500 group-hover:scale-105"
                   />
                 </div>

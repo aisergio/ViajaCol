@@ -72,6 +72,11 @@ quedan las de implementación. Formato: decisión, por qué y alternativas.
   `/fiestas/...` (eventos) son de otra zona y carga el documento completo (FR-005). Las fiestas muestran sus
   meses con la etiqueta de la tarjeta (`monthsLabel`), nunca fechas de ediciones (FR-006).
 - **Por qué**: mismo aspecto que el resto del sitio sin código nuevo de presentación de fichas.
+- **Foto de la región (ajuste por el Lighthouse CI del PR #45)**: con la foto en el encabezado, en el
+  celular el LCP era la foto de 960 px (136 KB en el Pacífico), que competía con el JavaScript por la red
+  lenta: LCP 3,5 s y rendimiento 0,89. El encabezado pasó a ser solo texto y la foto va como figura después
+  de «La región», con su crédito y montada al acercarse. Medido en local con el mismo perfil: LCP 1,6 s
+  (ahora es el texto) y rendimiento 0,95.
 - **Corrección en el shell (convergencia, T044)**: `CatalogCard` pasa `transitionTypes` a su enlace y,
   hacia otra zona, `ZoneLink` lo dibuja como `<a>`. React avisaba de una propiedad desconocida y la dejaba
   como atributo `transitiontypes`. En guías todas las tarjetas destacadas cruzan de zona, así que
