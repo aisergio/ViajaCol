@@ -23,12 +23,20 @@ describe('useNavigationViewModel', () => {
     expect(result.current.activeId).toBe('noticias');
   });
 
-  it('marca la sección según la ruta y deshabilita Guías', () => {
+  it('marca la sección según la ruta', () => {
     pathname.value = '/fiestas';
     const { result } = renderHook(() => useNavigationViewModel());
     expect(result.current.activeId).toBe('fiestas');
     const guias = result.current.items.find((item) => item.id === 'guias');
-    expect(guias?.isDisabled).toBe(true);
     expect(guias?.isActive).toBe(false);
+  });
+
+  it('habilita Guías y la marca en sus páginas (spec 015, FR-010)', () => {
+    pathname.value = '/guias/caribe';
+    const { result } = renderHook(() => useNavigationViewModel());
+    expect(result.current.activeId).toBe('guias');
+    const guias = result.current.items.find((item) => item.id === 'guias');
+    expect(guias?.isDisabled).toBe(false);
+    expect(guias?.isActive).toBe(true);
   });
 });
