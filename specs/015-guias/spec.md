@@ -338,7 +338,7 @@ zona `guias`.
 - **SC-007**: El costo mensual estimado sigue por debajo de US$10 con la tercera zona.
 - **SC-008**: Incorporar guías no cambia ninguna línea del código de producción de las aplicaciones web y
   eventos; los cambios van a la aplicación nueva, al mapa de zonas, a los paquetes compartidos, a la
-  infraestructura, a las pruebas y a la documentación.
+  infraestructura, a las pruebas (incluidas las de web que simulan las zonas) y a la documentación.
 
 ## Assumptions
 

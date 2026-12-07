@@ -123,7 +123,7 @@ tarda menos de 1 minuto y web y eventos conservan su versión.
 mapa hace fallar las pruebas.
 
 - [X] T034 [P] [US4] Escribir `docs/guias/agregar-una-zona.md`: pasos (mapa, app, infraestructura, pipeline, RUM, pruebas, lanzamiento, restauración), lista de verificación con la evidencia de guías y las mejoras para una cuarta zona (generador, paquete `trips-http`)
-- [X] T035 [US4] Comprobar SC-008 (`git diff --stat origin/main -- apps/web/src apps/eventos/src` vacío en la rama) y el mínimo privilegio de FR-006 y FR-009 (la app no depende de `@aws-sdk/*` ni de la API de fiestas, y `zone_environment` en `infra/live/zones.tf` no tiene entrada para guías); dejar el resultado en `specs/015-guias/evidencia.md`
+- [X] T035 [US4] Comprobar SC-008 (`git diff --stat origin/main -- apps/web/src apps/eventos/src ':(exclude)*.test.*'` vacío en la rama; las pruebas de web que simulan las zonas sí cambian) y el mínimo privilegio de FR-006 y FR-009 (la app no depende de `@aws-sdk/*` ni de la API de fiestas, y `zone_environment` en `infra/live/zones.tf` no tiene entrada para guías); dejar el resultado en `specs/015-guias/evidencia.md`
 
 ---
 
@@ -220,3 +220,9 @@ pipeline y la infraestructura (Foundational, T027). Aquí lo hace una sola perso
 
 - Cada tarea se marca `[X]` al terminarla; commits por fase en la rama `015-guias`.
 - Las tareas operativas registran en `evidencia.md` la hora, la ejecución y el resultado.
+
+---
+
+## Phase 10: Convergence
+
+- [X] T044 Justificar en `specs/015-guias/research.md` (D-06) la corrección de `packages/shell/src/components/ZoneLink.tsx`, que deja de pasar `transitionTypes` al `<a>` entre zonas porque las tarjetas destacadas de guías enlazan a fichas de otras zonas, per plan: D-06 (unrequested)

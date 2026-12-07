@@ -108,7 +108,7 @@ Dos formas, según el riesgo que acepte el equipo:
 | Contratos que consume | `apps/guias/tests/contracts.test.ts` (`mi-viaje` v1) |
 | Herramientas del monorepo | `package.json`, `eslint.config.mjs`, `coverage-summary.mjs`, `deploy.yml`, `smoke.sh`, `lighthouserc.json` |
 | E2E con axe | `apps/web/e2e/guias.spec.ts` |
-| Sin cambios en el código de producción de web y eventos | `specs/015-guias/evidencia.md` (SC-008) |
+| Sin cambios en el código de producción de web y eventos (las pruebas sí pueden cambiar) | `specs/015-guias/evidencia.md` (SC-008) |
 | Infraestructura y lanzamiento | `specs/015-guias/evidencia.md` (lanzamiento en una sola ejecución) |
 | Publicación independiente y restauración | `specs/015-guias/evidencia.md` (aviso «Guía destacada», v2 → v1 → v2) |
 

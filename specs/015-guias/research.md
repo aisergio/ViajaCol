@@ -72,6 +72,11 @@ quedan las de implementación. Formato: decisión, por qué y alternativas.
   `/fiestas/...` (eventos) son de otra zona y carga el documento completo (FR-005). Las fiestas muestran sus
   meses con la etiqueta de la tarjeta (`monthsLabel`), nunca fechas de ediciones (FR-006).
 - **Por qué**: mismo aspecto que el resto del sitio sin código nuevo de presentación de fichas.
+- **Corrección en el shell (convergencia, T044)**: `CatalogCard` pasa `transitionTypes` a su enlace y,
+  hacia otra zona, `ZoneLink` lo dibuja como `<a>`. React avisaba de una propiedad desconocida y la dejaba
+  como atributo `transitiontypes`. En guías todas las tarjetas destacadas cruzan de zona, así que
+  `ZoneLink` ahora quita esa propiedad junto con las demás que solo entiende el `Link` de Next.js (prueba
+  en `ZoneLink.test.tsx`). Beneficia también a web y eventos sin cambiar su código.
 - **Alternativas**: tarjetas propias — duplicaría estilos y accesibilidad ya probados.
 
 ## D-07 · Adaptador propio del contrato `mi-viaje` v1
