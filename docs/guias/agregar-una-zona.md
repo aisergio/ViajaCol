@@ -88,7 +88,10 @@ Dos formas, según el riesgo que acepte el equipo:
   el reparto y publicar las demás. Nunca hay una ruta sin servir.
 - **En una sola ejecución (la de guías):** fusionar; mientras la ejecución espera la aprobación, aplicar la
   función y el reparto juntos; aprobar y publicar todas las zonas. Mientras termina, las rutas nuevas
-  responden el 503 «se está publicando» del marcador de posición.
+  responden el 503 «se está publicando» del marcador de posición. Con guías esa ventana duró unos 75
+  minutos: la cuota de CodeBuild de la cuenta es de 2 runners a la vez y el tercer job se quedó sin runner.
+  Desde entonces `deploy.yml` publica y restaura con `max-parallel: 2`, y la tercera zona espera a que se
+  libere un runner.
 
 ### 7. Publicar y restaurar sola
 
@@ -118,3 +121,5 @@ Dos formas, según el riesgo que acepte el equipo:
 - Mover el adaptador del contrato `mi-viaje` a un paquete si ya lo usan tres zonas; hoy cada zona
   consumidora tiene su copia y su prueba de contrato.
 - Revisar el límite de comportamientos de CloudFront: con guías van 15 de 25.
+- Con cuatro zonas, una publicación de todas tarda dos tandas de runners. Si eso pesa, pedir más cuota de
+  «Concurrently running builds for ARM Lambda/2GB» y subir `max-parallel` en `deploy.yml`.

@@ -160,6 +160,10 @@ jobs:
     strategy:
       # Una zona que falla no cancela las demás: cada una conserva o cambia su versión sola (FR-021).
       fail-fast: false
+      # Como mucho dos runners de CodeBuild a la vez: la cuota «Concurrently running builds for ARM
+      # Lambda/2GB» de la cuenta es 2, y CodeBuild descarta el webhook de un tercer job, que se queda en
+      # cola sin runner (spec 015, evidencia del lanzamiento).
+      max-parallel: 2
       matrix:
         zona: ${{ fromJSON(needs.zonas.outputs.zonas) }}
     # Runner de CodeBuild (infra/live/deploy.tf): solo acepta jobs de la cuenta del responsable.
@@ -203,6 +207,8 @@ jobs:
     if: github.event_name == 'workflow_dispatch' && inputs.accion == 'restaurar'
     strategy:
       fail-fast: false
+      # La misma cuota de CodeBuild que al publicar.
+      max-parallel: 2
       matrix:
         zona: ${{ fromJSON(needs.zonas.outputs.zonas) }}
     runs-on:
