@@ -17,6 +17,13 @@ locals {
     | stats count(*) as navegaciones, pct(LCP, 75) as LCP_p75, pct(INP, 75) as INP_p75, pct(CLS, 75) as CLS_p75, pct(TTFB, 75) as TTFB_p75 by Zone, route
     | sort navegaciones desc
   EOT
+
+  # Asistente (spec 012, research D-11): una línea por mensaje en el registro de web, sin texto.
+  assistant_query = <<-EOT
+    filter event = "asistente"
+    | stats count(*) as mensajes, pct(firstMs, 75) as primer_texto_p75_ms, pct(totalMs, 75) as total_p75_ms by zone, provider, outcome
+    | sort mensajes desc
+  EOT
 }
 
 resource "aws_cloudwatch_dashboard" "rum" {
@@ -107,6 +114,19 @@ resource "aws_cloudwatch_dashboard" "rum" {
           region = var.region
           view   = "table"
           query  = "${join(" | ", [for group in local.rum_log_groups : "SOURCE '${group}'"])} | ${trimspace(local.rum_by_route_query)}"
+        }
+      },
+      {
+        type   = "log"
+        x      = 0
+        y      = 12
+        width  = 24
+        height = 6
+        properties = {
+          title  = "Asistente: mensajes y tiempos por zona, proveedor y resultado (Logs Insights)"
+          region = var.region
+          view   = "table"
+          query  = "SOURCE '${module.web.log_group_name}' | ${trimspace(local.assistant_query)}"
         }
       },
     ]

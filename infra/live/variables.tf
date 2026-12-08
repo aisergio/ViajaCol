@@ -132,3 +132,33 @@ variable "zone_memory_mb" {
   type        = number
   default     = 1024
 }
+
+variable "workers_ai_token" {
+  description = "Token de Workers AI del asistente (spec 012). Llega por TF_VAR_workers_ai_token, nunca por archivo."
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
+variable "assistant_provider" {
+  description = "Proveedor del modelo del asistente (spec 012): workers-ai, bedrock o none."
+  type        = string
+  default     = "workers-ai"
+
+  validation {
+    condition     = contains(["workers-ai", "bedrock", "none"], var.assistant_provider)
+    error_message = "assistant_provider debe ser workers-ai, bedrock o none."
+  }
+}
+
+variable "assistant_model" {
+  description = "Modelo del proveedor del asistente; vacío usa el de por defecto (Gemma 4 o Nova 2 Lite)."
+  type        = string
+  default     = ""
+}
+
+variable "assistant_limits" {
+  description = "Límites del asistente: mensajes por minuto y por día por visitante, y por día en el sitio."
+  type        = string
+  default     = "6,30,250"
+}

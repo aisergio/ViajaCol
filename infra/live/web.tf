@@ -40,6 +40,13 @@ module "web" {
     TRIPS_TABLE          = aws_dynamodb_table.trips.name
     # Las fechas de las fiestas son de la zona eventos: web las pide a su API pública (spec 014, D-09).
     FIESTAS_API_URL = "${local.site_origin}/${var.base_path}/api/fiestas"
+    # Asistente (spec 012): proveedor, modelo y límites por configuración; el token vive en SSM.
+    ASSISTANT_PROVIDER      = var.assistant_provider
+    ASSISTANT_MODEL         = var.assistant_model
+    ASSISTANT_CF_ACCOUNT_ID = var.cloudflare_account_id
+    ASSISTANT_TOKEN_PARAM   = aws_ssm_parameter.workers_ai_token.name
+    ASSISTANT_LIMITS_TABLE  = aws_dynamodb_table.assistant_limits.name
+    ASSISTANT_LIMITS        = var.assistant_limits
   }
 }
 

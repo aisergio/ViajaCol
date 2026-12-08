@@ -168,6 +168,17 @@ smoke_web() {
     fail "/api/rutas no trae las fichas de sitios como estáticas"
   check_rum
 
+  # Asistente de viaje (spec 012, FR-024): salud y rechazos, sin llamar al modelo ni gastar los límites.
+  local assistant
+  assistant=$(curl -fsS --max-time 20 "$PUBLIC_URL/api/asistente") || fail "/api/asistente no responde 200"
+  [[ "$assistant" == *'"status":"ok"'* ]] || fail "la salud del asistente no dice ok ($assistant)"
+  [[ $(status -X POST -H 'content-type: application/json' -H 'sec-fetch-site: cross-site' \
+    --data-binary '{}' "$PUBLIC_URL/api/asistente") == 403 ]] || fail "el asistente no rechaza otro sitio"
+  [[ $(status -X POST -H 'content-type: application/json' -H 'sec-fetch-site: same-origin' \
+    --data-binary '{}' "$PUBLIC_URL/api/asistente") == 400 ]] || fail "el asistente no rechaza una entrada inválida"
+  grep -q '"route":"/api/asistente"' <<<"$routes_body" || fail "/api/rutas no trae la ruta del asistente"
+  echo "✓ asistente: salud, otro sitio, entrada inválida y ruta en «Cómo está hecho»"
+
   # Mapa de sitios (spec 008).
   local map_page geo points
   map_page=$(curl -fsS --max-time 20 "$PUBLIC_URL/mapa") || fail "el mapa no responde 200"

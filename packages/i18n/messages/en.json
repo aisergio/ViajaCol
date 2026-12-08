@@ -822,5 +822,45 @@
     "viewList": "View as list",
     "viewMap": "View on the map",
     "footerLink": "Sites map"
+  },
+  "assistant": {
+    "open": "Open the travel assistant",
+    "close": "Close the assistant",
+    "title": "Travel assistant",
+    "greeting": "Hi! I can help you explore the Viaja Colombia catalog: places, festivals, dishes, experiences and regional guides.",
+    "examplesLabel": "Try asking",
+    "examples": {
+      "one": "Which festivals are there in the Caribbean in February?",
+      "two": "What are the typical dishes of the Pacific?",
+      "three": "Ideas for four days in the Andean region"
+    },
+    "inputLabel": "Type your question",
+    "placeholder": "Ask about places, festivals, dishes…",
+    "send": "Send",
+    "newConversation": "New conversation",
+    "answering": "Answering…",
+    "disclaimer": "AI-generated answers based on the catalog; they may contain mistakes. Check dates and opening hours.",
+    "you": "You",
+    "assistant": "Assistant",
+    "incomplete": "The answer was cut short.",
+    "retry": "Try again",
+    "suggestions": "Catalog suggestions",
+    "kinds": {
+      "sitio": "Place",
+      "fiesta": "Festival",
+      "plato": "Dish",
+      "experiencia": "Experience",
+      "guia": "Guide"
+    },
+    "errors": {
+      "proveedor": "The assistant could not answer right now. Please try again in a moment.",
+      "tiempo": "The assistant took too long to answer.",
+      "limite": "You reached the question limit. You can ask again in {minutes, plural, one {# minute} other {# minutes}}.",
+      "limiteDia": "You reached today’s question limit. Come back tomorrow.",
+      "sitio": "The assistant has answered all of today’s questions. Come back tomorrow.",
+      "noDisponible": "The assistant is not available right now.",
+      "entrada": "We could not read your question. Make sure it is 500 characters or less.",
+      "red": "The assistant cannot be reached. Check your connection and try again."
+    }
   }
 }

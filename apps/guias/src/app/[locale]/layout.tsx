@@ -3,6 +3,7 @@ import { Inter, Space_Grotesk } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import type { ReactNode } from 'react';
+import { AssistantLauncher } from '@viajacol/catalog/features/assistant/view/AssistantLauncher';
 import { SiteFooter } from '@viajacol/shell/components/layout/SiteFooter';
 import { SiteHeader } from '@viajacol/shell/components/layout/SiteHeader';
 import { SkipLink } from '@viajacol/shell/components/layout/SkipLink';
@@ -88,6 +89,8 @@ export default async function LocaleLayout({ children, params }: Props) {
             <WebVitalsReporter />
             {/* Precarga por intención de las páginas de otras zonas (spec 014, FR-009). */}
             <SpeculationRules />
+            {/* Asistente de viaje (spec 012): botón flotante; el panel se descarga por intención. */}
+            <AssistantLauncher zone="guias" />
           </HttpTripActionsProvider>
         </NextIntlClientProvider>
       </body>

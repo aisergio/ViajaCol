@@ -21,6 +21,9 @@ Front-End** (Politécnico Grancolombiano).
   ([ADR 0015](docs/adr/0015-microfrontends-por-zonas-en-el-borde.md),
   [guía](docs/aprendizaje/microfrontends-por-zonas.md) y
   [cómo agregar una zona](docs/guias/agregar-una-zona.md)).
+- **Asistente con IA (E3)**: un botón flotante en las tres zonas abre un chat que responde con el catálogo y
+  sugiere elementos para Mi viaje. El modelo está detrás de un puerto (Workers AI hoy, Bedrock por
+  configuración) y tiene límites por visitante ([ADR 0016](docs/adr/0016-asistente-con-ia.md)).
 - **Infraestructura**: AWS (Lambda, CloudFront, S3, DynamoDB, Cognito) con Terraform, detrás de un
   Cloudflare Worker.
 - **Proceso**: Spec-Driven Development con GitHub Spec Kit (`specs/`) y CI en GitHub Actions.
