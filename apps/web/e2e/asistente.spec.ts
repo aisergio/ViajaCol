@@ -1,11 +1,15 @@
 import AxeBuilder from '@axe-core/playwright';
-import { type Page, expect, test } from '@playwright/test';
+import { type Locator, type Page, expect, test } from '@playwright/test';
 
 /**
  * Asistente de viaje (spec 012). Corre contra el sitio compuesto con el proveedor simulado (el enrutador local
  * pone `ASSISTANT_PROVIDER=simulado`): responde con citas a los dos primeros candidatos, sin llamar a un modelo.
  */
 const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+
+/** El texto de la respuesta (no la región oculta que la anuncia a los lectores de pantalla). */
+const answer = (dialog: Locator, text: RegExp) =>
+  dialog.getByRole('paragraph').filter({ hasText: text });
 
 async function ask(page: Page, question: string) {
   await page.getByRole('button', { name: 'Abrir el asistente de viaje' }).click();
@@ -29,7 +33,7 @@ test.describe('US1 · Preguntar por el catálogo desde cualquier página', () =>
     }) => {
       await page.goto(path);
       const dialog = await ask(page, '¿Qué platos típicos tiene el Pacífico?');
-      await expect(dialog.getByText(/^Según el catálogo/)).toBeVisible();
+      await expect(answer(dialog, /^Según el catálogo/)).toBeVisible();
       const suggestions = dialog.getByRole('region', { name: 'Sugerencias del catálogo' });
       await expect(suggestions.getByRole('link')).toHaveCount(2);
       for (const href of await suggestions
@@ -57,7 +61,7 @@ test.describe('US1 · Preguntar por el catálogo desde cualquier página', () =>
       .getByRole('textbox', { name: 'Type your question' })
       .fill('What should I eat in the Pacific?');
     await dialog.getByRole('button', { name: 'Send' }).click();
-    await expect(dialog.getByText(/^Based on the catalog/)).toBeVisible();
+    await expect(answer(dialog, /^Based on the catalog/)).toBeVisible();
     const links = dialog.getByRole('region', { name: 'Catalog suggestions' }).getByRole('link');
     await expect(links.first()).toHaveAttribute('href', /^\/ViajaCol\/en\//);
   });
@@ -65,7 +69,7 @@ test.describe('US1 · Preguntar por el catálogo desde cualquier página', () =>
   test('la conversación sigue al cambiar de zona en la misma pestaña', async ({ page }) => {
     await page.goto('./sitios/valle-de-cocora');
     const dialog = await ask(page, '¿Qué fiestas hay en el Caribe en febrero?');
-    await expect(dialog.getByText(/^Según el catálogo/)).toBeVisible();
+    await expect(answer(dialog, /^Según el catálogo/)).toBeVisible();
     await page.goto('./guias');
     await page.getByRole('button', { name: 'Abrir el asistente de viaje' }).click();
     const again = page.getByRole('dialog', { name: 'Asistente de viaje' });

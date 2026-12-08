@@ -37,15 +37,32 @@ export function AssistantPanel({ zone, onClose }: Props) {
     endRef.current?.scrollIntoView({ block: 'end' });
   }, [vm.turns]);
 
+  // `Esc` cierra el panel aunque el foco haya quedado en el documento (por ejemplo, tras pulsar «Enviar»), pero
+  // no cuando lo recibe otro diálogo, como el de «Agregar a Mi viaje», que se cierra solo.
+  useEffect(() => {
+    function onDocumentKeyDown(event: globalThis.KeyboardEvent) {
+      if (event.key !== 'Escape') return;
+      const other = (event.target as Element | null)?.closest?.(
+        '[role="dialog"], [role="alertdialog"]',
+      );
+      if (other && other !== panelRef.current) return;
+      onClose();
+    }
+    document.addEventListener('keydown', onDocumentKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onDocumentKeyDown);
+    };
+  }, [onClose]);
+
+  /** Envía y deja el foco en el campo, listo para la siguiente pregunta. */
+  function submit(text?: string) {
+    vm.send(text);
+    inputRef.current?.focus();
+  }
+
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     // Los eventos de React suben también desde los portales: el diálogo de «Agregar a Mi viaje» maneja los suyos.
-    if (!panelRef.current?.contains(event.target as Node)) return;
-    if (event.key === 'Escape') {
-      event.stopPropagation();
-      onClose();
-      return;
-    }
-    if (event.key !== 'Tab' || !panelRef.current) return;
+    if (event.key !== 'Tab' || !panelRef.current?.contains(event.target as Node)) return;
     const items = [...panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)];
     const first = items[0];
     const last = items.at(-1);
@@ -95,7 +112,7 @@ export function AssistantPanel({ zone, onClose }: Props) {
                   <Button
                     variant="secondary"
                     className="w-full justify-start text-left font-normal"
-                    onClick={() => vm.send(t(key))}
+                    onClick={() => submit(t(key))}
                   >
                     {t(key)}
                   </Button>
@@ -117,7 +134,7 @@ export function AssistantPanel({ zone, onClose }: Props) {
         className="border-t border-line px-4 py-3"
         onSubmit={(event) => {
           event.preventDefault();
-          vm.send();
+          submit();
         }}
       >
         <label htmlFor="asistente-pregunta" className="sr-only">
@@ -136,7 +153,7 @@ export function AssistantPanel({ zone, onClose }: Props) {
             onKeyDown={(event) => {
               if (event.key === 'Enter' && !event.shiftKey) {
                 event.preventDefault();
-                vm.send();
+                submit();
               }
             }}
             className="min-h-11 flex-1 resize-none rounded-md border border-line bg-background px-3 py-2 text-sm focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-(--vc-focus)"
