@@ -11,7 +11,8 @@
     "./fiestas": "./src/fiestas.ts",
     "./mi-viaje": "./src/mi-viaje.ts",
     "./cuenta": "./src/cuenta.ts",
-    "./rum": "./src/rum.ts"
+    "./rum": "./src/rum.ts",
+    "./asistente": "./src/asistente.ts"
   },
   "scripts": {
     "test": "vitest run",

@@ -822,5 +822,45 @@
     "viewList": "Ver como lista",
     "viewMap": "Ver en el mapa",
     "footerLink": "Mapa de sitios"
+  },
+  "assistant": {
+    "open": "Abrir el asistente de viaje",
+    "close": "Cerrar el asistente",
+    "title": "Asistente de viaje",
+    "greeting": "¡Hola! Te ayudo a explorar el catálogo de Viaja Colombia: sitios, fiestas, platos, experiencias y guías por región.",
+    "examplesLabel": "Prueba con",
+    "examples": {
+      "one": "¿Qué fiestas hay en el Caribe en febrero?",
+      "two": "¿Qué platos típicos tiene el Pacífico?",
+      "three": "Ideas para cuatro días en la región Andina"
+    },
+    "inputLabel": "Escribe tu pregunta",
+    "placeholder": "Pregunta por sitios, fiestas, platos…",
+    "send": "Enviar",
+    "newConversation": "Nueva conversación",
+    "answering": "Respondiendo…",
+    "disclaimer": "Respuestas generadas con IA a partir del catálogo; pueden tener errores. Verifica fechas y horarios.",
+    "you": "Tú",
+    "assistant": "Asistente",
+    "incomplete": "La respuesta quedó incompleta.",
+    "retry": "Reintentar",
+    "suggestions": "Sugerencias del catálogo",
+    "kinds": {
+      "sitio": "Sitio",
+      "fiesta": "Fiesta",
+      "plato": "Plato",
+      "experiencia": "Experiencia",
+      "guia": "Guía"
+    },
+    "errors": {
+      "proveedor": "El asistente no pudo responder ahora. Intenta de nuevo en un momento.",
+      "tiempo": "El asistente tardó demasiado en responder.",
+      "limite": "Llegaste al límite de preguntas. Podrás preguntar de nuevo en {minutes, plural, one {# minuto} other {# minutos}}.",
+      "limiteDia": "Llegaste al límite de preguntas de hoy. Vuelve mañana.",
+      "sitio": "El asistente ya respondió todas las preguntas de hoy. Vuelve mañana.",
+      "noDisponible": "El asistente no está disponible por ahora.",
+      "entrada": "No pudimos leer tu pregunta. Revisa que no pase de 500 caracteres.",
+      "red": "No hay conexión con el asistente. Revisa tu conexión e intenta de nuevo."
+    }
   }
 }

@@ -58,6 +58,10 @@ for (const zone of zoneNames(map)) {
   // La zona web pide las fechas de las fiestas al contrato público, aquí a través del enrutador.
   if (zone === 'web' && !env.FIESTAS_API_URL)
     env.FIESTAS_API_URL = `http://localhost:${port}${map.basePath}/api/fiestas`;
+  // El asistente (spec 012) usa el proveedor simulado en local y en el E2E: nunca llama a un modelo real.
+  if (zone === 'web' && !env.ASSISTANT_PROVIDER) env.ASSISTANT_PROVIDER = 'simulado';
+  // Límites holgados en local: el E2E hace varias preguntas seguidas desde la misma IP.
+  if (zone === 'web' && !env.ASSISTANT_LIMITS) env.ASSISTANT_LIMITS = '100,1000,10000';
   const child = spawn(process.execPath, [next, mode, '--port', String(zonePort)], {
     cwd: path.join(ROOT, 'apps', zone),
     env,
