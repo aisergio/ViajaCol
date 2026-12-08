@@ -23,9 +23,9 @@ Todas las horas son del 7 de diciembre de 2026, en UTC (Colombia es UTC−5). Lo
   terminó con la versión 1 de guías a las 12:43:51. Con runners suficientes, guías se habría publicado con
   las otras dos zonas hacia las 11:41, y la ventana habría durado unos 15 minutos, casi todos de espera de
   la aprobación. Desde las 11:41, el menú de web y eventos ya mostraba «Guías» y llevaba a ese 503.
-- **Corrección pendiente.** Agregar `max-parallel: 2` a las matrices de publicar y restaurar en
-  `deploy.yml`, o pedir más cuota (decisión del responsable de la cuenta). Va en su propio PR, porque un
-  cambio en `deploy.yml` publica todas las zonas.
+- **Corrección.** `deploy.yml` limita las matrices de publicar y restaurar a dos jobs a la vez
+  (`max-parallel: 2`): una publicación de las tres zonas usa dos runners, y la tercera zona arranca cuando
+  se libera uno. Llegó en su propio PR, porque un cambio en `deploy.yml` publica todas las zonas.
 - **Estado al cerrar el lanzamiento.** Las tres rutas de salud informaron `0658149`, con web v20, eventos
   v3 y guías v1.
 
