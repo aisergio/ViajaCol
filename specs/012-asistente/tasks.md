@@ -183,7 +183,7 @@ tarjeta.
 - [X] T037 [P] Documentación: `docs/adr/0016-asistente-con-ia.md` (proveedor, desviaciones, límites, privacidad),
   `docs/aprendizaje/asistente-con-ia.md`, la línea del asistente en `CLAUDE.md` y el README; confirmar que
   `/api/rutas` lista `/api/asistente` de la zona web («Cómo está hecho», FR-025)
-- [ ] T038 Validación local completa: `npm run format:check`, `npm run lint`, `npm run typecheck`,
+- [X] T038 Validación local completa: `npm run format:check`, `npm run lint`, `npm run typecheck`,
   `npm run test:coverage`, `npm run test:scripts`, `npm run build:zones` y `npm run e2e`
 - [ ] T039 (operativa) Con `aws login` y el OK del usuario: plan guardado con `-target` y apply (quickstart §3),
   antes de aprobar el despliegue
