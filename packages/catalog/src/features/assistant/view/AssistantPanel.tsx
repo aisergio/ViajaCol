@@ -28,8 +28,14 @@ export function AssistantPanel({ zone, onClose }: Props) {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => inputRef.current?.focus(), []);
-  useEffect(() => endRef.current?.scrollIntoView({ block: 'end' }), [vm.turns]);
+  // Cuerpos con llaves: en Chrome reciente `scrollIntoView()` devuelve una promesa, y un efecto que devuelve
+  // algo que no es una función rompe el desmontaje de React («destroy is not a function»).
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ block: 'end' });
+  }, [vm.turns]);
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     // Los eventos de React suben también desde los portales: el diálogo de «Agregar a Mi viaje» maneja los suyos.

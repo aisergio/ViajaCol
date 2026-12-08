@@ -99,6 +99,50 @@ export function detectMonths(text: string): number[] {
   );
 }
 
+/** Palabras que piden un tipo de ficha: una pregunta por platos pone los platos primero. */
+const CATEGORY_HINTS: Record<CatalogCategory, readonly string[]> = {
+  sitios: [
+    'sitio',
+    'sitios',
+    'lugar',
+    'lugares',
+    'visitar',
+    'conocer',
+    'place',
+    'places',
+    'visit',
+    'see',
+  ],
+  fiestas: [
+    'fiesta',
+    'fiestas',
+    'festival',
+    'festivales',
+    'festivals',
+    'carnaval',
+    'carnival',
+    'feria',
+  ],
+  platos: ['plato', 'platos', 'comida', 'comer', 'gastronomia', 'dish', 'dishes', 'food', 'eat'],
+  experiencias: [
+    'experiencia',
+    'experiencias',
+    'actividad',
+    'actividades',
+    'hacer',
+    'experience',
+    'experiences',
+    'activities',
+  ],
+};
+
+export function detectCategories(text: string): CatalogCategory[] {
+  const normalized = normalize(text);
+  return CATEGORIES.filter((category) =>
+    CATEGORY_HINTS[category].some((hint) => hasWord(normalized, hint)),
+  );
+}
+
 const tokensOf = (text: string) =>
   normalize(text)
     .split(/[^a-z0-9]+/)
@@ -121,6 +165,7 @@ function scoreCard(
   months: readonly number[],
   trip: TripHint | null | undefined,
   tripFestival: boolean,
+  categories: readonly CatalogCategory[],
 ): number {
   const name = normalize(card.name);
   const rest = normalize(`${card.regionName ?? ''} ${card.place ?? ''} ${card.summary}`);
@@ -133,6 +178,7 @@ function scoreCard(
   if (card.months && months.some((month) => card.months?.includes(month))) score += 4;
   if (card.region && trip?.regions.includes(card.region)) score += 2;
   if (tripFestival) score += 3;
+  if (score > 0 && categories.includes(card.category as CatalogCategory)) score += 5;
   return score;
 }
 
@@ -145,6 +191,7 @@ export function selectCandidates(input: CandidateInput): Candidate[] {
   const regions = detectRegions(text);
   const months = detectMonths(text);
   const tokens = tokensOf(text);
+  const categories = detectCategories(text);
   const editions = input.editions ?? [];
 
   type Scored = { card: CardItem; score: number; window: Candidate['window'] };
@@ -171,7 +218,7 @@ export function selectCandidates(input: CandidateInput): Candidate[] {
       return {
         card,
         window,
-        score: scoreCard(card, tokens, regions, months, input.trip, tripFestival),
+        score: scoreCard(card, tokens, regions, months, input.trip, tripFestival, categories),
       };
     });
     picked.push(

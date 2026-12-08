@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getCards } from '@viajacol/content';
 import {
+  detectCategories,
   detectMonths,
   detectRegions,
   MAX_CANDIDATES,
@@ -27,6 +28,12 @@ describe('detección de regiones y meses', () => {
     expect(detectMonths('sin mes')).toEqual([]);
   });
 
+  it('reconoce el tipo de ficha que pide la pregunta', () => {
+    expect(detectCategories('¿Qué platos típicos hay?')).toEqual(['platos']);
+    expect(detectCategories('festivals and places to visit')).toEqual(['sitios', 'fiestas']);
+    expect(detectCategories('hola')).toEqual([]);
+  });
+
   it('normaliza tildes y mayúsculas', () => {
     expect(normalize('Pacífico ÑANDÚ')).toBe('pacifico nandu');
   });
@@ -50,6 +57,16 @@ describe('selectCandidates', () => {
       href: '/ViajaCol/guias/pacifica',
       addable: false,
     });
+  });
+
+  it('pone primero el tipo de ficha que pide la pregunta', () => {
+    const candidates = selectCandidates({
+      locale: 'es',
+      texts: ['¿Qué platos típicos tiene el Pacífico?'],
+      today: TODAY,
+    });
+    expect(candidates[0]?.kind).toBe('plato');
+    expect(candidates[1]?.kind).toBe('plato');
   });
 
   it('numera desde 1, no repite y respeta el tope', () => {
