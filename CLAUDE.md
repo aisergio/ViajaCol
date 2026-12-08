@@ -130,3 +130,11 @@ Constraints for each level:
 - Local: `npm run dev:zones` (enrutador en 3030) o `npm run build:zones && npm run start:zones`.
 - Infra: el reparto de una zona nueva se activa con `routed_zones` después de publicarla (quickstart de
   la spec 014, §5).
+
+## Asistente (spec 012)
+
+- El servicio vive solo en web (`/api/asistente`, NDJSON); las tres zonas montan `AssistantLauncher` del catálogo.
+- El proveedor sale de `ASSISTANT_PROVIDER` (Terraform: `assistant_provider`); local y E2E usan `simulado`, que el
+  enrutador local pone solo. Nunca se llama a un modelo real en pruebas.
+- Nunca registrar el texto de las conversaciones; el registro es `logAssistant` con datos de operación.
+- El token de Workers AI llega por `TF_VAR_workers_ai_token` (variable de usuario), nunca por archivo ni por chat.
