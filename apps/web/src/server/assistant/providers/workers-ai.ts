@@ -41,6 +41,9 @@ export function createWorkersAiProvider(options: WorkersAiOptions): ModelProvide
           max_tokens: request.maxTokens,
           temperature: request.temperature,
           messages: [{ role: 'system', content: request.system }, ...request.messages],
+          // Gemma 4 razona por defecto y gasta los tokens en `reasoning_content`, que no se muestra: con el
+          // tope de 400, la respuesta llegaba vacía y el panel decía «error del proveedor» (evidencia de la 012).
+          chat_template_kwargs: { enable_thinking: false },
         }),
         signal: request.signal,
       });
