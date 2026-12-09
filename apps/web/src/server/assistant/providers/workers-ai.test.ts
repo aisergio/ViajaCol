@@ -47,6 +47,7 @@ describe('adaptador de Workers AI', () => {
       model: '@cf/google/gemma-4-26b-a4b-it',
       stream: true,
       max_tokens: 400,
+      chat_template_kwargs: { enable_thinking: false },
     });
     expect(body.messages[0]).toEqual({ role: 'system', content: 'Responde en español.' });
     expect(provider.name).toBe('workers-ai');
@@ -62,6 +63,17 @@ describe('adaptador de Workers AI', () => {
     );
     const provider = createWorkersAiProvider({ accountId: 'c', token: 't', model: 'm', fetcher });
     expect(await collect(provider.stream(request()))).toEqual(['El encocado ', '[2]', ' y más']);
+  });
+
+  it('no entrega el razonamiento del modelo, solo el texto de la respuesta', async () => {
+    const fetcher = vi.fn(async () =>
+      sse([
+        'data: {"choices":[{"delta":{"reasoning_content":"El usuario pregunta por"}}]}\n\n',
+        'data: {"choices":[{"delta":{"content":"El Valle de Cocora [1]"}}]}\n\ndata: [DONE]\n\n',
+      ]),
+    );
+    const provider = createWorkersAiProvider({ accountId: 'c', token: 't', model: 'm', fetcher });
+    expect(await collect(provider.stream(request()))).toEqual(['El Valle de Cocora [1]']);
   });
 
   it('convierte una respuesta de error en ProviderError con su estado', async () => {
