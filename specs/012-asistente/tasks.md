@@ -185,13 +185,17 @@ tarjeta.
   `/api/rutas` lista `/api/asistente` de la zona web («Cómo está hecho», FR-025)
 - [X] T038 Validación local completa: `npm run format:check`, `npm run lint`, `npm run typecheck`,
   `npm run test:coverage`, `npm run test:scripts`, `npm run build:zones` y `npm run e2e`
-- [ ] T039 (operativa) Con `aws login` y el OK del usuario: plan guardado con `-target` y apply (quickstart §3),
+- [X] T039 (operativa) Con `aws login` y el OK del usuario: plan guardado con `-target` y apply (quickstart §3),
   antes de aprobar el despliegue
-- [ ] T040 (operativa) Con el OK del usuario: solicitud de cuota de Nova 2 Lite en Service Quotas y su registro
-- [ ] T041 (operativa) Fusionar el PR con el OK del usuario; el usuario aprueba el despliegue de las tres zonas;
+- [X] T040 (operativa) Con el OK del usuario: solicitud de cuota de Nova 2 Lite en Service Quotas y su registro
+- [X] T041 (operativa) Fusionar el PR con el OK del usuario; el usuario aprueba el despliegue de las tres zonas;
   comprobar la prueba de humo y la salud del asistente
-- [ ] T042 Evidencia en `specs/012-asistente/evidencia.md` (SC-001 a SC-010: 20 preguntas del catálogo, 20 fuera de
-  tema o de instrucciones, límites, registro sin texto y tablero) y su PR
+- [X] T042 Evidencia en `specs/012-asistente/evidencia.md` (SC-001 a SC-010: 20 preguntas del catálogo, 20 fuera de
+  tema o de instrucciones, límites, registro sin texto y tablero) y su PR. Hecha con una muestra de 6 + 7
+  preguntas; lo que falta pasa a T043
+- [ ] T043 (operativa) Batería completa en producción en otro día (por el tope diario de 30 mensajes por
+  visitante): 20 preguntas del catálogo y 20 fuera de tema o de instrucciones, y US2 con la cuenta de prueba y el
+  viaje «Pacífico»; sumar los resultados a `evidencia.md`
 
 ---
 
