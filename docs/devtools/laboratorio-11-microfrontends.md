@@ -82,8 +82,9 @@ capturas son de esa prueba; entre paréntesis va el nombre de cada opción en la
      salen de `/ViajaCol/guias-static/_next/static/…`, aunque el patrón de páginas `/ViajaCol/guias*`
      también coincida con esa ruta (CloudFront evalúa antes los recursos).
    - Abre `/ViajaCol/api/health`, `/ViajaCol/api/eventos/health` y `/ViajaCol/api/guias/health`: cada una
-     dice su `zone` y su commit (`version`), con `cache-control: no-store`. El 8 de diciembre, a las 19:24,
-     web respondía `0658149` y eventos y guías `4a8ff59`.
+     dice su `zone` y su commit (`version`), con `cache-control: no-store`. Pueden coincidir o no: el 8 de
+     diciembre a las 19:24, mientras se publicaba la spec 012, web respondía `0658149` y eventos y guías
+     `4a8ff59`; a las 20:59 las tres ya respondían `4a8ff59`.
 8. **RUM por zona.**
    - Cambia de pestaña y vuelve.
    - En Network aparece un `POST` a `/ViajaCol/api/eventos/rum` (en fiestas), a `/ViajaCol/api/guias/rum`
