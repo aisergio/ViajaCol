@@ -38,6 +38,11 @@ const nextConfig: NextConfig = {
   outputFileTracingExcludes: {
     '*': ['node_modules/sharp/**', 'node_modules/@img/**'],
   },
+  // Con el CSS en línea, Turbopack (Next.js 16.4) escribe las url() del CSS sin este assetPrefix: el build
+  // de la zona las corrige entre la compilación y el prerender (`scripts/build/next-build-zone.mjs`, ADR
+  // 0015). La sal cambia una vez los nombres con hash para que CloudFront no sirva, con el mismo nombre, la
+  // hoja vieja sin el prefijo.
+  outputHashSalt: 'css-con-prefijo-de-zona',
   experimental: {
     inlineCss: true,
     isrFlushToDisk: false,

@@ -6,7 +6,7 @@
   "description": "Zona guias de Viaja Colombia: una guía práctica por región (spec 015)",
   "scripts": {
     "dev": "next dev --port 3103",
-    "build": "next build",
+    "build": "node ../../scripts/build/next-build-zone.mjs guias",
     "start": "next start --port 3103",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

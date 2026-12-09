@@ -24,7 +24,7 @@
     "typecheck": "npm run typecheck -w @viajacol/web -w @viajacol/eventos -w @viajacol/guias",
     "test": "npm run test --workspaces --if-present",
     "test:coverage": "npm run test:coverage --workspaces --if-present && npm run test -w @viajacol/content",
-    "test:scripts": "node --test scripts/deploy/*.test.mjs scripts/dev/*.test.mjs",
+    "test:scripts": "node --test scripts/deploy/*.test.mjs scripts/dev/*.test.mjs scripts/build/*.test.mjs",
     "e2e": "npm run e2e -w @viajacol/web"
   },
   "devDependencies": {

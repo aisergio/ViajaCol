@@ -17,6 +17,35 @@ async function markDocument(page: Page) {
 const sameDocument = (page: Page) =>
   page.evaluate(() => (window as unknown as { __zona?: boolean }).__zona === true);
 
+/** Carpeta pública de los archivos de next/font de cada zona: `<assetPrefix>/_next/static/media/`. */
+const fontPrefix = {
+  web: '/ViajaCol/_next/static/media/',
+  eventos: '/ViajaCol/eventos-static/_next/static/media/',
+  guias: '/ViajaCol/guias-static/_next/static/media/',
+} as const;
+
+/** Rutas de los `src` de todas las reglas @font-face del documento (CSS en línea o enlazado). */
+function fontFaceSources(page: Page) {
+  return page.evaluate(() => {
+    const paths: string[] = [];
+    const visit = (rules: CSSRuleList, base: string) => {
+      for (const rule of Array.from(rules)) {
+        if (rule instanceof CSSFontFaceRule) {
+          const src = rule.style.getPropertyValue('src');
+          for (const match of src.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g)) {
+            if (match[1]) paths.push(new URL(match[1], base).pathname);
+          }
+        } else if ('cssRules' in rule) {
+          visit((rule as CSSGroupingRule).cssRules, base);
+        }
+      }
+    };
+    for (const sheet of Array.from(document.styleSheets))
+      visit(sheet.cssRules, sheet.href ?? document.baseURI);
+    return paths;
+  });
+}
+
 test.describe('US1 · Recorrer el sitio sin notar la división', () => {
   test('cada sección llega desde su zona, con la misma dirección de siempre', async ({
     request,
@@ -69,6 +98,43 @@ test.describe('US1 · Recorrer el sitio sin notar la división', () => {
     );
     expect(guias.some((path) => path.startsWith('/ViajaCol/_next/static/'))).toBe(false);
   });
+
+  // Turbopack con `inlineCss` escribe las url() del CSS con el basePath y sin el assetPrefix: eventos y
+  // guías pedían sus fuentes a la carpeta de web, y CloudFront respondía 403 cuando web no tenía ese mismo
+  // archivo. En local web sirve los mismos archivos, así que no basta con el estado: se exige el prefijo.
+  for (const [path, zone] of [
+    ['fiestas', 'eventos'],
+    ['guias', 'guias'],
+    ['sitios', 'web'],
+  ] as const) {
+    test(`las fuentes de ${path} salen del prefijo de ${zone} y cargan`, async ({ page }) => {
+      const requests: { path: string; status: number }[] = [];
+      const failed: string[] = [];
+      page.on('response', (response) => {
+        if (response.request().resourceType() === 'font')
+          requests.push({ path: new URL(response.url()).pathname, status: response.status() });
+      });
+      page.on('requestfailed', (request) => {
+        if (request.resourceType() === 'font') failed.push(request.url());
+      });
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForLoadState('networkidle');
+
+      // Comprobaciones blandas: si falla, el reporte trae a la vez las reglas y las peticiones culpables.
+      const sources = await fontFaceSources(page);
+      expect(sources.length, 'reglas @font-face').toBeGreaterThan(0);
+      const foreignSources = sources.filter((source) => !source.startsWith(fontPrefix[zone]));
+      expect.soft(foreignSources, '@font-face fuera del prefijo').toEqual([]);
+
+      expect(requests.length, 'peticiones de fuentes').toBeGreaterThan(0);
+      const errors = requests.filter(({ status }) => status >= 400);
+      const foreign = requests.filter((request) => !request.path.startsWith(fontPrefix[zone]));
+      expect.soft(failed, 'peticiones fallidas').toEqual([]);
+      expect.soft(errors, 'peticiones con 4xx o 5xx').toEqual([]);
+      expect.soft(foreign, 'peticiones fuera del prefijo').toEqual([]);
+    });
+  }
 
   test('la ruta RUM de guías es de su zona y valida lo que recibe (spec 015, FR-018)', async ({
     request,

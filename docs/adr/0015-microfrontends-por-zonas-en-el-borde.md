@@ -105,3 +105,39 @@
   módulo suma 3 alarmas (US$0,30 al mes si ya se pasaron las 10 gratuitas). La tercera función, CloudFront
   y S3 siguen en el nivel gratuito con el tráfico del prototipo. Unos US$1,80 al mes más, dentro del tope
   de US$10.
+
+## CSS en línea en las zonas con prefijo (2026-12-08)
+
+- **Problema:** eventos y guías pedían las fuentes de `next/font` a la carpeta de web
+  (`/ViajaCol/_next/static/media/…`) y no a la suya. Solo funcionaba si web había publicado el mismo
+  archivo. El 8 de diciembre, mientras eventos y guías ya estaban en `4a8ff59` y web seguía en `0658149`,
+  Google había cambiado el archivo de Inter entre los dos builds y CloudFront respondió 403 a la fuente
+  principal (latín) en /fiestas y /guias (lo encontró el laboratorio de DevTools). La precarga sí usaba el
+  prefijo de la zona, así que además cada fuente se bajaba dos veces.
+- **Causa (Next.js 16.4.6 con Turbopack; igual en canary):** con `experimental.inlineCss`,
+  `crates/next-api/src/project.rs` activa `should_use_absolute_url_references`, y
+  `turbopack-css/src/references/url.rs` escribe cada url() como `/` más la ruta del archivo en la salida.
+  Esa ruta lleva el basePath pero no el assetPrefix, porque no pasa por `asset_url()`, que sí lo aplica. Sin
+  CSS en línea, las url() son relativas a la hoja y resuelven bajo el prefijo.
+- **Decisión:** las zonas con prefijo compilan en dos fases con `scripts/build/next-build-zone.mjs`:
+  1. `next build --experimental-build-mode=compile`;
+  2. corrección de las url() en las hojas y en los manifiestos que llevan el CSS en línea;
+  3. `next build --experimental-build-mode=generate`, que prerenderiza y arma la salida standalone;
+  4. el script falla si queda alguna url() sin prefijo en `.next`.
+
+  La corrección va antes del prerender porque el CSS en línea también viaja en el payload RSC (en el HTML y
+  en los `.rsc`) como fila `T`, con su longitud en bytes: así React la calcula sobre el CSS corregido.
+  `outputHashSalt` renombra una vez los archivos con hash para que CloudFront no sirva la hoja vieja con el
+  mismo nombre.
+- **Pruebas:** la E2E «las fuentes de … salen del prefijo de … y cargan» (reglas `@font-face` y cada
+  petición de fuente en /fiestas, /guias y /sitios), las pruebas de `scripts/build` y `check_zone_fonts` en
+  la prueba de humo de eventos y guías.
+- **Descartado:**
+  - apagar `inlineCss` en las zonas: es lo más simple, pero en Lighthouse local (limitación aplicada,
+    mediana de 3 corridas) el FCP y el LCP de /fiestas, /calendario y /guias subieron entre 0,7 y 1,0 s, y
+    el LCP de /calendario pasó de 1,53 a 2,53 s, por encima del presupuesto de 2,5 s (D-11 de la spec 004);
+  - reescribir el HTML y los `.rsc` ya generados: obliga a recalcular las filas `T` del protocolo de Flight;
+  - compilar las zonas con webpack, o subir sus fuentes a la carpeta de web, que rompe la independencia
+    entre zonas.
+- **Salida:** cuando Turbopack aplique el assetPrefix en esas url(), el script avisará que no encontró nada
+  que corregir, y las zonas podrán volver a `next build`.

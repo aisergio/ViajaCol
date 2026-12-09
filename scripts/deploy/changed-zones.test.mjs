@@ -38,6 +38,7 @@ describe('zonas que publica un cambio (contracts/zonas.md § Pipeline)', () => {
       'packages/contracts/zones.json',
       'package.json',
       'package-lock.json',
+      'scripts/build/next-build-zone.mjs',
       'scripts/deploy/publish-zone.sh',
       'scripts/lib/zones.mjs',
       '.github/workflows/deploy.yml',
