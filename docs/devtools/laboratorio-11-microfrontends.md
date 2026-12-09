@@ -38,13 +38,23 @@ capturas son de esa prueba; entre paréntesis va el nombre de cada opción en la
      `x-amz-version-id` y `cf-cache-status: HIT`. Salen de S3 por CloudFront y Cloudflare los guarda;
      `x-cache` conserva lo que dijo CloudFront la primera vez (`Miss`), y no traen `x-viajacol-zone`
      porque no pasan por la Lambda de ninguna zona.
-   - Con el filtro `woff2` en guías o en fiestas se ve un defecto conocido: el CSS en línea (`guias:5`)
-     pide una fuente Inter con el prefijo de web (`/ViajaCol/_next/static/media/5f70…woff2`) y CloudFront
-     responde 403; la misma fuente sí existe con el prefijo de la zona (`guias:1`, la precarga). Con
-     `font-display: optional` solo se pierde esa fuente en los caracteres de latín extendido. Pendiente de
-     corregir.
+   - Con el filtro `woff2` en guías o en fiestas, mira de qué prefijo sale cada fuente. Así apareció un
+     defecto real al preparar este laboratorio (captura del 8 de diciembre a las 20:32): el CSS en línea
+     (`guias:5`) pedía Inter latín, la fuente del texto, con el prefijo de web
+     (`/ViajaCol/_next/static/media/5f70…woff2`), y CloudFront respondía 403 porque el build de web de
+     entonces (`0658149`) no tenía ese archivo. La precarga (`guias:1`) sí pedía la fuente con el prefijo
+     de la zona, pero con otra URL el navegador no la aprovecha; con `font-display: optional`, guías y
+     fiestas mostraban el texto con la fuente de respaldo.
+   - La causa está en Next.js 16: con `experimental.inlineCss`, Turbopack escribe las `url()` del CSS con
+     el `basePath` pero sin el `assetPrefix`. El [PR #60](https://github.com/aisergio/ViajaCol/pull/60)
+     compila eventos y guías en dos fases y corrige esas `url()` antes de generar el HTML.
+   - Qué verás hoy: si en guías o en fiestas la fuente sale de `/ViajaCol/_next/static/media/`, la
+     corrección aún no está publicada, y responde 200 solo porque web, desde que se publicó con `4a8ff59`,
+     tiene un archivo con el mismo nombre (el nombre sale del contenido de la fuente). Con la corrección
+     publicada, sale de `/ViajaCol/guias-static/_next/static/media/` (o de `eventos-static` en fiestas) con
+     200, y cada fuente se descarga una sola vez.
 
-   ![Fuentes de guías: prefijo de la zona y prefijo de web con 403](img/lab11-fuentes.png)
+   ![Fuentes de guías el 8 de diciembre a las 20:32: prefijo de la zona y prefijo de web con 403](img/lab11-fuentes.png)
 
 3. **Dentro de una zona no hay documento nuevo.**
    - Filtra por **Documento** y, con Ctrl + clic, también por **Fetch/XHR**.
@@ -95,7 +105,7 @@ capturas son de esa prueba; entre paréntesis va el nombre de cada opción en la
 | Lo que se ve | Lo que demuestra |
 |---|---|
 | `x-viajacol-zone` distinto por documento | El borde reparte por ruta; cada zona es otra app (integración en servidor, U4 Tabla 2) |
-| Prefijos de recursos distintos | Los builds no chocan; cada zona se publica y se restaura sola. El 403 de la fuente muestra el riesgo de una URL que ignora el prefijo |
+| Prefijos de recursos distintos | Los builds no chocan; cada zona se publica y se restaura sola. El 403 de la fuente, que corrige el PR #60, muestra el riesgo de una URL que ignora el prefijo |
 | Documento nuevo entre zonas y `rsc` dentro de la zona | Es el costo de las zonas, y las Speculation Rules lo esconden (`prefetch`, «(prefetch cache)», `Sec-Purpose`) |
 | `cf-cache-status` y `x-cache` | Caché por capas: Cloudflare guarda los estáticos (`HIT`) y CloudFront el HTML (`Hit from cloudfront`, con `DYNAMIC` en Cloudflare) |
 | Commits distintos en `/api/*/health` | Cada zona tiene su versión: publicar o restaurar guías no toca las demás |
