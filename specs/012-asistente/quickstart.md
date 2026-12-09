@@ -22,12 +22,15 @@ npm run test:scripts     # pipeline y prueba de humo
 
 ## 3. Infraestructura (con `aws login` del usuario)
 
-1. El usuario crea el token de Workers AI («Use REST API» → «Create a Workers AI API Token») y lo guarda en la
-   variable de usuario `TF_VAR_workers_ai_token`, sin pegarlo en el chat ni en el historial.
-2. Hacer el plan guardado con `-target` de `aws_dynamodb_table.assistant_limits`, `aws_ssm_parameter.workers_ai_token`,
+1. Hacer el plan guardado con `-target` de `aws_dynamodb_table.assistant_limits`, `aws_ssm_parameter.workers_ai_token`,
    `aws_iam_role_policy.web_assistant`, `module.web` y `aws_cloudwatch_dashboard.rum`; revisarlo y aplicarlo.
+   Terraform crea el parámetro con el relleno `sin-token` e ignora los cambios posteriores de su valor.
+2. El usuario crea el token de Workers AI («Use REST API» → «Create a Workers AI API Token») y lo pega en la consola
+   de Parameter Store (us-east-2, editar `/viajacol/web/workers-ai-token`), sin pasarlo por el chat, por archivos ni
+   por variables de entorno. Así el token no queda en el plan ni en el estado de Terraform. Con el relleno, el
+   asistente responde «no disponible»; cada instancia relee el token cada 10 minutos.
 3. Pedir la cuota de Nova 2 Lite con Service Quotas (con el OK del usuario) y anotar el número de solicitud en la
-   evidencia.
+   evidencia. El valor pedido debe superar el valor por defecto de la cuota (8.000.000 de tokens por minuto).
 
 ## 4. Producción
 
