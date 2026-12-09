@@ -76,6 +76,7 @@ export function staticKeyPrefix(map, zone) {
 const SHARED = [
   /^packages\//,
   /^package(-lock)?\.json$/,
+  /^scripts\/build\//,
   /^scripts\/deploy\//,
   /^scripts\/lib\//,
   /^\.github\/workflows\/deploy\.yml$/,

@@ -6,7 +6,7 @@
   "description": "Zona eventos de Viaja Colombia: fiestas, calendario y API de fiestas (spec 014)",
   "scripts": {
     "dev": "next dev --port 3102",
-    "build": "next build",
+    "build": "node ../../scripts/build/next-build-zone.mjs eventos",
     "start": "next start --port 3102",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

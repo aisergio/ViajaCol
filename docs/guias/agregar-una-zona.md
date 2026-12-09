@@ -39,7 +39,11 @@ rutas de «Cómo está hecho».
 Copiar el esqueleto de [`apps/eventos`](../../apps/eventos) en `apps/<zona>` (así nació
 [`apps/guias`](../../apps/guias)) y ajustar:
 
-- `package.json`: nombre `@viajacol/<zona>` (el pipeline lo usa para compilar) y el puerto del mapa;
+- `package.json`: nombre `@viajacol/<zona>` (el pipeline lo usa para compilar), el puerto del mapa y
+  `"build": "node ../../scripts/build/next-build-zone.mjs <zona>"`. Con el CSS en línea, Turbopack escribe
+  las url() de las fuentes sin el prefijo de la zona; ese script las corrige antes del prerender
+  ([ADR 0015](../adr/0015-microfrontends-por-zonas-en-el-borde.md), «CSS en línea en las zonas con
+  prefijo») y una prueba de `scripts/build` falla si una zona con prefijo compila sin él;
 - `next.config.ts`: `ZONE`, `assetPrefix: '/ViajaCol/<zona>-static'` y la cabecera `x-viajacol-zone`;
 - `src/proxy.ts`: excluir `<zona>-static` del matcher;
 - `src/app/[locale]/layout.tsx`: el shell compartido y, si la zona usa «Agregar a Mi viaje», su

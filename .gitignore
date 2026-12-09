@@ -5,6 +5,8 @@ node_modules/
 out/
 dist/
 build/
+# Código, no salida: el build en dos fases de las zonas con prefijo (ADR 0015).
+!scripts/build/
 coverage/
 .turbo/
 *.tsbuildinfo

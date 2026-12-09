@@ -76,8 +76,8 @@ expresa como `/ViajaCol/*` menos las rutas propias y las excluidas.
 
 - **Zonas que publica un cambio** (`changed-zones.mjs`):
   - `apps/<zona>/**` publica esa zona;
-  - `packages/**`, `package.json`, `package-lock.json`, `scripts/deploy/**` y
-    `.github/workflows/deploy.yml` publican todas;
+  - `packages/**`, `package.json`, `package-lock.json`, `scripts/build/**` (build de las zonas con
+    prefijo), `scripts/deploy/**` y `.github/workflows/deploy.yml` publican todas;
   - otros archivos no publican ninguna.
 - **Rutas que invalida cada zona**:
   - eventos: sus patrones de página y API, más `/ViajaCol/en/...`;

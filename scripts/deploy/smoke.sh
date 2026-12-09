@@ -65,6 +65,36 @@ check_rum() {
   echo "✓ RUM de la zona: rechaza envíos inválidos, de otro sitio y grandes"
 }
 
+# Fuentes de una zona con prefijo propio (ADR 0015, «CSS en línea en las zonas con prefijo»): el CSS en
+# línea de la página y las hojas de la zona solo piden archivos bajo ese prefijo, y cada uno responde 200.
+# Con el CSS en línea sin corregir, Turbopack las pedía a la carpeta de web (403 si web no las tenía).
+check_zone_fonts() {
+  local page="$1" prefix="$2" css css_body ref fonts="" file count=0
+  font_ref() { tr -d "\"'" <<<"${1:4:${#1}-5}"; } # url(…) → ruta, sin comillas
+  for ref in $(grep -o 'url([^)]*\.woff2)' <<<"$page" | sort -u || true); do
+    ref=$(font_ref "$ref")
+    [[ "$ref" == "$prefix"/_next/static/media/* ]] || fail "el CSS en línea pide una fuente fuera de $prefix: $ref"
+    fonts+="$ref"$'\n'
+  done
+  for css in $(grep -o "$prefix/_next/static/chunks/[^\"]*\.css" <<<"$page" | sort -u || true); do
+    css_body=$(curl -fsS --max-time 20 "$ORIGIN$css") || fail "la hoja $css no responde 200"
+    for ref in $(grep -o 'url([^)]*\.woff2)' <<<"$css_body" | sort -u || true); do
+      ref=$(font_ref "$ref")
+      case "$ref" in
+        ../media/*) fonts+="${css%/chunks/*}/media/${ref#../media/}"$'\n' ;;
+        "$prefix"/_next/static/media/*) fonts+="$ref"$'\n' ;;
+        *) fail "la hoja $css pide una fuente fuera de $prefix: $ref" ;;
+      esac
+    done
+  done
+  for file in $(sort -u <<<"$fonts"); do
+    [[ $(status "$ORIGIN$file") == 200 ]] || fail "la fuente $file no responde 200"
+    count=$((count + 1))
+  done
+  ((count > 0)) || fail "la página no declara fuentes bajo $prefix"
+  echo "✓ $count fuentes de la zona bajo su prefijo, con 200"
+}
+
 # Acceso directo a la Function URL de la zona: 403 (spec 003, US4). La dirección no se imprime.
 check_function_url() {
   local url="$1"
@@ -253,6 +283,7 @@ smoke_eventos() {
   grep -q '^http/[0-9.]* 200' <<<"$asset_headers" || fail "el script $asset no responde 200"
   grep -q '^cache-control:.*immutable' <<<"$asset_headers" || fail "el script $asset no tiene caché inmutable"
   echo "✓ recursos de la zona bajo su prefijo"
+  check_zone_fonts "$calendar_page" /ViajaCol/eventos-static
 
   # Rutas de operación de la zona (spec 014, contracts/api-eventos.md).
   local routes_body
@@ -305,6 +336,7 @@ smoke_guias() {
   grep -q '^http/[0-9.]* 200' <<<"$asset_headers" || fail "el script $asset no responde 200"
   grep -q '^cache-control:.*immutable' <<<"$asset_headers" || fail "el script $asset no tiene caché inmutable"
   echo "✓ recursos de la zona bajo su prefijo y precarga entre zonas"
+  check_zone_fonts "$guide_page" /ViajaCol/guias-static
 
   # Rutas de operación de la zona.
   local routes_body
