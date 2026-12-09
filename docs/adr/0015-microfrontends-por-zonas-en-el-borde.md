@@ -42,7 +42,8 @@
   contrato público con caché de una hora y respaldo por mes.
 - **Despliegue independiente:**
   - una función con alias `live` por zona;
-  - `deploy.yml` calcula las zonas que cambiaron y publica una matriz tras una sola aprobación;
+  - `deploy.yml` calcula las zonas que cambiaron, las compila en una matriz y, tras una sola aprobación,
+    las publica una tras otra en un solo runner (ADR 0005, actualización del 2026-12-08);
   - restaurar una zona es mover su alias.
 - **Observabilidad por zona:** la cabecera `x-viajacol-zone`, registros y alarmas por función, y RUM
   distribuido con la dimensión `Zone`.

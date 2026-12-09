@@ -20,7 +20,7 @@ describe('scripts que corren en el runner de CodeBuild', () => {
   const scripts = shellScripts(DIR);
 
   it('encuentra los scripts de publicación y restauración', () => {
-    for (const name of ['publish-zone.sh', 'rollback.sh', 'smoke.sh']) {
+    for (const name of ['deploy-zones.sh', 'publish-zone.sh', 'rollback.sh', 'smoke.sh']) {
       assert.ok(
         scripts.some((file) => path.basename(file) === name),
         `falta ${name}`,
@@ -42,6 +42,45 @@ describe('scripts que corren en el runner de CodeBuild', () => {
         offending,
         [],
         'el runner de CodeBuild no tiene /dev/fd: guarda la salida en una variable o en un archivo',
+      );
+    });
+  }
+});
+
+// La cuota «Concurrently running builds for ARM Lambda/2GB» de la cuenta es 2, y con cómputo Lambda
+// CodeBuild rechaza (400) el aviso de un runner de más, que GitHub no reenvía: ese job se queda en cola sin
+// runner. GitHub avisa de todos los jobs de una matriz al crearla, también con max-parallel. Por eso cada
+// job de CodeBuild es uno solo y recorre las zonas con deploy-zones.sh (spec 015, evidencia).
+describe('jobs de CodeBuild en deploy.yml', () => {
+  const workflow = fs.readFileSync(path.join(DIR, '../../.github/workflows/deploy.yml'), 'utf8');
+  const jobs = new Map();
+  let current = null;
+  for (const line of workflow.slice(workflow.indexOf('\njobs:\n')).split('\n').slice(2)) {
+    const start = /^ {2}([A-Za-z][\w-]*):\s*$/.exec(line);
+    if (start) jobs.set((current = start[1]), []);
+    else if (current) jobs.get(current).push(line);
+  }
+  const codebuild = [...jobs].filter(([, lines]) =>
+    lines.some((line) => line.includes('codebuild-')),
+  );
+
+  it('los jobs que corren en CodeBuild son publicar y restaurar', () => {
+    assert.deepEqual(
+      codebuild.map(([name]) => name),
+      ['publicar', 'restaurar'],
+    );
+  });
+
+  for (const [name, lines] of codebuild) {
+    it(`${name} es un solo job (sin matriz) con su propia etiqueta`, () => {
+      assert.ok(
+        !lines.some((line) => /^\s+(strategy|matrix):/.test(line)),
+        `${name} tiene una matriz`,
+      );
+      assert.ok(lines.includes(`      - ${name}`), `${name} no tiene la etiqueta propia «${name}»`);
+      assert.ok(
+        lines.some((line) => line.includes(`bash scripts/deploy/deploy-zones.sh ${name} `)),
+        `${name} no recorre las zonas con deploy-zones.sh`,
       );
     });
   }

@@ -39,7 +39,8 @@ INVALIDATION=$(aws cloudfront create-invalidation --distribution-id "$DISTRIBUTI
 aws cloudfront wait invalidation-completed --distribution-id "$DISTRIBUTION_ID" --id "$INVALIDATION"
 echo "Zona $ZONE restaurada y caché invalidada en $(($(date +%s) - START)) s"
 
-if [ -n "${GITHUB_ENV:-}" ]; then echo "EXPECTED_VERSION=$COMMIT" >> "$GITHUB_ENV"; fi
+# deploy-zones.sh lee aquí el commit restaurado y se lo pasa a la prueba de humo de la zona.
+if [ -n "${COMMIT_FILE:-}" ]; then echo "$COMMIT" >"$COMMIT_FILE"; fi
 if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
   echo "### Restauración de la zona $ZONE: versión $CURRENT → $TARGET (commit \`$COMMIT\`)" >> "$GITHUB_STEP_SUMMARY"
 fi
