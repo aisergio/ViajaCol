@@ -1,12 +1,12 @@
 name: Despliegue
 
-# Microfrontends (spec 014): una matriz por zona. El job `zonas` decide qué zonas cambiaron con el mapa de
+# Microfrontends (spec 014): un paquete por zona. El job `zonas` decide qué zonas cambiaron con el mapa de
 # zonas (packages/contracts/zones.json): un cambio solo en apps/<zona> publica esa zona; el código
 # compartido (packages, dependencias) y la publicación misma publican todas.
 #
 # PR: solo compila los paquetes de las zonas que cambian (evidencia de que se pueden publicar).
-# main: compila en GitHub (arm64) y publica en runners de CodeBuild, con una sola aprobación de
-# `production` para las zonas de la ejecución.
+# main: compila en GitHub (arm64, una matriz por zona) y, tras una sola aprobación de `production`,
+# publica las zonas una tras otra en un solo runner de CodeBuild, cada una con su prueba de humo.
 # Manual: publicar una zona (o todas) o restaurar una versión anterior de una zona sin recompilar.
 #
 # La aprobación va en su propio job, en un runner de GitHub. Así los jobs de CodeBuild se crean ya
@@ -134,7 +134,9 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.zona }}-${{ github.sha }}
-          path: dist/${{ matrix.zona }}
+          # dist solo tiene la carpeta de esta zona: el artefacto la guarda con su nombre (<zona>/...), y
+          # el job que publica junta los de todas las zonas en dist/<zona>.
+          path: dist
           retention-days: 7
           if-no-files-found: error
 
@@ -154,22 +156,18 @@ jobs:
         run: echo "Aprobado ($GITHUB_EVENT_NAME) para el commit $GITHUB_SHA y las zonas $ZONAS"
 
   publicar:
-    name: Publicar ${{ matrix.zona }}
+    name: Publicar ${{ join(fromJSON(needs.zonas.outputs.zonas || '[]'), ', ') }}
     needs: [zonas, paquete, aprobar]
     if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.accion == 'publicar')
-    strategy:
-      # Una zona que falla no cancela las demás: cada una conserva o cambia su versión sola (FR-021).
-      fail-fast: false
-      # Como mucho dos runners de CodeBuild a la vez: la cuota «Concurrently running builds for ARM
-      # Lambda/2GB» de la cuenta es 2, y CodeBuild descarta el webhook de un tercer job, que se queda en
-      # cola sin runner (spec 015, evidencia del lanzamiento).
-      max-parallel: 2
-      matrix:
-        zona: ${{ fromJSON(needs.zonas.outputs.zonas) }}
-    # Runner de CodeBuild (infra/live/deploy.tf): solo acepta jobs de la cuenta del responsable.
+    # Un solo runner de CodeBuild por ejecución (infra/live/deploy.tf), con su propia etiqueta. Solo
+    # acepta jobs de la cuenta del responsable. Publica las zonas una tras otra con deploy-zones.sh: web
+    # primero, cada zona con su prueba de humo, y una zona que falla no detiene a las demás (FR-021).
+    # No es una matriz porque GitHub avisa a CodeBuild de todos sus jobs al crearla, también con
+    # max-parallel. Con cómputo Lambda, CodeBuild rechaza sin cola el runner que pasa de la cuota de la
+    # cuenta (2), y ese job se quedaba en cola sin runner (spec 015, evidencia).
     runs-on:
       - codebuild-viajacol-deploy-${{ github.run_id }}-${{ github.run_attempt }}
-      - publicar-${{ matrix.zona }}
+      - publicar
     timeout-minutes: 15
     steps:
       - name: Descargar el código
@@ -177,62 +175,47 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Traer el paquete
+      - name: Traer los paquetes
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: ${{ matrix.zona }}-${{ github.sha }}
-          path: dist/${{ matrix.zona }}
+          # Cada artefacto trae la carpeta de su zona: juntos quedan en dist/<zona>.
+          pattern: '*-${{ github.sha }}'
+          path: dist
+          merge-multiple: true
 
-      - name: Publicar
-        run: bash scripts/deploy/publish-zone.sh "$ZONA"
+      - name: Publicar las zonas, una tras otra
+        run: bash scripts/deploy/deploy-zones.sh publicar "$ZONAS"
         env:
-          ZONA: ${{ matrix.zona }}
+          ZONAS: ${{ needs.zonas.outputs.zonas }}
+          COMMIT: ${{ github.sha }}
           STATIC_BUCKET: ${{ secrets.DEPLOY_STATIC_BUCKET }}
           ARTIFACTS_BUCKET: ${{ secrets.DEPLOY_ARTIFACTS_BUCKET }}
           WEB_FUNCTION_NAME: ${{ secrets.DEPLOY_FUNCTION_NAME }}
           DISTRIBUTION_ID: ${{ secrets.DEPLOY_DISTRIBUTION_ID }}
-
-      - name: Prueba de humo
-        run: bash scripts/deploy/smoke.sh "$ZONA"
-        env:
-          ZONA: ${{ matrix.zona }}
-          EXPECTED_VERSION: ${{ github.sha }}
-          WEB_FUNCTION_NAME: ${{ secrets.DEPLOY_FUNCTION_NAME }}
           CF_DOMAIN: ${{ secrets.DEPLOY_CF_DOMAIN }}
-          FUNCTION_URL: ${{ matrix.zona == 'web' && secrets.DEPLOY_FUNCTION_URL || '' }}
+          WEB_FUNCTION_URL: ${{ secrets.DEPLOY_FUNCTION_URL }}
 
   restaurar:
-    name: Restaurar ${{ matrix.zona }}
+    name: Restaurar ${{ join(fromJSON(needs.zonas.outputs.zonas || '[]'), ', ') }}
     needs: [zonas, aprobar]
     if: github.event_name == 'workflow_dispatch' && inputs.accion == 'restaurar'
-    strategy:
-      fail-fast: false
-      # La misma cuota de CodeBuild que al publicar.
-      max-parallel: 2
-      matrix:
-        zona: ${{ fromJSON(needs.zonas.outputs.zonas) }}
+    # El mismo runner único que al publicar, con su propia etiqueta.
     runs-on:
       - codebuild-viajacol-deploy-${{ github.run_id }}-${{ github.run_attempt }}
-      - restaurar-${{ matrix.zona }}
-    timeout-minutes: 10
+      - restaurar
+    timeout-minutes: 15
     steps:
       - name: Descargar el código
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Mover el alias live
-        run: bash scripts/deploy/rollback.sh "$ZONA"
+      - name: Restaurar las zonas, una tras otra
+        run: bash scripts/deploy/deploy-zones.sh restaurar "$ZONAS"
         env:
-          ZONA: ${{ matrix.zona }}
+          ZONAS: ${{ needs.zonas.outputs.zonas }}
+          TARGET_VERSION: ${{ inputs.version }}
           WEB_FUNCTION_NAME: ${{ secrets.DEPLOY_FUNCTION_NAME }}
           DISTRIBUTION_ID: ${{ secrets.DEPLOY_DISTRIBUTION_ID }}
-          TARGET_VERSION: ${{ inputs.version }}
-
-      - name: Prueba de humo
-        run: bash scripts/deploy/smoke.sh "$ZONA"
-        env:
-          ZONA: ${{ matrix.zona }}
-          WEB_FUNCTION_NAME: ${{ secrets.DEPLOY_FUNCTION_NAME }}
           CF_DOMAIN: ${{ secrets.DEPLOY_CF_DOMAIN }}
-          FUNCTION_URL: ${{ matrix.zona == 'web' && secrets.DEPLOY_FUNCTION_URL || '' }}
+          WEB_FUNCTION_URL: ${{ secrets.DEPLOY_FUNCTION_URL }}

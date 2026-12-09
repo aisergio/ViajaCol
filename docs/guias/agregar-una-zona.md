@@ -90,8 +90,8 @@ Dos formas, según el riesgo que acepte el equipo:
   función y el reparto juntos; aprobar y publicar todas las zonas. Mientras termina, las rutas nuevas
   responden el 503 «se está publicando» del marcador de posición. Con guías esa ventana duró unos 75
   minutos: la cuota de CodeBuild de la cuenta es de 2 runners a la vez y el tercer job se quedó sin runner.
-  Desde entonces `deploy.yml` publica y restaura con `max-parallel: 2`, y la tercera zona espera a que se
-  libere un runner.
+  Ahora `deploy.yml` publica y restaura todas las zonas de una ejecución en un solo runner, una tras otra
+  (`scripts/deploy/deploy-zones.sh`, ADR 0005), así que una zona nueva no pide otro runner.
 
 ### 7. Publicar y restaurar sola
 
@@ -121,5 +121,8 @@ Dos formas, según el riesgo que acepte el equipo:
 - Mover el adaptador del contrato `mi-viaje` a un paquete si ya lo usan tres zonas; hoy cada zona
   consumidora tiene su copia y su prueba de contrato.
 - Revisar el límite de comportamientos de CloudFront: con guías van 15 de 25.
-- Con cuatro zonas, una publicación de todas tarda dos tandas de runners. Si eso pesa, pedir más cuota de
-  «Concurrently running builds for ARM Lambda/2GB» y subir `max-parallel` en `deploy.yml`.
+- Las zonas se publican en serie en un solo runner: cada una suma unos 50 s a una publicación de todas y
+  reparte los 12 minutos que `deploy-zones.sh` le da al runner (con cuatro, 3 minutos cada una). Con más
+  de seis, el script avisa que a cada zona le quedan menos de 2 minutos. Entonces conviene repartirlas en
+  varias ejecuciones o pedir más cuota de «Concurrently running builds for ARM Lambda/2GB» y volver a un
+  job por zona, con cuota para todas a la vez.

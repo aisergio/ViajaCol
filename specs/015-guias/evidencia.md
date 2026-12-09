@@ -23,9 +23,18 @@ Todas las horas son del 7 de diciembre de 2026, en UTC (Colombia es UTC−5). Lo
   terminó con la versión 1 de guías a las 12:43:51. Con runners suficientes, guías se habría publicado con
   las otras dos zonas hacia las 11:41, y la ventana habría durado unos 15 minutos, casi todos de espera de
   la aprobación. Desde las 11:41, el menú de web y eventos ya mostraba «Guías» y llevaba a ese 503.
-- **Corrección.** `deploy.yml` limita las matrices de publicar y restaurar a dos jobs a la vez
-  (`max-parallel: 2`): una publicación de las tres zonas usa dos runners, y la tercera zona arranca cuando
-  se libera uno. Llegó en su propio PR, porque un cambio en `deploy.yml` publica todas las zonas.
+- **Corrección.** El primer intento no bastó: `max-parallel: 2` en las matrices de publicar y restaurar
+  (PR #53). En la publicación de la spec 012
+  ([48189629977](https://github.com/aisergio/ViajaCol/actions/runs/48189629977), aprobada el 9 de
+  diciembre a las 00:14:54 UTC, el 8 en Colombia), GitHub avisó a CodeBuild de los tres jobs al crear la
+  matriz, aunque solo dejara correr dos. CodeBuild rechazó el de web con un 400, porque con cómputo Lambda
+  no deja builds en cola, y GitHub no reenvía una entrega rechazada. Web esperó 1 h 35 min, hasta que se
+  reenvió la entrega a mano, y `max-parallel` retuvo a guías, que ya tenía runner: ese runner esperó un
+  minuto sin trabajo. La corrección de raíz es el PR #58: un solo job de CodeBuild por ejecución publica
+  (o restaura) las zonas una tras otra con `scripts/deploy/deploy-zones.sh`, web primero y cada zona con
+  su prueba de humo. Si una zona falla, las demás siguen. Detalles en la actualización del 8 de diciembre
+  del ADR 0005. Cada corrección llegó en su propio PR, porque un cambio en `deploy.yml` publica todas las
+  zonas.
 - **Estado al cerrar el lanzamiento.** Las tres rutas de salud informaron `0658149`, con web v20, eventos
   v3 y guías v1.
 

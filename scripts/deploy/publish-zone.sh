@@ -23,7 +23,7 @@ COMMIT="$(cat "$DIST/VERSION")"
 INVALIDATION="$(node "$ROOT/scripts/deploy/zone-info.mjs" "$ZONE" invalidation)"
 mapfile -t PATHS <<<"$INVALIDATION"
 
-echo "::group::1. Estáticos"
+echo "::group::$ZONE · 1. Estáticos"
 # El CLI adivina el Content-Type con la tabla de Python, que no trae .webp ni .woff2: esos dos tipos se
 # suben aparte, con el tipo explícito.
 CACHE="public, max-age=31536000, immutable"
@@ -35,7 +35,7 @@ aws s3 sync "$DIST/static/" "s3://$STATIC_BUCKET/" --exclude '*' --include '*.wo
   --content-type font/woff2 --cache-control "$CACHE" --only-show-errors
 echo "::endgroup::"
 
-echo "::group::2. Código y versión"
+echo "::group::$ZONE · 2. Código y versión"
 KEY="$ZONE/$COMMIT.zip"
 aws s3 cp "$DIST/lambda.zip" "s3://$ARTIFACTS_BUCKET/$KEY" --only-show-errors
 aws lambda update-function-code --function-name "$FUNCTION_NAME" \
@@ -44,13 +44,13 @@ aws lambda wait function-updated-v2 --function-name "$FUNCTION_NAME"
 NEW=$(aws lambda publish-version --function-name "$FUNCTION_NAME" --description "$COMMIT" --query Version --output text)
 echo "::endgroup::"
 
-echo "::group::3. Alias live"
+echo "::group::$ZONE · 3. Alias live"
 OLD=$(aws lambda get-alias --function-name "$FUNCTION_NAME" --name live --query FunctionVersion --output text)
 aws lambda update-alias --function-name "$FUNCTION_NAME" --name live --function-version "$NEW" \
   --query FunctionVersion --output text
 echo "::endgroup::"
 
-echo "::group::4. Invalidación de CloudFront (${PATHS[*]})"
+echo "::group::$ZONE · 4. Invalidación de CloudFront (${PATHS[*]})"
 INVALIDATION=$(aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" \
   --paths "${PATHS[@]}" --query Invalidation.Id --output text)
 aws cloudfront wait invalidation-completed --distribution-id "$DISTRIBUTION_ID" --id "$INVALIDATION"
