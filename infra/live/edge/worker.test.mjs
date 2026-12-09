@@ -57,6 +57,31 @@ describe('canonización de la ruta', () => {
   });
 });
 
+describe('enlaces cortos', () => {
+  for (const path of ['/ViajaCol/video', '/ViajaCol/video/', '/ViajaCol/video?origen=pdf']) {
+    it(`redirige ${path} al video de la E3 con 302 sin llegar al origen`, async () => {
+      const response = await run(`https://aisergio.dev${path}`);
+      assert.equal(response.status, 302);
+      assert.equal(response.headers.get('location'), 'https://youtu.be/Qiepy7Vg--g');
+      assertSecurityHeaders(response);
+      assert.equal(calls.length, 0);
+    });
+  }
+
+  it('canoniza primero las mayúsculas: /viajacol/video pasa por /ViajaCol/video', async () => {
+    const response = await run('https://aisergio.dev/viajacol/video');
+    assert.equal(response.status, 301);
+    assert.equal(new URL(response.headers.get('location')).pathname, '/ViajaCol/video');
+  });
+
+  for (const path of ['/ViajaCol/videos', '/ViajaCol/en/video', '/ViajaCol/']) {
+    it(`deja pasar al origen ${path}, que no es un enlace corto`, async () => {
+      await run(`https://aisergio.dev${path}`);
+      assert.equal(calls.length, 1);
+    });
+  }
+});
+
 describe('reenvío a CloudFront', () => {
   it('agrega el secreto y el host público, y quita cabeceras que el cliente no debe fijar', async () => {
     await run('https://aisergio.dev/ViajaCol/en?x=1', {

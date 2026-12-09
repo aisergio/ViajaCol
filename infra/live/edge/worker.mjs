@@ -2,15 +2,24 @@
 // mayúsculas). El resto del dominio no pasa por aquí.
 //
 // - Canoniza /viajacol, /VIAJACOL... a /ViajaCol con 301.
+// - Responde los enlaces cortos (SHORT_LINKS) con 302, sin pasar por el origen.
 // - Reenvía a CloudFront con el secreto del origen y el host público (X-Forwarded-Host), que Next.js
 //   usa para verificar el origen de las acciones del servidor.
 // - En las peticiones con cuerpo calcula x-amz-content-sha256: CloudFront firma con OAC hacia la
 //   Function URL y Lambda no acepta cuerpos sin hash. Limita el cuerpo a 1 MB.
 // - Devuelve la respuesta sin acumularla, así que el streaming llega tal cual.
-// - Las respuestas que genera él mismo (la redirección canónica y el 413) no pasan por CloudFront,
-//   así que llevan aquí las seis cabeceras de seguridad de FR-006.
+// - Las respuestas que genera él mismo (las redirecciones y el 413) no pasan por CloudFront, así que
+//   llevan aquí las seis cabeceras de seguridad de FR-006.
 
 export const MAX_BODY_BYTES = 1024 * 1024;
+
+// Enlaces cortos del sitio, relativos a BASE_PATH, con o sin barra final. Viven en el borde para que
+// cambiar un destino no exija desplegar las zonas. Van con 302 y no con 301: el navegador no guarda la
+// redirección, así que un destino nuevo vale desde el siguiente clic.
+export const SHORT_LINKS = new Map([
+  // Video de sustentación de la Entrega 3 (YouTube, no listado); el informe en PDF enlaza aquí.
+  ['/video', 'https://youtu.be/Qiepy7Vg--g'],
+]);
 
 // Los mismos valores que la política de respuesta de CloudFront (infra/live/cdn.tf). La CSP es la más
 // estricta posible porque estas respuestas no cargan nada.
@@ -40,6 +49,9 @@ export default {
       // Una ruta parecida (por ejemplo, /ViajaColombia) no es del sitio: sigue al origen del dominio.
       return fetch(request);
     }
+
+    const shortLink = SHORT_LINKS.get(path.slice(base.length).replace(/\/$/, ''));
+    if (shortLink) return new Response(null, { status: 302, headers: { location: shortLink, ...SECURITY_HEADERS } });
 
     const headers = new Headers(request.headers);
     for (const name of DROP_REQUEST_HEADERS) headers.delete(name);
